@@ -1,0 +1,49 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/vila_arvores.png" id="2_fundo"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
+[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+
+[sub_resource type="RectangleShape2D" id="Ret_0"]
+size = Vector2(245, 61.2)
+
+[node name="VilaArvores" type="Node2D"]
+script = ExtResource("1_cenario")
+nome_cenario = "Vila nas Árvores"
+
+[node name="Fundo" type="Sprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("2_fundo")
+centered = false
+
+[node name="Colisoes" type="StaticBody2D" parent="."]
+
+[node name="Mundo" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+position = Vector2(1551, 640)
+
+[node name="Frente" type="Node2D" parent="."]
+z_index = 10
+
+[node name="Saidas" type="Node2D" parent="."]
+
+[node name="TrilhaVale" type="Area2D" parent="Saidas"]
+position = Vector2(2051.7, 1408.6)
+script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/vale_cachoeiras.tscn"
+spawn_destino = "de_vila"
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/TrilhaVale"]
+shape = SubResource("Ret_0")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="inicio" type="Marker2D" parent="Spawns"]
+position = Vector2(1551, 640)
+
+[node name="de_vale" type="Marker2D" parent="Spawns"]
+position = Vector2(1887.8, 1304.5)

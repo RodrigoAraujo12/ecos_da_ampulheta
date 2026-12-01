@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/jogador.gd" id="1_jogador"]
+[ext_resource type="Texture2D" path="res://assets/personagens/ren_altair_andar.png" id="2_ren"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pes"]
+radius = 12.0
+
+[node name="Jogador" type="CharacterBody2D" groups=["jogador"]]
+motion_mode = 1
+script = ExtResource("1_jogador")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_ren")
+offset = Vector2(0, -50)
+hframes = 4
+vframes = 3
+frame = 1
+
+[node name="Colisao" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("CircleShape2D_pes")
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(0, -40)
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
