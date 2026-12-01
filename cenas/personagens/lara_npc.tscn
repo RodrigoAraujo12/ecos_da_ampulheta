@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/lara_praca.gd" id="1_lara"]
+[ext_resource type="Texture2D" path="res://assets/personagens/lara_voss_andar.png" id="2_lara"]
+
+[sub_resource type="CircleShape2D" id="Circulo_pes"]
+radius = 14.0
+
+[node name="Lara" type="StaticBody2D"]
+script = ExtResource("1_lara")
+nome = "Lara"
+some_com_flag = "lara_na_equipe"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_lara")
+offset = Vector2(0, -50)
+hframes = 4
+vframes = 3
+frame = 1
+
+[node name="Colisao" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("Circulo_pes")

@@ -1,0 +1,87 @@
+extends StaticBody2D
+## Personagem parado no cenário com quem dá para conversar.
+## Quando o jogador chega perto, aparece um balãozinho "..." sobre a cabeça.
+## Apertando Z (interagir), abre o diálogo de `falas`.
+##
+## Para um NPC com comportamento especial (ex.: entrar para a equipe),
+## crie um script que estende este e sobrescreva `ao_terminar_conversa()`.
+
+@export var nome := ""
+@export var distancia_conversa := 115.0
+## Se esta flag estiver true em Jogo.flags, o NPC não aparece mais no cenário.
+@export var some_com_flag := ""
+
+## Falas padrão. Cada uma: {"quem": "Nome", "texto": "..."}
+var falas: Array = []
+
+var _perto := false
+var _balao: Node2D
+
+@onready var sprite: Sprite2D = $Sprite
+
+
+func _ready() -> void:
+	if some_com_flag != "" and Jogo.flags.get(some_com_flag, false):
+		queue_free()
+		return
+	_balao = _criar_balao()
+	_balao.visible = false
+	add_child(_balao)
+
+
+func _process(_delta: float) -> void:
+	var jogador := get_tree().get_first_node_in_group("jogador") as Node2D
+	if jogador == null:
+		return
+	_perto = jogador.global_position.distance_to(global_position) < distancia_conversa
+	_balao.visible = _perto and not Dialogo.ocupado() and not Jogo.em_transicao
+	if _balao.visible:
+		_balao.position.y = -128.0 + sin(Time.get_ticks_msec() / 200.0) * 3.0
+	if _perto and not Dialogo.ocupado() and not Jogo.em_transicao \
+			and Input.is_action_just_pressed("interagir"):
+		_virar_para(jogador.global_position)
+		conversar()
+
+
+func conversar() -> void:
+	await Dialogo.falar(falas)
+	ao_terminar_conversa()
+
+
+## Sobrescreva para fazer algo quando a conversa acabar.
+func ao_terminar_conversa() -> void:
+	pass
+
+
+func _virar_para(alvo: Vector2) -> void:
+	var d := alvo - global_position
+	# folha 4 x 3: linha 0 frente, 1 lado (olhando para a esquerda), 2 costas
+	if absf(d.x) > absf(d.y):
+		sprite.frame = 1 * sprite.hframes + 0
+		sprite.flip_h = d.x > 0.0
+	elif d.y < 0.0:
+		sprite.frame = 2 * sprite.hframes + 1
+		sprite.flip_h = false
+	else:
+		sprite.frame = 0 * sprite.hframes + 1
+		sprite.flip_h = false
+
+
+func _criar_balao() -> Node2D:
+	var b := BalaoFala.new()
+	return b
+
+
+## Balãozinho branco com "..." desenhado por código.
+class BalaoFala extends Node2D:
+	func _ready() -> void:
+		z_index = 20
+	func _draw() -> void:
+		var r := Rect2(-24, -18, 48, 32)
+		draw_rect(r.grow(3), Color("1b2a6b"))
+		draw_rect(r, Color.WHITE)
+		var ponta := PackedVector2Array([Vector2(-6, 14), Vector2(6, 14), Vector2(0, 24)])
+		draw_colored_polygon(PackedVector2Array([Vector2(-9, 14), Vector2(9, 14), Vector2(0, 27)]), Color("1b2a6b"))
+		draw_colored_polygon(ponta, Color.WHITE)
+		for i in 3:
+			draw_circle(Vector2(-12 + i * 12, -2), 4.0, Color("1b2a6b"))

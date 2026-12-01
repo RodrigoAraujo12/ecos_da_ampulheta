@@ -4,8 +4,8 @@ RPG de turno em pixel art de 16 bits, inspirado em **Chrono Trigger** e **Chrono
 
 ![Praça Maré Alta, com o Ren no centro](docs/imagens/praca_mare_alta.jpg)
 
-> 🚧 **Em desenvolvimento.** Por enquanto dá para explorar o mundo: andar pelos cenários e trocar de tela.
-> Colisões, diálogos e o sistema de batalha ainda estão por vir.
+> 🚧 **Em desenvolvimento.** Já dá para explorar o mundo, conversar com a Lara na Praça e recrutá-la para a equipe.
+> Colisões e o sistema de batalha ainda estão por vir.
 
 ---
 
@@ -32,11 +32,17 @@ A estrada entre a Serra e os Moinhos começa **bloqueada por um deslizamento**, 
 
 ---
 
-## Personagem
+## Personagens
 
 **Ren Altair**, o protagonista, já anda pelo mundo com animação de caminhada nas quatro direções.
 
 ![Ren andando](docs/imagens/ren_andando.gif)
+
+**Lara Voss** espera na Praça Maré Alta. Converse com ela (tecla Z) e ela entra para a equipe, passando a seguir o Ren pelo mapa, como em Chrono Trigger.
+
+![Lara andando](docs/imagens/lara_andando.gif)
+
+![Diálogo com a Lara](docs/imagens/dialogo.jpg)
 
 ![Ficha do Ren Altair](docs/imagens/ren_altair.jpg)
 
@@ -63,7 +69,9 @@ assets/cenarios/      imagens de fundo dos cenários
 assets/personagens/   sprites dos personagens
 cenas/cenarios/       uma cena por cenário (fundo, colisões, saídas, pontos de chegada)
 cenas/personagens/    o jogador
+assets/retratos/      rostos usados na caixa de diálogo
 scripts/              jogo.gd (controles, troca de tela, flags da história),
+                      dialogo.gd (caixa de diálogo), npc.gd, seguidor.gd,
                       jogador.gd, cenario.gd, saida.gd, bloqueio.gd
 ```
 
@@ -76,7 +84,7 @@ Os cenários usam **fundos pré-renderizados**, como o próprio Chrono Cross: ca
 - [ ] Colisões em todos os cenários
 - [ ] Camada da frente (o personagem passar por trás de torres, árvores e arcos)
 - [ ] Interiores: Torre do Relógio, Farol, Castelo e Catedral
-- [ ] NPCs e caixa de diálogo
+- [x] NPCs, caixa de diálogo com retratos e membro da equipe seguindo o jogador
 - [ ] Sistema de batalha por turnos
 - [ ] Menu (equipe, itens, salvar)
 

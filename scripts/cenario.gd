@@ -7,6 +7,14 @@ extends Node2D
 ##   Frente (Node2D, z_index alto) – recortes que ficam sempre na frente (topo da torre, copas)
 ##   Saidas (Node2D) – Area2D com saida.gd
 ##   Spawns (Node2D) – Marker2D com os pontos de chegada ("inicio", "da_praca"...)
+##
+## Membros da equipe (ex.: Lara, quando Jogo.flags["lara_na_equipe"]) são criados
+## automaticamente dentro de Mundo e seguem o jogador.
+
+## Quem pode entrar na equipe: flag que libera -> cena do seguidor.
+const EQUIPE := [
+	["lara_na_equipe", "res://cenas/personagens/lara_seguidora.tscn"],
+]
 
 @export var nome_cenario := ""
 @export var zoom_camera := 1.0
@@ -27,6 +35,8 @@ func _ready() -> void:
 			spawn = get_node_or_null("Spawns/inicio")
 		if spawn:
 			jogador.global_position = spawn.global_position
+		if jogador.has_method("reiniciar_rastro"):
+			jogador.reiniciar_rastro()
 
 		var camera := jogador.get_node_or_null("Camera") as Camera2D
 		if camera:
@@ -37,8 +47,39 @@ func _ready() -> void:
 			camera.zoom = Vector2.ONE * zoom_camera
 			camera.call_deferred("reset_smoothing")
 
+		_criar_equipe(jogador.global_position)
+
 	Jogo.proximo_spawn = ""
 	Jogo.mostrar_cena()
+
+
+## Cria os seguidores de quem já está na equipe.
+func _criar_equipe(posicao: Vector2) -> void:
+	var fila := 1
+	for membro in EQUIPE:
+		if Jogo.flags.get(membro[0], false):
+			_novo_seguidor(membro[1], posicao, fila)
+			fila += 1
+
+
+## Chamado quando alguém entra para a equipe no meio do cenário.
+func adicionar_equipe(posicao: Vector2) -> void:
+	var fila := 1 + get_tree().get_nodes_in_group("equipe").size()
+	for membro in EQUIPE:
+		var ja_existe := false
+		for s in get_tree().get_nodes_in_group("equipe"):
+			if s.scene_file_path == membro[1]:
+				ja_existe = true
+		if Jogo.flags.get(membro[0], false) and not ja_existe:
+			_novo_seguidor(membro[1], posicao, fila)
+			fila += 1
+
+
+func _novo_seguidor(caminho: String, posicao: Vector2, fila: int) -> void:
+	var s: Node2D = load(caminho).instantiate()
+	s.posicao_na_fila = fila
+	$Mundo.add_child(s)
+	s.global_position = posicao
 
 
 ## Paredes invisíveis em volta da imagem, para o jogador não sair dela.

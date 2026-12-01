@@ -1,71 +1,64 @@
 extends CharacterBody2D
 ## Jogador: Ren Altair.
 ## Anda em 8 direções; nas diagonais segue o ângulo isométrico (2:1) dos cenários.
-## Folha de sprites: 4 colunas (quadros da caminhada) x 3 linhas (direções):
-##   linha 0 = de frente (andando para baixo)
-##   linha 1 = de lado (olhando para a esquerda; espelhado para a direita)
-##   linha 2 = de costas (andando para cima)
+## A animação usa a folha 4 x 3 (veja animacao_andar.gd).
+## Guarda o caminho percorrido (`rastro`) para os seguidores da equipe andarem atrás.
 ## A origem (0,0) fica nos PÉS do personagem, por causa do Y-Sort.
 
-const LINHA_FRENTE := 0
-const LINHA_LADO := 1
-const LINHA_COSTAS := 2
-## quadro usado quando o personagem está parado, em cada linha
-const QUADRO_PARADO := [1, 0, 1]
+const MAX_RASTRO := 400
 
 @export var velocidade := 260.0
 @export var quadros_por_segundo := 8.0
 
-var direcao := Vector2.DOWN   # para onde está virado (útil para interação)
-var _linha := LINHA_FRENTE
-var _tempo := 0.0
+var direcao := Vector2.DOWN      # para onde está virado
+var rastro: Array[Vector2] = []  # posições recentes, da mais nova para a mais antiga
+
+var _anim := AnimacaoAndar.new()
 
 @onready var sprite: Sprite2D = $Sprite
 
 
 func _ready() -> void:
-	_mostrar_parado()
+	_anim.quadros_por_segundo = quadros_por_segundo
+	_anim.atualizar(sprite, Vector2.ZERO, 0.0)
+
+
+func pode_andar() -> bool:
+	return not Jogo.em_transicao and not Dialogo.ocupado()
 
 
 func _physics_process(delta: float) -> void:
-	if Jogo.em_transicao:
+	if not pode_andar():
 		velocity = Vector2.ZERO
-		_mostrar_parado()
+		_anim.atualizar(sprite, Vector2.ZERO, delta)
 		return
 
 	var entrada := Input.get_vector("mover_esquerda", "mover_direita", "mover_cima", "mover_baixo")
 	if absf(entrada.x) > 0.3 and absf(entrada.y) > 0.3:
 		# diagonal isométrica: anda 2 para o lado a cada 1 para cima/baixo
 		entrada = Vector2(signf(entrada.x), signf(entrada.y) * 0.5).normalized()
-
 	if entrada != Vector2.ZERO:
 		direcao = entrada.normalized()
-		_virar(entrada)
-		_tempo += delta
-		var quadro := int(_tempo * quadros_por_segundo) % sprite.hframes
-		sprite.frame = _linha * sprite.hframes + quadro
-	else:
-		_mostrar_parado()
 
+	_anim.atualizar(sprite, entrada, delta)
 	velocity = entrada * velocidade
 	move_and_slide()
+	_registrar_rastro()
 
 
-func _virar(entrada: Vector2) -> void:
-	if absf(entrada.x) > 0.1:
-		_linha = LINHA_LADO
-		sprite.flip_h = entrada.x > 0.0   # o desenho original olha para a esquerda
-	elif entrada.y < 0.0:
-		_linha = LINHA_COSTAS
-		sprite.flip_h = false
-	else:
-		_linha = LINHA_FRENTE
-		sprite.flip_h = false
+## Coloca o rastro todo "atrás" do jogador (usado ao entrar num cenário).
+func reiniciar_rastro() -> void:
+	rastro.clear()
+	var atras := -direcao if direcao != Vector2.ZERO else Vector2.UP
+	for i in 60:
+		rastro.append(global_position + atras * float(i) * 2.0)
 
 
-func _mostrar_parado() -> void:
-	_tempo = 0.0
-	sprite.frame = _linha * sprite.hframes + QUADRO_PARADO[_linha]
+func _registrar_rastro() -> void:
+	if rastro.is_empty() or rastro[0].distance_to(global_position) >= 2.0:
+		rastro.push_front(global_position)
+		if rastro.size() > MAX_RASTRO:
+			rastro.pop_back()
 
 
 func _draw() -> void:
