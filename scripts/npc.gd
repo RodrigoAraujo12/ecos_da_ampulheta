@@ -55,15 +55,15 @@ func ao_terminar_conversa() -> void:
 
 func _virar_para(alvo: Vector2) -> void:
 	var d := alvo - global_position
-	# folha 4 x 3: linha 0 frente, 1 lado (olhando para a esquerda), 2 costas
+	# folha 5 x 3: linha 0 frente, 1 lado (olhando para a esquerda), 2 costas; coluna 4 = parado
 	if absf(d.x) > absf(d.y):
-		sprite.frame = 1 * sprite.hframes + 0
+		sprite.frame = 1 * sprite.hframes + 4
 		sprite.flip_h = d.x > 0.0
 	elif d.y < 0.0:
-		sprite.frame = 2 * sprite.hframes + 1
+		sprite.frame = 2 * sprite.hframes + 4
 		sprite.flip_h = false
 	else:
-		sprite.frame = 0 * sprite.hframes + 1
+		sprite.frame = 0 * sprite.hframes + 4
 		sprite.flip_h = false
 
 

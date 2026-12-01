@@ -1,7 +1,7 @@
 extends CharacterBody2D
 ## Jogador: Ren Altair.
 ## Anda em 8 direções; nas diagonais segue o ângulo isométrico (2:1) dos cenários.
-## A animação usa a folha 4 x 3 (veja animacao_andar.gd).
+## A animação usa a folha 5 x 3 (veja animacao_andar.gd).
 ## Guarda o caminho percorrido (`rastro`) para os seguidores da equipe andarem atrás.
 ## A origem (0,0) fica nos PÉS do personagem, por causa do Y-Sort.
 

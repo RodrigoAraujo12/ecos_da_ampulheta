@@ -14,9 +14,9 @@ some_com_flag = "lara_na_equipe"
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_lara")
 offset = Vector2(0, -50)
-hframes = 4
+hframes = 5
 vframes = 3
-frame = 1
+frame = 4
 
 [node name="Colisao" type="CollisionShape2D" parent="."]
 position = Vector2(0, -6)
