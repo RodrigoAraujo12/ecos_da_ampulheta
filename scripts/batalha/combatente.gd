@@ -1,0 +1,239 @@
+class_name Combatente
+extends Node2D
+## Um lutador na tela de batalha (herói ou inimigo).
+## Guarda PV, PM, barra de tempo e estados, e faz as animações.
+
+signal caiu
+
+var id := ""                 # "ren", "encapuzado"...
+var ficha: Dictionary = {}   # atributos (ver DadosBatalha)
+var e_inimigo := false
+var nome := ""
+var curto := ""              # nome curto para a fila de turnos
+var pv := 1
+var pv_max := 1
+var pm := 0
+var pm_max := 0
+var barra := 0.0             # 0 a 100
+var vivo := true
+var fugiu := false
+var defendendo := false
+var estados: Dictionary = {} # "queimadura": turnos restantes
+var extra: Dictionary = {}   # dados de truques (contagem da Badalada etc.)
+
+var sprite: Sprite2D
+var _base := Vector2.ZERO
+var _tempo := 0.0
+
+
+func preparar(p_id: String, p_ficha: Dictionary, inimigo: bool) -> void:
+	id = p_id
+	ficha = p_ficha
+	e_inimigo = inimigo
+	nome = ficha.get("nome", id)
+	curto = nome.split("-")[0].split(" ")[0]
+	pv_max = int(ficha["pv"])
+	pm_max = int(ficha.get("pm", 0))
+	pv = pv_max
+	pm = pm_max
+	sprite = Sprite2D.new()
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(sprite)
+	var tex: Texture2D = load(ficha["folha"])
+	sprite.texture = tex
+	if inimigo:
+		sprite.hframes = int(ficha.get("quadros", 1))
+		sprite.frame = int(ficha.get("q_parado", 0))
+		sprite.scale = Vector2.ONE * float(ficha.get("escala", 1.6))
+		var altura := float(tex.get_height())
+		if ficha.get("pendurado", false):
+			sprite.centered = false
+			sprite.offset = Vector2(-tex.get_width() / float(sprite.hframes) / 2.0, 0)
+		else:
+			sprite.offset = Vector2(0, -altura / 2.0)
+	else:
+		# herói: folha de batalha com 3 quadros (parado, ataque, dano), olhando para a esquerda
+		ficha["q_parado"] = 0
+		ficha["q_ataque"] = 1
+		ficha["q_dano"] = 2
+		sprite.hframes = 3
+		sprite.frame = 0
+		sprite.scale = Vector2.ONE * 1.6
+		var q := DadosBatalha.QUADRO_HEROI
+		var pes := DadosBatalha.PES_HEROI
+		sprite.offset = Vector2(q.x / 2.0 - pes.x, -q.y / 2.0)
+
+
+func _ready() -> void:
+	_base = position
+	_tempo = randf() * 5.0
+
+
+func _process(delta: float) -> void:
+	_tempo += delta
+	if not vivo or sprite == null:
+		return
+	# respiração / bater de asas / balanço nas correntes
+	if ficha.get("voa", false):
+		sprite.position.y = sin(_tempo * 4.0) * 6.0
+		if ficha.has("q_parado2") and sprite.frame in [int(ficha["q_parado"]), int(ficha["q_parado2"])]:
+			sprite.frame = int(ficha["q_parado"]) if int(_tempo * 5.0) % 2 == 0 else int(ficha["q_parado2"])
+	elif ficha.get("pendurado", false):
+		rotation_degrees = sin(_tempo * 1.6) * 3.0
+	if extra.get("carapaca", false):
+		sprite.modulate = Color(0.7, 0.8, 1.0)
+	elif sprite.modulate != Color.WHITE and not extra.get("piscando", false):
+		sprite.modulate = Color.WHITE
+
+
+func ponto_mira() -> Vector2:
+	## onde o cursor e os números aparecem (no meio do corpo)
+	if ficha.get("pendurado", false):
+		return global_position + Vector2(0, 190)
+	return global_position + Vector2(0, -60)
+
+
+func atributo(nome_attr: String) -> float:
+	var v := float(ficha.get(nome_attr, 0))
+	if nome_attr == "defesa" and extra.get("carapaca", false):
+		v *= 3.0
+	return v
+
+
+func mult_velocidade() -> float:
+	var m := 1.0
+	if estados.has("lento"):
+		m *= 0.5
+	if estados.has("rapido"):
+		m *= 1.5
+	return m
+
+
+# ------------------------------------------------------------------ animações
+
+## Avança até perto do alvo (para um golpe corpo a corpo).
+func avancar(alvo: Combatente) -> void:
+	var direcao := 1.0 if e_inimigo else -1.0
+	var destino := alvo.global_position + Vector2(-direcao * 130.0, 0)
+	if alvo.ficha.get("pendurado", false):
+		destino = alvo.global_position + Vector2(200, 330)  # embaixo do chefe pendurado
+	if ficha.get("pendurado", false):
+		destino = global_position + Vector2(60, 0)
+	if ficha.has("q_ataque"):
+		sprite.frame = int(ficha["q_ataque"])
+	var ida := create_tween()
+	ida.tween_property(self, "global_position", destino, 0.22).set_trans(Tween.TRANS_QUAD)
+	await ida.finished
+	if not e_inimigo:
+		_corte(alvo.ponto_mira())
+
+
+## Volta para o lugar depois do golpe.
+func voltar() -> void:
+	await get_tree().create_timer(0.12).timeout
+	var volta := create_tween()
+	volta.tween_property(self, "global_position", _base, 0.25).set_trans(Tween.TRANS_QUAD)
+	await volta.finished
+	if vivo:
+		sprite.frame = int(ficha.get("q_parado", 0))
+
+
+## Pose de "lançar" uma técnica (sem sair do lugar).
+func animar_tecnica(cor: Color) -> void:
+	extra["piscando"] = true
+	var t := create_tween()
+	t.tween_property(sprite, "modulate", cor.lightened(0.3), 0.15)
+	t.tween_property(sprite, "position:y", -14.0, 0.15)
+	t.tween_property(sprite, "position:y", 0.0, 0.12)
+	t.tween_property(sprite, "modulate", Color.WHITE, 0.15)
+	await t.finished
+	extra["piscando"] = false
+
+
+## Efeito de um golpe de técnica no alvo (bola de energia da cor do elemento).
+func efeito_em(pos: Vector2, cor: Color) -> void:
+	var bola := Polygon2D.new()
+	var pontos := PackedVector2Array()
+	for i in 16:
+		var a := TAU * i / 16.0
+		pontos.append(Vector2(cos(a), sin(a)) * 34.0)
+	bola.polygon = pontos
+	bola.color = cor
+	bola.global_position = pos
+	bola.scale = Vector2.ONE * 0.2
+	get_parent().add_child(bola)
+	var t := create_tween().set_parallel()
+	t.tween_property(bola, "scale", Vector2.ONE * 1.6, 0.3)
+	t.tween_property(bola, "modulate:a", 0.0, 0.35)
+	await t.finished
+	bola.queue_free()
+
+
+func animar_dano(valor: int, critico := false, cor := Color.WHITE) -> void:
+	numero(str(valor) + ("!" if critico else ""), cor if valor > 0 else Color("9fffb0"), critico)
+	if ficha.has("q_dano"):
+		sprite.frame = int(ficha["q_dano"])
+	extra["piscando"] = true
+	sprite.modulate = Color(1.6, 0.5, 0.5)
+	var t := create_tween()
+	for i in 3:
+		t.tween_property(sprite, "position:x", 8.0, 0.04)
+		t.tween_property(sprite, "position:x", -8.0, 0.04)
+	t.tween_property(sprite, "position:x", 0.0, 0.04)
+	await t.finished
+	sprite.modulate = Color.WHITE
+	extra["piscando"] = false
+	if vivo:
+		sprite.frame = int(ficha.get("q_parado", 0))
+
+
+func animar_queda() -> void:
+	var t := create_tween().set_parallel()
+	if e_inimigo:
+		for i in 3:
+			t.chain().tween_property(self, "modulate:a", 0.2, 0.07)
+			t.chain().tween_property(self, "modulate:a", 1.0, 0.07)
+		t.chain().tween_property(self, "modulate:a", 0.0, 0.35)
+	else:
+		sprite.frame = int(ficha.get("q_dano", 0))
+		t.tween_property(sprite, "rotation_degrees", 80.0, 0.3)
+		t.tween_property(sprite, "modulate", Color(0.6, 0.6, 0.7), 0.3)
+	await t.finished
+	caiu.emit()
+
+
+func animar_levantar() -> void:
+	sprite.rotation_degrees = 0.0
+	sprite.frame = int(ficha.get("q_parado", 0))
+	sprite.modulate = Color.WHITE
+
+
+## Número que sobe e some (dano, cura, "Errou").
+func numero(texto: String, cor := Color.WHITE, grande := false) -> void:
+	var l := Label.new()
+	l.text = texto
+	l.add_theme_font_size_override("font_size", 40 if grande else 32)
+	l.add_theme_color_override("font_color", cor)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 8)
+	l.z_index = 50
+	get_parent().add_child(l)
+	l.global_position = ponto_mira() + Vector2(-20, -20)
+	var t := l.create_tween().set_parallel()
+	t.tween_property(l, "global_position:y", l.global_position.y - 60.0, 0.8)
+	t.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.6)
+	t.chain().tween_callback(l.queue_free)
+
+
+## Risco branco de golpe (os heróis ainda não têm pose de ataque).
+func _corte(pos: Vector2) -> void:
+	var linha := Line2D.new()
+	linha.width = 10.0
+	linha.default_color = Color(1, 1, 1, 0.95)
+	linha.add_point(pos + Vector2(-50, -50))
+	linha.add_point(pos + Vector2(50, 50))
+	linha.z_index = 40
+	get_parent().add_child(linha)
+	var t := linha.create_tween()
+	t.tween_property(linha, "modulate:a", 0.0, 0.25)
+	t.tween_callback(linha.queue_free)

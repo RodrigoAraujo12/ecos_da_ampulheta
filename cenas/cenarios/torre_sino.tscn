@@ -1,0 +1,79 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/torre_sino.jpg" id="2_fundo"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
+[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/encapuzado.tscn" id="5_enc"]
+[ext_resource type="Script" path="res://scripts/evento_sino.gd" id="6_evento"]
+[ext_resource type="Texture2D" path="res://assets/monstros/sentinela_torre_batalha.png" id="7_boss"]
+
+[sub_resource type="RectangleShape2D" id="Ret_escada"]
+size = Vector2(200, 30)
+
+[node name="TorreSino" type="Node2D"]
+script = ExtResource("1_cenario")
+nome_cenario = "Sala do Sino"
+zoom_camera = 1.2
+
+[node name="Fundo" type="Sprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(0.50621, 0.50621)
+texture = ExtResource("2_fundo")
+centered = false
+
+[node name="Colisoes" type="StaticBody2D" parent="."]
+
+[node name="Paredes" type="CollisionPolygon2D" parent="Colisoes"]
+build_mode = 1
+polygon = PackedVector2Array(376, 566, 341, 557, 309, 547, 281, 536, 257, 524, 238, 512, 222, 499, 212, 485, 206, 472, 205, 458, 209, 444, 218, 431, 231, 417, 249, 405, 272, 393, 298, 381, 328, 371, 362, 361, 399, 353, 439, 346, 481, 340, 525, 335, 570, 332, 616, 330, 662, 330, 708, 331, 754, 334, 799, 338, 842, 343, 882, 349, 921, 357, 956, 366, 988, 376, 1016, 387, 1041, 399, 1061, 411, 1076, 424, 1087, 438, 1094, 451, 1095, 465, 1091, 479, 1083, 492, 1070, 506, 1053, 518, 1031, 530, 1004, 542, 975, 552, 941, 562, 904, 570, 865, 578, 823, 584, 779, 588, 734, 592, 688, 594, 642, 594, 596, 593, 550, 591, 535, 602, 505, 725, 300, 725, 390, 585, 376, 566)
+
+[node name="Mundo" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+position = Vector2(445, 620)
+
+[node name="Encapuzado" parent="Mundo" instance=ExtResource("5_enc")]
+position = Vector2(650, 410)
+luta_ao_encostar = false
+
+[node name="Frente" type="Node2D" parent="."]
+
+[node name="Sentinela" type="Sprite2D" parent="Frente"]
+visible = false
+position = Vector2(656, 172)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("7_boss")
+centered = false
+offset = Vector2(-108, 0)
+hframes = 4
+z_index = 10
+
+[node name="Eventos" type="Node2D" parent="."]
+
+[node name="Sentinela" type="Node2D" parent="Eventos"]
+position = Vector2(650, 430)
+script = ExtResource("6_evento")
+raio = 260.0
+encapuzado = NodePath("../../Mundo/Encapuzado")
+sentinela = NodePath("../../Frente/Sentinela")
+
+[node name="Saidas" type="Node2D" parent="."]
+
+[node name="Escada" type="Area2D" parent="Saidas"]
+position = Vector2(400, 712)
+script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/torre_interior.tscn"
+spawn_destino = "do_sino"
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Escada"]
+shape = SubResource("Ret_escada")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="inicio" type="Marker2D" parent="Spawns"]
+position = Vector2(445, 620)
+
+[node name="da_escada" type="Marker2D" parent="Spawns"]
+position = Vector2(445, 620)

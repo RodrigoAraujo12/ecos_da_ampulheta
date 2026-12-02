@@ -1,10 +1,13 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/praca_mare_alta.jpg" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
 [ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/lara_npc.tscn" id="6_lara"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/encapuzado.tscn" id="7_enc"]
+[ext_resource type="PackedScene" path="res://cenas/monstros/gaivota_ladra.tscn" id="8_gaiv"]
+[ext_resource type="Script" path="res://scripts/evento_luta_praca.gd" id="9_luta"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(81, 202.5)
@@ -38,9 +41,38 @@ position = Vector2(1378.2, 970.1)
 
 [node name="Lara" parent="Mundo" instance=ExtResource("6_lara")]
 position = Vector2(1200, 916.5)
+distancia_conversa = 0.0
+
+[node name="EncapuzadoA" parent="Mundo" instance=ExtResource("7_enc")]
+position = Vector2(1075, 870)
+luta_ao_encostar = false
+
+[node name="EncapuzadoB" parent="Mundo" instance=ExtResource("7_enc")]
+position = Vector2(1130, 1010)
+luta_ao_encostar = false
+
+[node name="EncapuzadoC" parent="Mundo" instance=ExtResource("7_enc")]
+position = Vector2(1320, 880)
+luta_ao_encostar = false
+
+[node name="GaivotaPorto" parent="Mundo" instance=ExtResource("8_gaiv")]
+position = Vector2(2060, 1180)
+raio = 170.0
+
+[node name="GaivotaPraca" parent="Mundo" instance=ExtResource("8_gaiv")]
+position = Vector2(1640, 1040)
+raio = 110.0
+velocidade = -1.1
 
 [node name="Frente" type="Node2D" parent="."]
 z_index = 10
+
+[node name="Eventos" type="Node2D" parent="."]
+
+[node name="LutaDaLara" type="Node2D" parent="Eventos"]
+script = ExtResource("9_luta")
+lara = NodePath("../../Mundo/Lara")
+encapuzados = Array[NodePath]([NodePath("../../Mundo/EncapuzadoA"), NodePath("../../Mundo/EncapuzadoB"), NodePath("../../Mundo/EncapuzadoC")])
 
 [node name="Saidas" type="Node2D" parent="."]
 
@@ -74,6 +106,10 @@ shape = SubResource("Ret_2")
 [node name="PortaTorre" type="Area2D" parent="Saidas"]
 position = Vector2(1473.4, 769.6)
 script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/torre_interior.tscn"
+spawn_destino = "da_praca"
+requer_flag = "prologo_luta_praca"
+aviso_bloqueado = "A porta da torre está trancada."
 
 [node name="Forma" type="CollisionShape2D" parent="Saidas/PortaTorre"]
 shape = SubResource("Ret_3")

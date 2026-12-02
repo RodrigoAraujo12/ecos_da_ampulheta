@@ -1,0 +1,1032 @@
+class_name Batalha
+extends CanvasLayer
+## Tela de batalha separada (estilo Chrono Cross), por turnos com barra de tempo (ATB).
+## Criada por Jogo.batalha(...): não precisa colocar em nenhum cenário.
+##
+## Regras (do documento de mecânicas):
+## - cada lutador tem uma barra de 0 a 100 que enche com (Velocidade + 10) x 2 por segundo;
+##   cheia = é a vez dele. Modo Espera: o tempo para enquanto o menu está aberto.
+## - Barra de Areia (só com o Ren): enche quando o grupo acerta ou apanha; gasta em
+##   Adiantar (aliado +50 na barra), ação livre, uma vez por turno.
+## - Campo de elementos: as 3 últimas ações com elemento. Cada casa do mesmo elemento
+##   dá +10%; cada casa do elemento que vence o seu, -10%. Campo todo da cor do herói
+##   libera o Eco dele.
+## Os números ficam em dados_batalha.gd.
+
+signal terminou(resultado: String)   # "vitoria", "derrota" ou "fuga"
+signal _escolheu(valor)
+
+const COR_JANELA := Color("1b2a6b")
+const COR_BORDA := Color("e8e8f0")
+const COR_DESTAQUE := Color("ffd85c")
+
+const POS_HEROIS := [Vector2(1010, 470), Vector2(1125, 355), Vector2(1140, 500)]
+const POS_INIMIGOS := {
+	1: [Vector2(330, 450)],
+	2: [Vector2(380, 360), Vector2(250, 480)],
+	3: [Vector2(410, 330), Vector2(240, 410), Vector2(410, 500)],
+	4: [Vector2(420, 320), Vector2(250, 360), Vector2(420, 490), Vector2(250, 500)],
+}
+
+var opcoes: Dictionary = {}
+var herois: Array = []
+var inimigos: Array = []
+var areia := 0
+var campo: Array = []            # elementos, o mais novo primeiro (máx. 3)
+var prontos: Array = []
+var acao_em_andamento := false
+var menu_aberto := false
+var acabou := false
+var areia_usada := false
+var _modo_entrada := ""          # "", "lista", "alvo", "confirmar"
+var _lista_itens: Array = []
+var _lista_indice := 0
+var _alvos: Array = []
+var _alvo_indice := 0
+var _quadro_abriu := 0
+var _ganhos := {"xp": 0, "ouro": 0, "pt": 0}
+var _tempo_fila := 0.0
+
+# interface
+var _mundo: Node2D
+var _fundo: TextureRect
+var _menu_caixa: PanelContainer
+var _menu_titulo: Label
+var _menu_linhas: VBoxContainer
+var _status: VBoxContainer
+var _linhas_status: Dictionary = {}
+var _fila: HBoxContainer
+var _areia_barras: Array = []
+var _campo_casas: Array = []
+var _mensagem: Label
+var _cursor: Label
+var _painel_fim: PanelContainer
+
+
+# ======================================================================= início
+
+func iniciar(lista_inimigos: Array, p_opcoes: Dictionary, fundo: Texture2D) -> void:
+	opcoes = p_opcoes
+	layer = 40
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_montar_fundo(fundo)
+	_mundo = Node2D.new()
+	add_child(_mundo)
+
+	# heróis
+	var ids: Array = Jogo.grupo_em_batalha(opcoes.get("convidados", []))
+	for i in ids.size():
+		var id: String = ids[i]
+		var dados: Dictionary = Jogo.grupo.get(id, {"nivel": 1})
+		var c := Combatente.new()
+		c.preparar(id, DadosBatalha.ficha_heroi(id, int(dados.get("nivel", 1))), false)
+		if int(dados.get("pv", -1)) >= 0:
+			c.pv = clampi(int(dados["pv"]), 1, c.pv_max)
+		if int(dados.get("pm", -1)) >= 0:
+			c.pm = clampi(int(dados["pm"]), 0, c.pm_max)
+		c.position = POS_HEROIS[i % POS_HEROIS.size()]
+		_mundo.add_child(c)
+		herois.append(c)
+
+	# inimigos
+	var posicoes: Array = POS_INIMIGOS.get(lista_inimigos.size(), POS_INIMIGOS[4])
+	for i in lista_inimigos.size():
+		var id: String = lista_inimigos[i]
+		var c := Combatente.new()
+		c.preparar(id, DadosBatalha.INIMIGOS[id].duplicate(true), true)
+		if c.ficha.get("pendurado", false):
+			c.position = Vector2(310, -30)
+		else:
+			c.position = posicoes[i % posicoes.size()]
+		if lista_inimigos.count(id) > 1:
+			var letra: String = "ABCD"[lista_inimigos.slice(0, i + 1).count(id) - 1]
+			c.nome += " " + letra
+			c.curto += " " + letra
+		_mundo.add_child(c)
+		inimigos.append(c)
+		if c.ficha.get("truque", "") == "badalada":
+			c.extra["contagem"] = 3
+			c.extra["travas"] = 0
+
+	# barras de tempo iniciais
+	var historia: bool = opcoes.get("historia", false)
+	for c in herois + inimigos:
+		c.barra = 0.0 if historia else randf_range(0.0, 30.0)
+
+	_montar_interface()
+	_atualizar_interface()
+	_animar_entrada()
+
+
+func _animar_entrada() -> void:
+	acao_em_andamento = true
+	for c in herois + inimigos:
+		c.modulate.a = 0.0
+	var t := create_tween().set_parallel()
+	for c in herois:
+		var destino: Vector2 = c.position
+		c.position += Vector2(260, 0)
+		t.tween_property(c, "position", destino, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_property(c, "modulate:a", 1.0, 0.3)
+	for c in inimigos:
+		t.tween_property(c, "modulate:a", 1.0, 0.5)
+	await t.finished
+	for c in herois + inimigos:
+		c._base = c.position
+	var nomes := []
+	for c in inimigos:
+		nomes.append(c.nome)
+	await _avisar(", ".join(nomes) + "!", 1.0)
+	for c in inimigos:
+		if c.ficha.get("truque", "") == "badalada":
+			await _avisar("O ponteiro no peito da Sentinela anda a cada turno dela.\nQuando chegar ao 12, vem a BADALADA, que acerta todo o grupo!", 3.2)
+	acao_em_andamento = false
+
+
+# ======================================================================= laço
+
+func _process(delta: float) -> void:
+	_tratar_entrada()
+	if acabou:
+		return
+	_tempo_fila -= delta
+	if _tempo_fila <= 0.0:
+		_tempo_fila = 0.15
+		_atualizar_interface()
+	if acao_em_andamento or menu_aberto:
+		return
+
+	for c in herois + inimigos:
+		if not c.vivo or prontos.has(c):
+			continue
+		c.barra += (float(c.atributo("velocidade")) + 10.0) * 2.0 * c.mult_velocidade() * delta
+		if c.barra >= 100.0:
+			c.barra = 100.0
+			prontos.append(c)
+
+	while not prontos.is_empty() and not prontos[0].vivo:
+		prontos.pop_front()
+	if prontos.is_empty():
+		return
+	var vez: Combatente = prontos.pop_front()
+	if vez.e_inimigo:
+		_vez_do_inimigo(vez)
+	else:
+		_vez_do_heroi(vez)
+
+
+func _fim_do_turno(c: Combatente) -> void:
+	c.barra = 30.0 if c.defendendo else 0.0
+	# estados que tiram vida no fim do turno
+	if c.vivo and c.estados.has("queimadura"):
+		var v := maxi(1, int(c.pv_max * 0.08))
+		await _causar_dano(c, v, false, Color("ff9a5a"))
+		c.estados["queimadura"] -= 1
+		if c.estados["queimadura"] <= 0:
+			c.estados.erase("queimadura")
+	_verificar_fim()
+
+
+# ======================================================================= heróis
+
+func _vez_do_heroi(c: Combatente) -> void:
+	menu_aberto = true
+	areia_usada = false
+	c.defendendo = false
+	_destacar_heroi(c)
+	while true:
+		var itens := []
+		itens.append({"texto": "Atacar", "id": "atacar"})
+		itens.append({"texto": "Técnica", "id": "tecnica"})
+		if _tem_ren():
+			var ok := areia >= 100 and not areia_usada
+			itens.append({"texto": "Areia", "id": "areia", "ok": ok})
+		itens.append({"texto": "Item", "id": "item", "ok": _tem_algum_item()})
+		itens.append({"texto": "Defender", "id": "defender"})
+		if not opcoes.get("sem_fuga", false):
+			itens.append({"texto": "Fugir", "id": "fugir"})
+		var escolha = await _escolher_na_lista(c.nome, itens, false)
+		if escolha == null:
+			continue
+		var feito := false
+		match String(escolha):
+			"atacar":
+				var alvo = await _escolher_alvo(_inimigos_vivos(), "unico")
+				if alvo != null:
+					_fechar_menu()
+					await _ataque_fisico(c, alvo[0])
+					feito = true
+			"tecnica":
+				feito = await _menu_tecnicas(c)
+			"areia":
+				await _menu_areia(c)
+			"item":
+				feito = await _menu_itens(c)
+			"defender":
+				_fechar_menu()
+				c.defendendo = true
+				await _avisar("%s se defende." % c.nome, 0.7)
+				feito = true
+			"fugir":
+				_fechar_menu()
+				if await _tentar_fugir():
+					return
+				feito = true
+		if feito or acabou:
+			break
+	_destacar_heroi(null)
+	if not acabou:
+		await _fim_do_turno(c)
+	menu_aberto = false
+
+
+func _menu_tecnicas(c: Combatente) -> bool:
+	var itens := []
+	var lista: Array = c.ficha.get("tecnicas", []).duplicate()
+	var eco: String = DadosBatalha.ECO_DO_HEROI.get(c.id, "")
+	if eco != "" and _campo_cheio_de(c.ficha["elemento"]):
+		lista.push_front(eco)
+	for tid in lista:
+		var t: Dictionary = DadosBatalha.TECNICAS[tid]
+		itens.append({"texto": "%s  (%d PM)" % [t["nome"], t["pm"]], "id": tid,
+			"ok": c.pm >= int(t["pm"]), "dica": t.get("descricao", "")})
+	var escolha = await _escolher_na_lista("Técnicas", itens, true)
+	if escolha == null:
+		return false
+	var tec: Dictionary = DadosBatalha.TECNICAS[escolha]
+	var alvos = await _escolher_alvo(_inimigos_vivos(), tec["area"])
+	if alvos == null:
+		return false
+	_fechar_menu()
+	await _usar_tecnica(c, escolha, alvos[0])
+	return true
+
+
+func _menu_areia(c: Combatente) -> void:
+	var itens := [{"texto": "Adiantar  (1 carga)", "id": "adiantar", "ok": areia >= 100,
+		"dica": "A barra de tempo de um aliado sobe 50. Não gasta o turno."}]
+	if Jogo.flags.get("areia_atrasar", false):
+		itens.append({"texto": "Atrasar  (1 carga)", "id": "atrasar", "ok": areia >= 100,
+			"dica": "A barra de tempo de um inimigo desce 50. Não gasta o turno."})
+	var escolha = await _escolher_na_lista("Areia", itens, true)
+	if escolha == null:
+		return
+	if escolha == "adiantar":
+		var outros := []
+		for h in herois:
+			if h.vivo and h != c:
+				outros.append(h)
+		if outros.is_empty():
+			await _avisar("Não há outro aliado para adiantar.", 1.0)
+			return
+		var alvo = await _escolher_alvo(outros, "unico")
+		if alvo == null:
+			return
+		areia -= 100
+		areia_usada = true
+		var h: Combatente = alvo[0]
+		h.barra = minf(100.0, h.barra + 50.0)
+		h.numero("+50 tempo", COR_DESTAQUE)
+		await _avisar("Areia: %s foi adiantado!" % h.nome, 0.8)
+	elif escolha == "atrasar":
+		var alvo = await _escolher_alvo(_inimigos_vivos(), "unico")
+		if alvo == null:
+			return
+		areia -= 100
+		areia_usada = true
+		var e: Combatente = alvo[0]
+		var tira := 25.0 if e.ficha.get("chefe", false) else 50.0
+		e.barra = maxf(0.0, e.barra - tira)
+		e.numero("-%d tempo" % int(tira), Color("9ad0ff"))
+		await _avisar("Areia: %s foi atrasado!" % e.nome, 0.8)
+
+
+func _menu_itens(c: Combatente) -> bool:
+	var itens := []
+	for iid in DadosBatalha.ITENS.keys():
+		var qtd := int(Jogo.itens.get(iid, 0))
+		if qtd > 0:
+			var d: Dictionary = DadosBatalha.ITENS[iid]
+			itens.append({"texto": "%s  x%d" % [d["nome"], qtd], "id": iid, "dica": d["descricao"]})
+	var escolha = await _escolher_na_lista("Itens", itens, true)
+	if escolha == null:
+		return false
+	var vivos := []
+	for h in herois:
+		if h.vivo:
+			vivos.append(h)
+	var alvo = await _escolher_alvo(vivos, "unico")
+	if alvo == null:
+		return false
+	_fechar_menu()
+	var h: Combatente = alvo[0]
+	var d: Dictionary = DadosBatalha.ITENS[escolha]
+	Jogo.itens[escolha] = int(Jogo.itens[escolha]) - 1
+	await _avisar("%s usa %s." % [c.nome, d["nome"]], 0.6)
+	if d.has("cura_pv"):
+		var v := mini(int(d["cura_pv"]), h.pv_max - h.pv)
+		h.pv += v
+		h.numero("+%d" % v, Color("9fffb0"))
+	if d.has("cura_pm"):
+		var v := mini(int(d["cura_pm"]), h.pm_max - h.pm)
+		h.pm += v
+		h.numero("+%d PM" % v, Color("9ad0ff"))
+	await get_tree().create_timer(0.5).timeout
+	return true
+
+
+func _tentar_fugir() -> bool:
+	var vel_g := 0.0
+	var vel_i := 0.0
+	for h in herois:
+		vel_g += h.atributo("velocidade") / herois.size()
+	for e in _inimigos_vivos():
+		vel_i += e.atributo("velocidade") / maxf(1.0, _inimigos_vivos().size())
+	var chance := clampf(50.0 + 5.0 * (vel_g - vel_i), 10.0, 90.0)
+	if randf() * 100.0 < chance:
+		await _avisar("O grupo fugiu!", 0.9)
+		_terminar("fuga")
+		return true
+	await _avisar("Não deu para fugir!", 0.9)
+	return false
+
+
+# ======================================================================= ações
+
+func _ataque_fisico(at: Combatente, alvo: Combatente) -> void:
+	await _avisar("%s ataca!" % at.nome, 0.35)
+	await at.avancar(alvo)
+	var r := _calcular_fisico(at, alvo, 1.0, at.ficha.get("elemento", ""))
+	await _aplicar_resultado(at, alvo, r)
+	_pintar_campo(at.ficha.get("elemento", ""))
+	await at.voltar()
+
+
+func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
+	var t: Dictionary = DadosBatalha.TECNICAS[tid]
+	at.pm -= int(t["pm"])
+	var elemento: String = t.get("elemento", "")
+	var cor: Color = DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE)
+	await _avisar("%s usa %s!" % [at.nome, t["nome"]], 0.6)
+	var alvos := _alvos_da_area(alvo, t["area"])
+	if t["tipo"] == "fisico":
+		await at.avancar(alvo)
+		for a in alvos:
+			var r := _calcular_fisico(at, a, float(t.get("mult", 1.0)), elemento)
+			await _aplicar_resultado(at, a, r)
+			if not r["errou"] and t.has("atrasa"):
+				_atrasar(a, float(t["atrasa"]))
+		await at.voltar()
+	else:
+		await at.animar_tecnica(cor)
+		for a in alvos:
+			at.efeito_em(a.ponto_mira(), cor)
+		await get_tree().create_timer(0.25).timeout
+		for a in alvos:
+			var r := _calcular_magico(at, a, float(t["poder"]), elemento)
+			await _aplicar_resultado(at, a, r)
+			if t.has("estado") and a.vivo and randf() < 0.6:
+				a.estados[t["estado"]] = 3
+				a.numero("Queimadura", Color("ff9a5a"))
+			if t.has("atrasa") and a.vivo:
+				_atrasar(a, float(t["atrasa"]))
+	if t.get("eco", false):
+		campo.clear()
+	else:
+		_pintar_campo(elemento)
+	if t.has("areia"):
+		_ganhar_areia(int(t["areia"]))
+
+
+func _atrasar(alvo: Combatente, quanto: float) -> void:
+	if alvo.ficha.get("chefe", false):
+		quanto /= 2.0
+	alvo.barra = maxf(0.0, alvo.barra - quanto)
+
+
+func _alvos_da_area(alvo: Combatente, area: String) -> Array:
+	var vivos := _inimigos_vivos() if alvo.e_inimigo else herois.filter(func(h): return h.vivo)
+	match area:
+		"todos":
+			return vivos
+		"linha":
+			# o alvo e quem estiver atrás dele (mais longe dos heróis), na mesma faixa
+			return vivos.filter(func(o): return o == alvo or (o.position.x <= alvo.position.x and absf(o.position.y - alvo.position.y) < 110.0))
+		"circulo":
+			return vivos.filter(func(o): return o.position.distance_to(alvo.position) < 170.0)
+	return [alvo]
+
+
+func _calcular_fisico(at: Combatente, alvo: Combatente, mult: float, elemento: String) -> Dictionary:
+	var r := {"valor": 0, "critico": false, "errou": false, "fraqueza": false}
+	var acerto := clampf(at.atributo("precisao") - alvo.atributo("evasao"), 10.0, 100.0)
+	if randf() * 100.0 > acerto:
+		r["errou"] = true
+		return r
+	var ataque := at.atributo("forca") + at.atributo("arma")
+	var dano := ataque * 2.0 * mult * 100.0 / (100.0 + alvo.atributo("defesa"))
+	dano *= randf_range(0.9, 1.1)
+	var m_el := DadosBatalha.mult_elemento(elemento, alvo.ficha.get("elemento", ""))
+	r["fraqueza"] = m_el > 1.0
+	dano *= m_el * _mult_campo(elemento)
+	if randf() * 100.0 < at.atributo("sorte") / 4.0:
+		r["critico"] = true
+		dano *= 1.5
+	if alvo.defendendo:
+		dano *= 0.5
+	r["valor"] = maxi(1, int(round(dano)))
+	return r
+
+
+func _calcular_magico(at: Combatente, alvo: Combatente, poder: float, elemento: String) -> Dictionary:
+	var r := {"valor": 0, "critico": false, "errou": false, "fraqueza": false}
+	var dano := poder * (1.0 + at.atributo("magia") / 20.0) * 100.0 / (100.0 + alvo.atributo("resistencia"))
+	dano *= randf_range(0.9, 1.1)
+	var m_el := DadosBatalha.mult_elemento(elemento, alvo.ficha.get("elemento", ""))
+	r["fraqueza"] = m_el > 1.0
+	dano *= m_el * _mult_campo(elemento)
+	if alvo.defendendo:
+		dano *= 0.5
+	r["valor"] = maxi(1, int(round(dano)))
+	return r
+
+
+func _aplicar_resultado(at: Combatente, alvo: Combatente, r: Dictionary) -> void:
+	if r["errou"]:
+		alvo.numero("Errou", Color("cccccc"))
+		await get_tree().create_timer(0.3).timeout
+		return
+	if r["fraqueza"]:
+		alvo.numero("Fraqueza!", COR_DESTAQUE)
+	if not at.e_inimigo:
+		_ganhar_areia(DadosBatalha.AREIA_POR_ACERTO
+			+ (DadosBatalha.AREIA_FRAQUEZA if r["fraqueza"] else 0)
+			+ (DadosBatalha.AREIA_CRITICO if r["critico"] else 0))
+	await _causar_dano(alvo, int(r["valor"]), r["critico"])
+	# a Sentinela: golpes perto da Badalada travam o ponteiro
+	if alvo.vivo and alvo.ficha.get("truque", "") == "badalada" and int(alvo.extra["contagem"]) <= 1:
+		alvo.extra["travas"] = int(alvo.extra["travas"]) + 1
+		if int(alvo.extra["travas"]) >= 2:
+			alvo.extra["travas"] = 0
+			alvo.extra["contagem"] = _contagem_max(alvo)
+			alvo.numero("Ponteiro travado!", COR_DESTAQUE, true)
+			await _avisar("O ponteiro travou! A Badalada foi cancelada.", 1.2)
+		else:
+			await _avisar("O ponteiro tremeu... mais um golpe antes da Badalada!", 1.0)
+
+
+func _causar_dano(alvo: Combatente, valor: int, critico := false, cor := Color.WHITE) -> void:
+	var antes := alvo.pv
+	alvo.pv = maxi(0, alvo.pv - valor)
+	if not alvo.e_inimigo:
+		var perdido := float(antes - alvo.pv) / float(alvo.pv_max) * 100.0
+		_ganhar_areia(int(perdido / 2.0))
+	await alvo.animar_dano(valor, critico, cor)
+	if alvo.pv <= 0 and alvo.vivo:
+		alvo.vivo = false
+		prontos.erase(alvo)
+		if alvo.e_inimigo:
+			_ganhos["xp"] += int(alvo.ficha.get("xp", 0))
+			_ganhos["ouro"] += int(alvo.ficha.get("ouro", 0))
+			_ganhos["pt"] += int(alvo.ficha.get("pt", 0))
+			if alvo.extra.get("roubou", false):
+				Jogo.itens["tonico"] = int(Jogo.itens.get("tonico", 0)) + 1
+				await _avisar("Você recuperou o Tônico que a gaivota roubou!", 1.0)
+		await alvo.animar_queda()
+
+
+# ======================================================================= inimigos
+
+func _vez_do_inimigo(e: Combatente) -> void:
+	acao_em_andamento = true
+	var vivos := herois.filter(func(h): return h.vivo)
+	if vivos.is_empty():
+		acao_em_andamento = false
+		return
+	var alvo: Combatente = vivos.pick_random()
+	if e.id == "encapuzado" and randf() < 0.5:
+		vivos.sort_custom(func(a, b): return a.pv < b.pv)
+		alvo = vivos[0]
+
+	match e.ficha.get("truque", ""):
+		"ladra":
+			e.extra["turnos"] = int(e.extra.get("turnos", 0)) + 1
+			if e.extra.get("roubou", false) and int(e.extra["turnos"]) >= 3:
+				await _avisar("A Gaivota-Ladra fugiu com o Tônico!", 1.0)
+				e.vivo = false
+				e.fugiu = true
+				var t := create_tween().set_parallel()
+				t.tween_property(e, "position", e.position + Vector2(-500, -300), 0.8)
+				t.tween_property(e, "modulate:a", 0.0, 0.8)
+				await t.finished
+			else:
+				await _avisar("%s dá uma bicada!" % e.nome, 0.35)
+				await e.avancar(alvo)
+				await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Vento"))
+				if not e.extra.get("roubou", false) and int(Jogo.itens.get("tonico", 0)) > 0 and randf() < 0.6:
+					Jogo.itens["tonico"] = int(Jogo.itens["tonico"]) - 1
+					e.extra["roubou"] = true
+					e.extra["turnos"] = 0
+					e.numero("Roubou um Tônico!", COR_DESTAQUE)
+					await _avisar("A gaivota roubou um Tônico! Derrote-a em 3 turnos dela ou ela foge.", 1.4)
+				_pintar_campo("Vento")
+				await e.voltar()
+		"carapaca":
+			if not e.extra.get("carapaca", false) and randf() < 0.4:
+				e.extra["carapaca"] = true
+				await _avisar("O Caranguejo-Relógio fecha a carapaça! (Defesa x3 até o próximo turno dele)", 1.3)
+			else:
+				e.extra["carapaca"] = false
+				await _avisar("%s belisca com a garra!" % e.nome, 0.35)
+				await e.avancar(alvo)
+				await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Água"))
+				_pintar_campo("Água")
+				await e.voltar()
+		"badalada":
+			await _turno_sentinela(e, alvo)
+		_:
+			await _avisar("%s ataca!" % e.nome, 0.35)
+			await e.avancar(alvo)
+			await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, e.ficha.get("elemento", "")))
+			_pintar_campo(e.ficha.get("elemento", ""))
+			await e.voltar()
+
+	if not acabou:
+		await _fim_do_turno(e)
+	acao_em_andamento = false
+
+
+func _contagem_max(e: Combatente) -> int:
+	return 2 if e.pv < e.pv_max / 2 else 3
+
+
+func _turno_sentinela(e: Combatente, alvo: Combatente) -> void:
+	var contagem := int(e.extra["contagem"])
+	if contagem <= 1:
+		e.sprite.frame = int(e.ficha["q_badalada"])
+		await _avisar("BADALADA!", 0.5)
+		await Jogo.piscar(Color("ffd85c"), 0.35)
+		for h in herois.filter(func(x): return x.vivo):
+			var r := _calcular_fisico(e, h, 1.5, "Luz")
+			r["errou"] = false
+			await _aplicar_resultado(e, h, r)
+		_pintar_campo("Luz")
+		e.sprite.frame = int(e.ficha["q_parado"])
+		e.extra["contagem"] = _contagem_max(e)
+		e.extra["travas"] = 0
+	else:
+		await _avisar("A Sentinela golpeia com o braço-lâmina!", 0.4)
+		await e.avancar(alvo)
+		await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Luz"))
+		_pintar_campo("Luz")
+		await e.voltar()
+		e.extra["contagem"] = contagem - 1
+		e.extra["travas"] = 0
+		if contagem - 1 <= 1:
+			await _avisar("O ponteiro está quase no 12! Acerte a Sentinela 2 vezes antes do próximo turno dela.\n(Dica: use Areia > Adiantar para agir antes.)", 2.2)
+
+
+# ======================================================================= Areia e campo
+
+func _tem_ren() -> bool:
+	for h in herois:
+		if h.id == "ren":
+			return true
+	return false
+
+
+func _ganhar_areia(pontos: int) -> void:
+	if _tem_ren():
+		areia = clampi(areia + pontos, 0, DadosBatalha.AREIA_MAX)
+
+
+func _pintar_campo(elemento: String) -> void:
+	if elemento == "":
+		return
+	campo.push_front(elemento)
+	if campo.size() > 3:
+		campo.resize(3)
+
+
+func _mult_campo(elemento: String) -> float:
+	var m := 1.0
+	for casa in campo:
+		if casa == elemento:
+			m += 0.1
+		elif DadosBatalha.vence(casa, elemento):
+			m -= 0.1
+	return m
+
+
+func _campo_cheio_de(elemento: String) -> bool:
+	return campo.size() == 3 and campo.count(elemento) == 3
+
+
+# ======================================================================= fim
+
+func _inimigos_vivos() -> Array:
+	return inimigos.filter(func(e): return e.vivo)
+
+
+func _verificar_fim() -> void:
+	if acabou:
+		return
+	if _inimigos_vivos().is_empty():
+		_vitoria()
+	elif herois.filter(func(h): return h.vivo).is_empty():
+		_derrota()
+
+
+func _vitoria() -> void:
+	acabou = true
+	menu_aberto = false
+	_menu_caixa.visible = false
+	var linhas := ["Vitória!", "", "Experiência: +%d" % _ganhos["xp"], "Ouro: +%d" % _ganhos["ouro"]]
+	Jogo.ouro += int(_ganhos["ouro"])
+	for h in herois:
+		var dados: Dictionary = Jogo.grupo.get(h.id, {"nivel": 1, "xp": 0})
+		dados["xp"] = int(dados.get("xp", 0)) + int(_ganhos["xp"])
+		var subiu := false
+		while int(dados["xp"]) >= DadosBatalha.xp_para_subir(int(dados["nivel"])):
+			dados["xp"] = int(dados["xp"]) - DadosBatalha.xp_para_subir(int(dados["nivel"]))
+			dados["nivel"] = int(dados["nivel"]) + 1
+			subiu = true
+		if subiu:
+			linhas.append("%s subiu para o nível %d!" % [h.nome, dados["nivel"]])
+			var nova := DadosBatalha.ficha_heroi(h.id, int(dados["nivel"]))
+			dados["pv"] = int(nova["pv"])
+			dados["pm"] = int(nova["pm"])
+		else:
+			dados["pv"] = maxi(1, h.pv)
+			dados["pm"] = h.pm
+		Jogo.grupo[h.id] = dados
+	await _mostrar_painel_fim(linhas)
+	_terminar("vitoria")
+
+
+func _derrota() -> void:
+	acabou = true
+	menu_aberto = false
+	_menu_caixa.visible = false
+	await _mostrar_painel_fim(["O grupo foi derrotado...", "", "Aperte Z para tentar de novo."])
+	_terminar("derrota")
+
+
+func _terminar(resultado: String) -> void:
+	acabou = true
+	if resultado == "fuga":
+		for h in herois:
+			var dados: Dictionary = Jogo.grupo.get(h.id, {"nivel": 1, "xp": 0})
+			dados["pv"] = maxi(1, h.pv)
+			dados["pm"] = h.pm
+			Jogo.grupo[h.id] = dados
+	await Jogo.escurecer()
+	terminou.emit(resultado)
+
+
+# ======================================================================= entrada
+
+## Mostra uma lista e espera a escolha. Retorna o "id" do item ou null (cancelou).
+func _escolher_na_lista(titulo: String, itens: Array, pode_cancelar: bool):
+	if itens.is_empty():
+		await _avisar("Nada para usar.", 0.7)
+		return null
+	_menu_caixa.visible = true
+	_menu_titulo.text = titulo
+	_lista_itens = itens
+	_lista_indice = 0
+	while _lista_indice < itens.size() - 1 and not itens[_lista_indice].get("ok", true):
+		_lista_indice += 1
+	_desenhar_lista()
+	_modo_entrada = "lista"
+	_quadro_abriu = Engine.get_process_frames()
+	var v = await _escolheu
+	if v == null and not pode_cancelar:
+		return await _escolher_na_lista(titulo, itens, pode_cancelar)
+	return v
+
+
+## Escolhe um alvo (ou todos, conforme a área). Retorna [alvo] ou null.
+func _escolher_alvo(candidatos: Array, area: String):
+	if candidatos.is_empty():
+		return null
+	_alvos = candidatos
+	_alvos.sort_custom(func(a, b): return a.position.y < b.position.y)
+	_alvo_indice = 0
+	_modo_entrada = "alvo"
+	_quadro_abriu = Engine.get_process_frames()
+	_mostrar_cursor(area)
+	var v = await _escolheu
+	_cursor.visible = false
+	for c in herois + inimigos:
+		c.modulate = Color(1, 1, 1, c.modulate.a)
+	return v
+
+
+func _tratar_entrada() -> void:
+	if _modo_entrada == "" or Engine.get_process_frames() - _quadro_abriu < 2:
+		return
+	var cima := Input.is_action_just_pressed("mover_cima") or Input.is_action_just_pressed("mover_esquerda")
+	var baixo := Input.is_action_just_pressed("mover_baixo") or Input.is_action_just_pressed("mover_direita")
+	var ok := Input.is_action_just_pressed("interagir")
+	var volta := Input.is_action_just_pressed("cancelar")
+	if _modo_entrada == "lista":
+		if cima or baixo:
+			_lista_indice = wrapi(_lista_indice + (-1 if cima else 1), 0, _lista_itens.size())
+			_desenhar_lista()
+		elif ok and _lista_itens[_lista_indice].get("ok", true):
+			_modo_entrada = ""
+			_escolheu.emit(_lista_itens[_lista_indice]["id"])
+		elif volta:
+			_modo_entrada = ""
+			_escolheu.emit(null)
+	elif _modo_entrada == "alvo":
+		if cima or baixo:
+			_alvo_indice = wrapi(_alvo_indice + (-1 if cima else 1), 0, _alvos.size())
+			_mostrar_cursor(_cursor.get_meta("area", "unico"))
+		elif ok:
+			_modo_entrada = ""
+			_escolheu.emit([_alvos[_alvo_indice]])
+		elif volta:
+			_modo_entrada = ""
+			_escolheu.emit(null)
+	elif _modo_entrada == "confirmar" and ok:
+		_modo_entrada = ""
+		_escolheu.emit(true)
+
+
+# ======================================================================= interface
+
+func _estilo(cor := COR_JANELA, borda := COR_BORDA) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = cor
+	s.border_color = borda
+	s.set_border_width_all(3)
+	s.set_corner_radius_all(8)
+	s.set_content_margin_all(10)
+	return s
+
+
+func _texto(t: String, tam := 22, cor := Color.WHITE) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_color_override("font_color", cor)
+	l.add_theme_color_override("font_outline_color", Color("0a0f2a"))
+	l.add_theme_constant_override("outline_size", 5)
+	return l
+
+
+func _barra(cor: Color, largura := 160.0, altura := 12.0) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.show_percentage = false
+	b.custom_minimum_size = Vector2(largura, altura)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var fundo := StyleBoxFlat.new()
+	fundo.bg_color = Color("0a0f2a")
+	fundo.set_corner_radius_all(3)
+	var cheio := StyleBoxFlat.new()
+	cheio.bg_color = cor
+	cheio.set_corner_radius_all(3)
+	b.add_theme_stylebox_override("background", fundo)
+	b.add_theme_stylebox_override("fill", cheio)
+	return b
+
+
+func _montar_fundo(fundo: Texture2D) -> void:
+	_fundo = TextureRect.new()
+	_fundo.texture = fundo
+	_fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fundo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fundo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_fundo.pivot_offset = Vector2(640, 360)
+	_fundo.modulate = Color(0.55, 0.55, 0.7)
+	add_child(_fundo)
+	var t := create_tween()
+	t.tween_property(_fundo, "scale", Vector2.ONE * 1.15, 0.6).set_trans(Tween.TRANS_QUAD)
+
+
+func _montar_interface() -> void:
+	var raiz := Control.new()
+	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(raiz)
+
+	# painel de baixo: status do grupo
+	var baixo := PanelContainer.new()
+	baixo.add_theme_stylebox_override("panel", _estilo())
+	baixo.position = Vector2(340, 548)
+	baixo.size = Vector2(920, 156)
+	raiz.add_child(baixo)
+	_status = VBoxContainer.new()
+	_status.add_theme_constant_override("separation", 6)
+	baixo.add_child(_status)
+	for h in herois:
+		var linha := HBoxContainer.new()
+		linha.add_theme_constant_override("separation", 18)
+		var nome := _texto(h.nome, 24)
+		nome.custom_minimum_size.x = 110
+		var pv := _texto("", 22)
+		pv.custom_minimum_size.x = 170
+		var pm := _texto("", 22, Color("9ad0ff"))
+		pm.custom_minimum_size.x = 130
+		var tempo := _barra(COR_DESTAQUE, 300.0, 16.0)
+		linha.add_child(nome)
+		linha.add_child(pv)
+		linha.add_child(pm)
+		linha.add_child(tempo)
+		_status.add_child(linha)
+		_linhas_status[h] = {"nome": nome, "pv": pv, "pm": pm, "tempo": tempo}
+
+	# menu de comandos (esquerda, embaixo)
+	_menu_caixa = PanelContainer.new()
+	_menu_caixa.add_theme_stylebox_override("panel", _estilo())
+	_menu_caixa.position = Vector2(20, 400)
+	_menu_caixa.custom_minimum_size = Vector2(310, 0)
+	_menu_caixa.visible = false
+	raiz.add_child(_menu_caixa)
+	var col := VBoxContainer.new()
+	_menu_caixa.add_child(col)
+	_menu_titulo = _texto("", 22, COR_DESTAQUE)
+	col.add_child(_menu_titulo)
+	_menu_linhas = VBoxContainer.new()
+	col.add_child(_menu_linhas)
+
+	# topo: campo de elementos, fila de turnos, Barra de Areia
+	var campo_caixa := PanelContainer.new()
+	campo_caixa.add_theme_stylebox_override("panel", _estilo())
+	campo_caixa.position = Vector2(20, 14)
+	raiz.add_child(campo_caixa)
+	var campo_linha := HBoxContainer.new()
+	campo_linha.add_theme_constant_override("separation", 8)
+	campo_caixa.add_child(campo_linha)
+	campo_linha.add_child(_texto("Campo", 20))
+	for i in 3:
+		var casa := ColorRect.new()
+		casa.custom_minimum_size = Vector2(34, 26)
+		campo_linha.add_child(casa)
+		_campo_casas.append(casa)
+
+	var fila_caixa := PanelContainer.new()
+	fila_caixa.add_theme_stylebox_override("panel", _estilo())
+	fila_caixa.position = Vector2(300, 14)
+	raiz.add_child(fila_caixa)
+	_fila = HBoxContainer.new()
+	_fila.add_theme_constant_override("separation", 10)
+	fila_caixa.add_child(_fila)
+
+	if _tem_ren():
+		var areia_caixa := PanelContainer.new()
+		areia_caixa.add_theme_stylebox_override("panel", _estilo())
+		areia_caixa.position = Vector2(1010, 14)
+		raiz.add_child(areia_caixa)
+		var areia_linha := HBoxContainer.new()
+		areia_linha.add_theme_constant_override("separation", 6)
+		areia_caixa.add_child(areia_linha)
+		areia_linha.add_child(_texto("Areia", 20, Color("f0d090")))
+		for i in 3:
+			var b := _barra(Color("f0c060"), 52.0, 18.0)
+			b.max_value = 100
+			areia_linha.add_child(b)
+			_areia_barras.append(b)
+
+	_mensagem = _texto("", 26)
+	_mensagem.position = Vector2(0, 84)
+	_mensagem.size = Vector2(1280, 80)
+	_mensagem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mensagem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	raiz.add_child(_mensagem)
+
+	_cursor = _texto("▼", 34, COR_DESTAQUE)
+	_cursor.visible = false
+	_cursor.z_index = 60
+	_mundo.add_child(_cursor)
+
+
+func _atualizar_interface() -> void:
+	for h in herois:
+		var l: Dictionary = _linhas_status[h]
+		l["pv"].text = "PV %d/%d" % [h.pv, h.pv_max]
+		l["pv"].add_theme_color_override("font_color", Color("ff7070") if h.pv < h.pv_max / 4 else Color.WHITE)
+		l["pm"].text = "PM %d/%d" % [h.pm, h.pm_max]
+		l["tempo"].value = h.barra
+		l["nome"].add_theme_color_override("font_color", Color("888888") if not h.vivo else Color.WHITE)
+	for i in _areia_barras.size():
+		_areia_barras[i].value = clampi(areia - i * 100, 0, 100)
+	for i in 3:
+		var el: String = campo[i] if i < campo.size() else ""
+		_campo_casas[i].color = DadosBatalha.COR_ELEMENTO[el] if el != "" else Color("2a2f4a")
+		_campo_casas[i].tooltip_text = el
+	_desenhar_fila()
+
+
+## Prevê os próximos 6 turnos simulando as barras de tempo.
+func _desenhar_fila() -> void:
+	for filho in _fila.get_children():
+		filho.queue_free()
+	_fila.add_child(_texto("Vez:", 18, Color("c0c0d0")))
+	var sim := {}
+	for c in herois + inimigos:
+		if c.vivo:
+			sim[c] = c.barra
+	var ordem := []
+	for c in prontos:
+		if c.vivo:
+			ordem.append(c)
+	var passos := 0
+	while ordem.size() < 5 and passos < 400 and not sim.is_empty():
+		passos += 1
+		for c in sim.keys():
+			sim[c] += (float(c.atributo("velocidade")) + 10.0) * 2.0 * c.mult_velocidade() * 0.05
+			if sim[c] >= 100.0:
+				sim[c] -= 100.0
+				ordem.append(c)
+	var contagens := {}
+	for i in mini(5, ordem.size()):
+		var c: Combatente = ordem[i]
+		var texto := c.curto
+		var cor := Color("9ad0ff") if not c.e_inimigo else Color("ff9a9a")
+		if c.ficha.get("truque", "") == "badalada":
+			var n := int(contagens.get(c, int(c.extra["contagem"])))
+			if n <= 1:
+				texto = "BADALADA"
+				cor = Color("ffd85c")
+			contagens[c] = n - 1 if n > 1 else _contagem_max(c)
+		_fila.add_child(_texto(texto, 18, cor))
+
+
+func _desenhar_lista() -> void:
+	for filho in _menu_linhas.get_children():
+		filho.queue_free()
+	for i in _lista_itens.size():
+		var item: Dictionary = _lista_itens[i]
+		var ok: bool = item.get("ok", true)
+		var cor := Color.WHITE if ok else Color("707080")
+		if i == _lista_indice:
+			cor = COR_DESTAQUE if ok else Color("8a8060")
+		_menu_linhas.add_child(_texto(("▶ " if i == _lista_indice else "   ") + String(item["texto"]), 24, cor))
+	# o menu cresce para cima, sem sair da tela
+	_menu_caixa.reset_size()
+	_menu_caixa.position.y = 704.0 - (34.0 * _lista_itens.size() + 56.0)
+	var dica: String = _lista_itens[_lista_indice].get("dica", "")
+	_mensagem.text = dica
+
+
+func _fechar_menu() -> void:
+	_menu_caixa.visible = false
+	_mensagem.text = ""
+
+
+func _mostrar_cursor(area: String) -> void:
+	_cursor.set_meta("area", area)
+	var alvo: Combatente = _alvos[_alvo_indice]
+	_cursor.visible = true
+	_cursor.global_position = alvo.ponto_mira() + Vector2(-14, -120)
+	var marcados := [alvo]
+	if area != "unico":
+		marcados = _alvos_da_area(alvo, area)
+	for c in herois + inimigos:
+		var brilho := Color(1.35, 1.35, 1.0) if marcados.has(c) else Color.WHITE
+		c.modulate = Color(brilho.r, brilho.g, brilho.b, c.modulate.a)
+	_mensagem.text = alvo.nome + ("  (área)" if area != "unico" else "")
+
+
+func _destacar_heroi(h) -> void:
+	for outro in herois:
+		var l: Dictionary = _linhas_status[outro]
+		l["nome"].add_theme_color_override("font_color", COR_DESTAQUE if outro == h else Color.WHITE)
+
+
+func _avisar(texto: String, segundos: float) -> void:
+	_mensagem.text = texto
+	await get_tree().create_timer(segundos).timeout
+	if _mensagem.text == texto:
+		_mensagem.text = ""
+
+
+func _tem_algum_item() -> bool:
+	for iid in DadosBatalha.ITENS.keys():
+		if int(Jogo.itens.get(iid, 0)) > 0:
+			return true
+	return false
+
+
+func _mostrar_painel_fim(linhas: Array) -> void:
+	_painel_fim = PanelContainer.new()
+	_painel_fim.add_theme_stylebox_override("panel", _estilo())
+	_painel_fim.position = Vector2(400, 200)
+	_painel_fim.custom_minimum_size = Vector2(480, 0)
+	add_child(_painel_fim)
+	var col := VBoxContainer.new()
+	_painel_fim.add_child(col)
+	for i in linhas.size():
+		var l := _texto(linhas[i], 30 if i == 0 else 24, COR_DESTAQUE if i == 0 else Color.WHITE)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(l)
+	col.add_child(_texto("", 10))
+	var z := _texto("Z para continuar", 18, Color("c0c0d0"))
+	z.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(z)
+	_modo_entrada = "confirmar"
+	_quadro_abriu = Engine.get_process_frames()
+	await _escolheu

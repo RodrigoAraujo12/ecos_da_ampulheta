@@ -9,15 +9,28 @@ var proximo_spawn := ""      # nome do Marker2D onde o jogador aparece na próxi
 var em_transicao := false    # true enquanto a tela está trocando (jogador não anda)
 var flags := {}              # marcos da história, ex.: flags["estrada_moinhos_livre"] = true
 
+# grupo e inventário (pv/pm = -1 significa "cheio")
+var grupo := {
+	"ren": {"nivel": 1, "xp": 0, "pv": -1, "pm": -1},
+	"lara": {"nivel": 1, "xp": 0, "pv": -1, "pm": -1},
+}
+var itens := {"tonico": 3, "eter": 1}
+var ouro := 0
+var _sem_encontros_ate := 0
+
 var _tela_preta: ColorRect
+var _clarao: ColorRect
 var _aviso: Label
 var _tween_aviso: Tween
+var _titulo: Label
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # continua funcionando com o jogo pausado (batalha)
 	_registrar_controles()
 	_criar_tela_preta()
 	_criar_aviso()
+	_criar_titulo()
 
 
 ## Troca para outro cenário com fade. `spawn` é o nome do ponto de chegada.
@@ -51,6 +64,125 @@ func mostrar_aviso(texto: String) -> void:
 	_tween_aviso.tween_property(_aviso, "modulate:a", 0.0, 0.5)
 
 
+## BATALHA: troca para a tela de batalha e só retorna quando ela acaba.
+## `inimigos`: lista de ids de dados_batalha.gd, ex.: ["encapuzado", "gaivota"].
+## `opcoes`: "convidados" (heróis que lutam sem estar na equipe, ex.: ["lara"]),
+##           "sem_fuga" (não deixa fugir), "historia" (barras começam em 0).
+## Retorna "vitoria", "derrota" ou "fuga". Na derrota o cenário recomeça.
+## Uso: var resultado = await Jogo.batalha(["caranguejo"])
+func batalha(inimigos: Array, opcoes := {}) -> String:
+	em_transicao = true
+	# foto do cenário sem os personagens, para o fundo da batalha
+	var mundo := get_tree().current_scene.get_node_or_null("Mundo") as CanvasItem
+	var frente := get_tree().current_scene.get_node_or_null("Frente") as CanvasItem
+	if mundo:
+		mundo.visible = false
+	if frente:
+		frente.visible = false
+	await RenderingServer.frame_post_draw
+	var foto := ImageTexture.create_from_image(get_viewport().get_texture().get_image())
+	if mundo:
+		mundo.visible = true
+	if frente:
+		frente.visible = true
+	for i in 2:
+		await piscar(Color.WHITE, 0.12)
+	get_tree().paused = true
+	var b := Batalha.new()
+	get_tree().root.add_child(b)
+	b.iniciar(inimigos, opcoes, foto)
+	await clarear()
+	var resultado: String = await b.terminou
+	b.queue_free()
+	get_tree().paused = false
+	_sem_encontros_ate = Time.get_ticks_msec() + 1500
+	if resultado == "derrota":
+		for id in grupo.keys():
+			grupo[id]["pv"] = -1
+			grupo[id]["pm"] = -1
+		em_transicao = false
+		var cena := get_tree().current_scene.scene_file_path
+		trocar_cenario(cena, proximo_spawn if proximo_spawn != "" else "inicio")
+		return resultado
+	await clarear()
+	em_transicao = false
+	return resultado
+
+
+## true quando um inimigo do mapa pode começar uma batalha agora.
+func pode_encontrar() -> bool:
+	return not em_transicao and not Dialogo.ocupado() and Time.get_ticks_msec() > _sem_encontros_ate
+
+
+## Heróis que entram na batalha: o Ren e quem está na equipe (+ convidados).
+func grupo_em_batalha(convidados: Array = []) -> Array:
+	var ids := ["ren"]
+	if flags.get("lara_na_equipe", false) or convidados.has("lara"):
+		ids.append("lara")
+	return ids
+
+
+func escurecer() -> void:
+	var t := create_tween()
+	t.tween_property(_tela_preta, "modulate:a", 1.0, DURACAO_FADE)
+	await t.finished
+
+
+func clarear() -> void:
+	var t := create_tween()
+	t.tween_property(_tela_preta, "modulate:a", 0.0, DURACAO_FADE)
+	await t.finished
+
+
+## BATALHA PROVISÓRIA (antiga, não é mais usada): enquanto o sistema de batalha não existe, encostar num
+## inimigo pisca a tela, mostra o nome da luta e conta como vitória.
+## Quando a batalha de verdade ficar pronta, só esta função muda.
+## Uso: await Jogo.batalha_provisoria("Encapuzados da Ordem")
+func batalha_provisoria(nome: String) -> void:
+	em_transicao = true
+	for i in 2:
+		await piscar(Color.WHITE, 0.12)
+	mostrar_aviso("Batalha: %s\n(sistema de batalha em construção: vitória automática)" % nome)
+	await get_tree().create_timer(2.0).timeout
+	em_transicao = false
+
+
+## Cobre a tela com uma cor e some em seguida (relâmpago, Fenda, golpe...).
+func piscar(cor: Color, duracao := 0.25) -> void:
+	_clarao.color = cor
+	var t := create_tween()
+	t.tween_property(_clarao, "modulate:a", 1.0, duracao * 0.4)
+	t.tween_property(_clarao, "modulate:a", 0.0, duracao * 0.6)
+	await t.finished
+
+
+## Texto grande no meio da tela (ex.: "Fim do Prólogo").
+func mostrar_titulo(texto: String, segundos := 3.0) -> void:
+	_titulo.text = texto
+	var t := create_tween()
+	t.tween_property(_titulo, "modulate:a", 1.0, 0.6)
+	t.tween_interval(segundos)
+	t.tween_property(_titulo, "modulate:a", 0.0, 0.8)
+	await t.finished
+
+
+func _criar_titulo() -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 95
+	add_child(camada)
+	_titulo = Label.new()
+	_titulo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_titulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_titulo.add_theme_font_size_override("font_size", 56)
+	_titulo.add_theme_color_override("font_color", Color("ffd85c"))
+	_titulo.add_theme_color_override("font_outline_color", Color.BLACK)
+	_titulo.add_theme_constant_override("outline_size", 12)
+	_titulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_titulo.modulate.a = 0.0
+	camada.add_child(_titulo)
+
+
 func _criar_tela_preta() -> void:
 	var camada := CanvasLayer.new()
 	camada.layer = 100
@@ -61,6 +193,11 @@ func _criar_tela_preta() -> void:
 	_tela_preta.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tela_preta.modulate.a = 0.0
 	camada.add_child(_tela_preta)
+	_clarao = ColorRect.new()
+	_clarao.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_clarao.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clarao.modulate.a = 0.0
+	camada.add_child(_clarao)
 
 
 func _criar_aviso() -> void:

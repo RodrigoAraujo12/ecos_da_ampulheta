@@ -4,8 +4,8 @@ RPG de turno em pixel art de 16 bits, inspirado em **Chrono Trigger** e **Chrono
 
 ![Praça Maré Alta, com o Ren no centro](docs/imagens/praca_mare_alta.jpg)
 
-> 🚧 **Em desenvolvimento.** Já dá para explorar o mundo, conversar com a Lara na Praça e recrutá-la para a equipe.
-> Colisões e o sistema de batalha ainda estão por vir (o design da batalha já está pronto).
+> 🚧 **Em desenvolvimento.** O **Prólogo** já é jogável do começo ao fim: abertura no Farol, a Lara cercada por Encapuzados na Praça,
+> o interior da Torre do Relógio e o chefe na Sala do Sino. A batalha em tela separada está sendo montada; colisões dos cenários externos ainda faltam.
 
 ---
 

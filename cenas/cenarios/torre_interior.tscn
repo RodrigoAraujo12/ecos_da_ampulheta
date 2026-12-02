@@ -1,0 +1,104 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/torre_interior.png" id="2_fundo"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
+[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/encapuzado.tscn" id="5_enc"]
+[ext_resource type="Script" path="res://scripts/evento_falas.gd" id="6_evento"]
+[ext_resource type="PackedScene" path="res://cenas/monstros/caranguejo_relogio.tscn" id="7_car"]
+
+[sub_resource type="RectangleShape2D" id="Ret_porta"]
+size = Vector2(130, 30)
+
+[sub_resource type="RectangleShape2D" id="Ret_escada"]
+size = Vector2(80, 60)
+
+[node name="TorreInterior" type="Node2D"]
+script = ExtResource("1_cenario")
+nome_cenario = "Torre do Relógio"
+zoom_camera = 1.4
+
+[node name="Fundo" type="Sprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(0.78, 0.78)
+texture = ExtResource("2_fundo")
+centered = false
+
+[node name="Colisoes" type="StaticBody2D" parent="."]
+
+[node name="Paredes" type="CollisionPolygon2D" parent="Colisoes"]
+build_mode = 1
+polygon = PackedVector2Array(430, 715, 430, 600, 330, 555, 160, 475, 110, 425, 165, 395, 330, 395, 385, 345, 395, 305, 450, 300, 475, 350, 530, 345, 545, 325, 815, 325, 830, 345, 895, 350, 915, 330, 1010, 365, 1060, 330, 1130, 280, 1210, 280, 1230, 330, 1190, 410, 1110, 470, 1000, 480, 900, 540, 760, 585, 650, 620, 560, 600, 560, 715)
+
+[node name="Mecanismo" type="CollisionPolygon2D" parent="Colisoes"]
+polygon = PackedVector2Array(880, 418, 874, 431, 855, 443, 824, 453, 785, 461, 739, 466, 690, 468, 641, 466, 595, 461, 556, 453, 525, 443, 506, 431, 500, 418, 506, 405, 525, 393, 556, 383, 595, 375, 641, 370, 690, 368, 739, 370, 785, 375, 824, 383, 855, 393, 874, 405)
+
+[node name="Mundo" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+position = Vector2(495, 640)
+
+[node name="Encapuzado1" parent="Mundo" instance=ExtResource("5_enc")]
+position = Vector2(290, 455)
+id_flag = "encapuzado_torre_1"
+
+[node name="Encapuzado2" parent="Mundo" instance=ExtResource("5_enc")]
+position = Vector2(960, 430)
+id_flag = "encapuzado_torre_2"
+
+[node name="Caranguejo1" parent="Mundo" instance=ExtResource("7_car")]
+position = Vector2(560, 520)
+id_flag = "caranguejo_torre_1"
+patrulha = Vector2(220, 30)
+
+[node name="Caranguejo2" parent="Mundo" instance=ExtResource("7_car")]
+position = Vector2(190, 435)
+id_flag = "caranguejo_torre_2"
+patrulha = Vector2(150, 50)
+velocidade = 60.0
+
+[node name="Frente" type="Node2D" parent="."]
+z_index = 10
+
+[node name="Eventos" type="Node2D" parent="."]
+
+[node name="Entrada" type="Node2D" parent="Eventos"]
+script = ExtResource("6_evento")
+id_flag = "prologo_torre_entrada"
+roteiro = "* As engrenagens da torre giram sozinhas, rangendo. O relógio estava parado há semanas...
+Lara: Ele subiu. Ouvi passos lá em cima, na escada.
+Ren: Mais Encapuzados aqui embaixo. Cuidado, Lara."
+aviso_final = "Suba pela escada em espiral, à direita."
+
+[node name="Saidas" type="Node2D" parent="."]
+
+[node name="Porta" type="Area2D" parent="Saidas"]
+position = Vector2(495, 705)
+script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/praca_mare_alta.tscn"
+spawn_destino = "de_torre"
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Porta"]
+shape = SubResource("Ret_porta")
+
+[node name="Escada" type="Area2D" parent="Saidas"]
+position = Vector2(1175, 305)
+script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/torre_sino.tscn"
+spawn_destino = "da_escada"
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Escada"]
+shape = SubResource("Ret_escada")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="inicio" type="Marker2D" parent="Spawns"]
+position = Vector2(495, 640)
+
+[node name="da_praca" type="Marker2D" parent="Spawns"]
+position = Vector2(495, 640)
+
+[node name="do_sino" type="Marker2D" parent="Spawns"]
+position = Vector2(1090, 420)
