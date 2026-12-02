@@ -5,7 +5,7 @@ RPG de turno em pixel art de 16 bits, inspirado em **Chrono Trigger** e **Chrono
 ![Praça Maré Alta, com o Ren no centro](docs/imagens/praca_mare_alta.jpg)
 
 > 🚧 **Em desenvolvimento.** Já dá para explorar o mundo, conversar com a Lara na Praça e recrutá-la para a equipe.
-> Colisões e o sistema de batalha ainda estão por vir.
+> Colisões e o sistema de batalha ainda estão por vir (o design da batalha já está pronto).
 
 ---
 
@@ -48,6 +48,20 @@ A estrada entre a Serra e os Moinhos começa **bloqueada por um deslizamento**, 
 
 ---
 
+## Sistema de batalha (em design)
+
+A batalha já está toda planejada e é a próxima grande parte a ser programada. O design completo está em **[docs/mecanicas_de_batalha.md](docs/mecanicas_de_batalha.md)**.
+
+- **Turnos com barra de tempo (ATB)**, no próprio cenário, como em Chrono Trigger. Inimigos são visíveis no mapa: atacar pelas costas dá Vantagem.
+- **Barra de Areia:** o poder do Ren. Enche durante a luta e serve para **Adiantar** um aliado, **Atrasar** um inimigo, **Parar** o tempo ou **Rebobinar** o último golpe sofrido.
+- **Campo de elementos**, como em Chrono Cross: cada ataque pinta o campo, e com 3 casas da mesma cor o personagem libera seu **Eco**.
+- **Combos duplos e triplos**, liberados nas conversas da fogueira.
+- 7 personagens com 8 técnicas cada, 9 estados, inimigos por era e os primeiros chefes (O Pêndulo e o Relojoeiro Cinzento).
+
+![Roda de elementos](docs/imagens/roda_elementos.png)
+
+---
+
 ## Como jogar
 
 1. Baixe a [Godot 4.7](https://godotengine.org/download) (versão padrão, não a .NET).
@@ -85,7 +99,8 @@ Os cenários usam **fundos pré-renderizados**, como o próprio Chrono Cross: ca
 - [ ] Camada da frente (o personagem passar por trás de torres, árvores e arcos)
 - [ ] Interiores: Torre do Relógio, Farol, Castelo e Catedral
 - [x] NPCs, caixa de diálogo com retratos e membro da equipe seguindo o jogador
-- [ ] Sistema de batalha por turnos
+- [x] Design do sistema de batalha ([mecânicas](docs/mecanicas_de_batalha.md))
+- [ ] Programar o sistema de batalha por turnos
 - [ ] Menu (equipe, itens, salvar)
 
 ---
