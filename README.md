@@ -5,7 +5,8 @@ RPG de turno em pixel art de 16 bits, inspirado em **Chrono Trigger** e **Chrono
 ![Praça Maré Alta, com o Ren no centro](docs/imagens/praca_mare_alta.jpg)
 
 > 🚧 **Em desenvolvimento.** O **Prólogo** já é jogável do começo ao fim: abertura no Farol, a Lara cercada por Encapuzados na Praça,
-> o interior da Torre do Relógio e o chefe na Sala do Sino. A batalha em tela separada está sendo montada; colisões dos cenários externos ainda faltam.
+> o interior da Torre do Relógio e o chefe na Sala do Sino, com **batalhas de verdade** em tela separada. O terceiro herói, **Sir Tobias**,
+> já tem a caminhada pronta e é o próximo a entrar no jogo. Colisões dos cenários externos ainda faltam.
 
 ---
 
@@ -46,17 +47,23 @@ A estrada entre a Serra e os Moinhos começa **bloqueada por um deslizamento**, 
 
 ![Ficha do Ren Altair](docs/imagens/ren_altair.jpg)
 
+**Sir Tobias Brann**, o cavaleiro cuja alma vive presa numa armadura coberta de musgo, é o próximo a entrar na equipe. A caminhada nas quatro direções já está pronta (`assets/personagens/tobias_andar.png`); ele é cerca de 1,17 vez mais alto que o Ren, por isso usa quadros de 112 x 128. Faltam o retrato do diálogo e as poses de batalha.
+
+![Sir Tobias andando](docs/imagens/tobias_andando.gif)
+
 ---
 
-## Sistema de batalha (em design)
+## Sistema de batalha
 
-A batalha já está toda planejada e é a próxima grande parte a ser programada. O design completo está em **[docs/mecanicas_de_batalha.md](docs/mecanicas_de_batalha.md)**.
+A batalha já funciona e é usada em todo o Prólogo. O design completo está em **[docs/mecanicas_de_batalha.md](docs/mecanicas_de_batalha.md)** (esse documento ainda descreve a versão antiga, com batalha no próprio mapa, e vai ser atualizado).
 
-- **Turnos com barra de tempo (ATB)**, no próprio cenário, como em Chrono Trigger. Inimigos são visíveis no mapa: atacar pelas costas dá Vantagem.
-- **Barra de Areia:** o poder do Ren. Enche durante a luta e serve para **Adiantar** um aliado, **Atrasar** um inimigo, **Parar** o tempo ou **Rebobinar** o último golpe sofrido.
+- **Tela separada, como em Chrono Cross:** encostar num inimigo no mapa abre a batalha. Heróis à direita, inimigos à esquerda e, ao fundo, o próprio cenário escurecido.
+- **Turnos com barra de tempo (ATB, modo Espera)**, com a fila dos próximos 5 turnos no topo e o menu Atacar / Técnica / Areia / Item / Defender / Fugir.
+- **Barra de Areia:** o poder do Ren. Enche durante a luta e já serve para **Adiantar** um aliado; **Atrasar**, **Parar** e **Rebobinar** vêm depois.
 - **Campo de elementos**, como em Chrono Cross: cada ataque pinta o campo, e com 3 casas da mesma cor o personagem libera seu **Eco**.
-- **Combos duplos e triplos**, liberados nas conversas da fogueira.
-- 7 personagens com 8 técnicas cada, 9 estados, inimigos por era e os primeiros chefes (O Pêndulo e o Relojoeiro Cinzento).
+- **Inimigos com truques próprios:** a Gaivota-Ladra rouba um item e foge, o Caranguejo-Relógio fecha a carapaça e a Sentinela da Torre (chefe do Prólogo) faz uma contagem que só para com 2 acertos.
+- Vitória dá XP, ouro e sobe de nível. Todos os números ficam em `scripts/batalha/dados_batalha.gd`.
+- **Planejado:** combos duplos e triplos (liberados nas conversas da fogueira), Vantagem e Emboscada, mais técnicas e estados, música e sons.
 
 ![Roda de elementos](docs/imagens/roda_elementos.png)
 
@@ -84,9 +91,13 @@ assets/personagens/   sprites dos personagens
 cenas/cenarios/       uma cena por cenário (fundo, colisões, saídas, pontos de chegada)
 cenas/personagens/    o jogador
 assets/retratos/      rostos usados na caixa de diálogo
+assets/monstros/      sprites de batalha dos inimigos
 scripts/              jogo.gd (controles, troca de tela, flags da história),
                       dialogo.gd (caixa de diálogo), npc.gd, seguidor.gd,
-                      jogador.gd, cenario.gd, saida.gd, bloqueio.gd
+                      jogador.gd, cenario.gd, saida.gd, bloqueio.gd,
+                      evento_*.gd (cenas da história)
+scripts/batalha/      batalha.gd (tela de batalha), combatente.gd,
+                      dados_batalha.gd (todos os números)
 ```
 
 Os cenários usam **fundos pré-renderizados**, como o próprio Chrono Cross: cada tela é uma imagem inteira, e as áreas de andar, as saídas e os obstáculos são desenhados por cima no Godot. Detalhes de como criar um cenário novo, desenhar colisões e fazer o personagem passar por trás de objetos estão no [LEIA-ME.md](LEIA-ME.md).
@@ -97,11 +108,15 @@ Os cenários usam **fundos pré-renderizados**, como o próprio Chrono Cross: ca
 
 - [ ] Colisões em todos os cenários
 - [ ] Camada da frente (o personagem passar por trás de torres, árvores e arcos)
-- [ ] Interiores: Torre do Relógio, Farol, Castelo e Catedral
+- [x] Interiores da Torre do Relógio (oficina e sala do sino)
+- [ ] Ligar os interiores já desenhados: Farol (térreo e sala da lente), Castelo (sala do trono) e Catedral (nave)
 - [x] NPCs, caixa de diálogo com retratos e membro da equipe seguindo o jogador
 - [x] Design do sistema de batalha ([mecânicas](docs/mecanicas_de_batalha.md))
-- [ ] Programar o sistema de batalha por turnos
-- [ ] Menu (equipe, itens, salvar)
+- [x] Sistema de batalha por turnos em tela separada
+- [x] Prólogo jogável do começo ao fim
+- [ ] Sir Tobias no jogo (caminhada ✅, retrato e poses de batalha)
+- [ ] Salvar o jogo e menu (equipe, itens)
+- [ ] Ato I
 
 ---
 
