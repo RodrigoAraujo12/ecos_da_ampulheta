@@ -51,7 +51,7 @@ func _rodar(jogador: Node2D) -> void:
 	var e := get_node_or_null(encapuzado)
 	if e:
 		e.olhar_para(jogador.global_position)
-	await _mover_camera(jogador, global_position + Vector2(0, -170))
+	await _mover_camera(jogador, global_position + Vector2(0, -120))
 	await Dialogo.falar(Roteiro.ler(ANTES))
 
 	if e:
@@ -61,7 +61,7 @@ func _rodar(jogador: Node2D) -> void:
 	if chefe:
 		# desce de dentro do sino, balançando nas correntes
 		var base := chefe.position
-		chefe.position = base - Vector2(0, 150)
+		chefe.position = base - Vector2(0, 106)
 		chefe.modulate.a = 0.0
 		chefe.frame = 0
 		chefe.visible = true

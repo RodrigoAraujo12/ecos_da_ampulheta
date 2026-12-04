@@ -9,16 +9,16 @@
 [ext_resource type="Texture2D" path="res://assets/monstros/sentinela_torre_batalha.png" id="7_boss"]
 
 [sub_resource type="RectangleShape2D" id="Ret_escada"]
-size = Vector2(200, 30)
+size = Vector2(141, 21.2)
 
 [node name="TorreSino" type="Node2D"]
 script = ExtResource("1_cenario")
 nome_cenario = "Sala do Sino"
-zoom_camera = 1.2
+zoom_camera = 1.7
 
 [node name="Fundo" type="Sprite2D" parent="."]
 texture_filter = 2
-scale = Vector2(0.50621, 0.50621)
+scale = Vector2(0.35694, 0.35694)
 texture = ExtResource("2_fundo")
 centered = false
 
@@ -26,24 +26,24 @@ centered = false
 
 [node name="Paredes" type="CollisionPolygon2D" parent="Colisoes"]
 build_mode = 1
-polygon = PackedVector2Array(376, 566, 341, 557, 309, 547, 281, 536, 257, 524, 238, 512, 222, 499, 212, 485, 206, 472, 205, 458, 209, 444, 218, 431, 231, 417, 249, 405, 272, 393, 298, 381, 328, 371, 362, 361, 399, 353, 439, 346, 481, 340, 525, 335, 570, 332, 616, 330, 662, 330, 708, 331, 754, 334, 799, 338, 842, 343, 882, 349, 921, 357, 956, 366, 988, 376, 1016, 387, 1041, 399, 1061, 411, 1076, 424, 1087, 438, 1094, 451, 1095, 465, 1091, 479, 1083, 492, 1070, 506, 1053, 518, 1031, 530, 1004, 542, 975, 552, 941, 562, 904, 570, 865, 578, 823, 584, 779, 588, 734, 592, 688, 594, 642, 594, 596, 593, 550, 591, 535, 602, 505, 725, 300, 725, 390, 585, 376, 566)
+polygon = PackedVector2Array(265.1, 399.1, 240.4, 392.8, 217.9, 385.7, 198.1, 377.9, 181.2, 369.5, 167.8, 361, 156.5, 351.9, 149.5, 342, 145.3, 332.8, 144.6, 322.9, 147.4, 313.1, 153.7, 303.9, 162.9, 294, 175.6, 285.6, 191.8, 277.1, 210.1, 268.7, 231.3, 261.6, 255.3, 254.6, 281.3, 248.9, 309.6, 244, 339.2, 239.7, 370.2, 236.2, 401.9, 234.1, 434.4, 232.7, 466.8, 232.7, 499.2, 233.4, 531.7, 235.5, 563.4, 238.3, 593.7, 241.9, 621.9, 246.1, 649.4, 251.7, 674.1, 258.1, 696.7, 265.1, 716.4, 272.9, 734, 281.3, 748.1, 289.8, 758.7, 299, 766.5, 308.8, 771.4, 318, 772.1, 327.9, 769.3, 337.8, 763.7, 346.9, 754.5, 356.8, 742.5, 365.3, 727, 373.7, 707.9, 382.2, 687.5, 389.2, 663.5, 396.3, 637.4, 401.9, 609.9, 407.6, 580.3, 411.8, 549.3, 414.6, 517.6, 417.4, 485.1, 418.8, 452.7, 418.8, 420.3, 418.1, 387.8, 416.7, 377.2, 424.5, 356.1, 511.2, 211.5, 511.2, 275, 412.5, 265.1, 399.1)
 
 [node name="Mundo" type="Node2D" parent="."]
 y_sort_enabled = true
 
 [node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
-position = Vector2(445, 620)
+position = Vector2(313.8, 437.2)
 
 [node name="Encapuzado" parent="Mundo" instance=ExtResource("5_enc")]
-position = Vector2(650, 410)
+position = Vector2(458.3, 289.1)
 luta_ao_encostar = false
 
 [node name="Frente" type="Node2D" parent="."]
 
 [node name="Sentinela" type="Sprite2D" parent="Frente"]
 visible = false
-position = Vector2(656, 172)
-scale = Vector2(1.25, 1.25)
+position = Vector2(462.6, 121.3)
+scale = Vector2(0.88, 0.88)
 texture = ExtResource("7_boss")
 centered = false
 offset = Vector2(-108, 0)
@@ -53,16 +53,16 @@ z_index = 10
 [node name="Eventos" type="Node2D" parent="."]
 
 [node name="Sentinela" type="Node2D" parent="Eventos"]
-position = Vector2(650, 430)
+position = Vector2(458.3, 303.2)
 script = ExtResource("6_evento")
-raio = 260.0
+raio = 183.3
 encapuzado = NodePath("../../Mundo/Encapuzado")
 sentinela = NodePath("../../Frente/Sentinela")
 
 [node name="Saidas" type="Node2D" parent="."]
 
 [node name="Escada" type="Area2D" parent="Saidas"]
-position = Vector2(400, 712)
+position = Vector2(282.1, 502.1)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/torre_interior.tscn"
 spawn_destino = "do_sino"
@@ -73,7 +73,7 @@ shape = SubResource("Ret_escada")
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="inicio" type="Marker2D" parent="Spawns"]
-position = Vector2(445, 620)
+position = Vector2(313.8, 437.2)
 
 [node name="da_escada" type="Marker2D" parent="Spawns"]
-position = Vector2(445, 620)
+position = Vector2(313.8, 437.2)

@@ -9,19 +9,19 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/caranguejo_relogio.tscn" id="7_car"]
 
 [sub_resource type="RectangleShape2D" id="Ret_porta"]
-size = Vector2(130, 30)
+size = Vector2(91.7, 21.2)
 
 [sub_resource type="RectangleShape2D" id="Ret_escada"]
-size = Vector2(80, 60)
+size = Vector2(56.4, 42.3)
 
 [node name="TorreInterior" type="Node2D"]
 script = ExtResource("1_cenario")
 nome_cenario = "Torre do Relógio"
-zoom_camera = 1.4
+zoom_camera = 1.99
 
 [node name="Fundo" type="Sprite2D" parent="."]
 texture_filter = 2
-scale = Vector2(0.78, 0.78)
+scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
 centered = false
 
@@ -29,34 +29,34 @@ centered = false
 
 [node name="Paredes" type="CollisionPolygon2D" parent="Colisoes"]
 build_mode = 1
-polygon = PackedVector2Array(430, 715, 430, 600, 330, 555, 160, 475, 110, 425, 165, 395, 330, 395, 385, 345, 395, 305, 450, 300, 475, 350, 530, 345, 545, 325, 815, 325, 830, 345, 895, 350, 915, 330, 1010, 365, 1060, 330, 1130, 280, 1210, 280, 1230, 330, 1190, 410, 1110, 470, 1000, 480, 900, 540, 760, 585, 650, 620, 560, 600, 560, 715)
+polygon = PackedVector2Array(303.2, 504.2, 303.2, 423.1, 232.7, 391.3, 112.8, 334.9, 77.6, 299.7, 116.3, 278.5, 232.7, 278.5, 271.5, 243.3, 278.5, 215.1, 317.3, 211.5, 334.9, 246.8, 373.7, 243.3, 384.3, 229.2, 574.7, 229.2, 585.3, 243.3, 631.1, 246.8, 645.2, 232.7, 712.2, 257.4, 747.4, 232.7, 796.8, 197.4, 853.2, 197.4, 867.3, 232.7, 839.1, 289.1, 782.7, 331.4, 705.1, 338.5, 634.6, 380.8, 535.9, 412.5, 458.3, 437.2, 394.9, 423.1, 394.9, 504.2)
 
 [node name="Mecanismo" type="CollisionPolygon2D" parent="Colisoes"]
-polygon = PackedVector2Array(880, 418, 874, 431, 855, 443, 824, 453, 785, 461, 739, 466, 690, 468, 641, 466, 595, 461, 556, 453, 525, 443, 506, 431, 500, 418, 506, 405, 525, 393, 556, 383, 595, 375, 641, 370, 690, 368, 739, 370, 785, 375, 824, 383, 855, 393, 874, 405)
+polygon = PackedVector2Array(620.5, 294.7, 616.3, 303.9, 602.9, 312.4, 581, 319.4, 553.5, 325.1, 521.1, 328.6, 486.5, 330, 452, 328.6, 419.6, 325.1, 392.1, 319.4, 370.2, 312.4, 356.8, 303.9, 352.6, 294.7, 356.8, 285.6, 370.2, 277.1, 392.1, 270.1, 419.6, 264.4, 452, 260.9, 486.5, 259.5, 521.1, 260.9, 553.5, 264.4, 581, 270.1, 602.9, 277.1, 616.3, 285.6)
 
 [node name="Mundo" type="Node2D" parent="."]
 y_sort_enabled = true
 
 [node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
-position = Vector2(495, 640)
+position = Vector2(349, 451.3)
 
 [node name="Encapuzado1" parent="Mundo" instance=ExtResource("5_enc")]
-position = Vector2(290, 455)
+position = Vector2(204.5, 320.8)
 id_flag = "encapuzado_torre_1"
 
 [node name="Encapuzado2" parent="Mundo" instance=ExtResource("5_enc")]
-position = Vector2(960, 430)
+position = Vector2(676.9, 303.2)
 id_flag = "encapuzado_torre_2"
 
 [node name="Caranguejo1" parent="Mundo" instance=ExtResource("7_car")]
-position = Vector2(560, 520)
+position = Vector2(394.9, 366.7)
 id_flag = "caranguejo_torre_1"
-patrulha = Vector2(220, 30)
+patrulha = Vector2(155.1, 21.2)
 
 [node name="Caranguejo2" parent="Mundo" instance=ExtResource("7_car")]
-position = Vector2(190, 435)
+position = Vector2(134, 306.7)
 id_flag = "caranguejo_torre_2"
-patrulha = Vector2(150, 50)
+patrulha = Vector2(105.8, 35.3)
 velocidade = 60.0
 
 [node name="Frente" type="Node2D" parent="."]
@@ -75,7 +75,7 @@ aviso_final = "Suba pela escada em espiral, à direita."
 [node name="Saidas" type="Node2D" parent="."]
 
 [node name="Porta" type="Area2D" parent="Saidas"]
-position = Vector2(495, 705)
+position = Vector2(349, 497.1)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/praca_mare_alta.tscn"
 spawn_destino = "de_torre"
@@ -84,7 +84,7 @@ spawn_destino = "de_torre"
 shape = SubResource("Ret_porta")
 
 [node name="Escada" type="Area2D" parent="Saidas"]
-position = Vector2(1175, 305)
+position = Vector2(828.5, 215.1)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/torre_sino.tscn"
 spawn_destino = "da_escada"
@@ -95,10 +95,10 @@ shape = SubResource("Ret_escada")
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="inicio" type="Marker2D" parent="Spawns"]
-position = Vector2(495, 640)
+position = Vector2(349, 451.3)
 
 [node name="da_praca" type="Marker2D" parent="Spawns"]
-position = Vector2(495, 640)
+position = Vector2(349, 451.3)
 
 [node name="do_sino" type="Marker2D" parent="Spawns"]
-position = Vector2(1090, 420)
+position = Vector2(768.6, 296.2)

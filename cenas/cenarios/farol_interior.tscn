@@ -9,19 +9,19 @@
 [ext_resource type="Script" path="res://scripts/ponto_salvar.gd" id="7_salvar"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Porta"]
-size = Vector2(120, 30)
+size = Vector2(84.6, 21.2)
 
 [sub_resource type="RectangleShape2D" id="Ret_Escada"]
-size = Vector2(60, 46)
+size = Vector2(42.3, 32.4)
 
 [node name="FarolInterior" type="Node2D"]
 script = ExtResource("1_cenario")
 nome_cenario = "Farol"
-zoom_camera = 1.4
+zoom_camera = 1.99
 
 [node name="Fundo" type="Sprite2D" parent="."]
 texture_filter = 2
-scale = Vector2(0.78, 0.78)
+scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
 centered = false
 
@@ -29,25 +29,25 @@ centered = false
 
 [node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
 build_mode = 1
-polygon = PackedVector2Array(600, 665, 600, 598, 440, 598, 330, 575, 240, 540, 175, 480, 165, 440, 195, 405, 390, 398, 400, 330, 455, 300, 548, 292, 770, 292, 770, 355, 1030, 355, 1045, 390, 1075, 402, 1145, 405, 1150, 445, 1100, 448, 985, 442, 925, 448, 910, 560, 900, 600, 720, 600, 720, 665)
+polygon = PackedVector2Array(423.1, 468.9, 423.1, 421.7, 310.3, 421.7, 232.7, 405.4, 169.2, 380.8, 123.4, 338.5, 116.3, 310.3, 137.5, 285.6, 275, 280.6, 282.1, 232.7, 320.8, 211.5, 386.4, 205.9, 542.9, 205.9, 542.9, 250.3, 726.3, 250.3, 736.9, 275, 758, 283.5, 807.4, 285.6, 810.9, 313.8, 775.6, 315.9, 694.6, 311.7, 652.2, 315.9, 641.7, 394.9, 634.6, 423.1, 507.7, 423.1, 507.7, 468.9)
 
 [node name="Mecanismo" type="CollisionPolygon2D" parent="Colisoes"]
-polygon = PackedVector2Array(822, 392, 814, 412, 790, 431, 752, 445, 705, 455, 652, 458, 599, 455, 552, 445, 514, 431, 490, 412, 482, 392, 490, 372, 514, 353, 552, 339, 599, 329, 652, 326, 705, 329, 752, 339, 790, 353, 814, 372)
+polygon = PackedVector2Array(579.6, 276.4, 574, 290.5, 557.1, 303.9, 530.3, 313.8, 497.1, 320.8, 459.7, 322.9, 422.4, 320.8, 389.2, 313.8, 362.4, 303.9, 345.5, 290.5, 339.9, 276.4, 345.5, 262.3, 362.4, 248.9, 389.2, 239, 422.4, 232, 459.7, 229.9, 497.1, 232, 530.3, 239, 557.1, 248.9, 574, 262.3)
 
 [node name="Mundo" type="Node2D" parent="."]
 y_sort_enabled = true
 
 [node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
-position = Vector2(890, 392)
+position = Vector2(627.6, 276.4)
 
 [node name="Crianca" parent="Mundo" instance=ExtResource("5_crianca")]
-position = Vector2(640, 530)
+position = Vector2(451.3, 373.7)
 some_com_flag = "prologo_luta_praca"
 roteiro = "Criança: Corre, Ren! A moça está cercada lá na praça!
 Criança: É só sair do farol e seguir pelo píer, pro oeste!"
 
 [node name="Cama" type="Node2D" parent="Mundo"]
-position = Vector2(290, 410)
+position = Vector2(204.5, 289.1)
 script = ExtResource("7_salvar")
 mensagem = "* Ren se deita um pouco na cama do farol.
 * PV e PM recuperados."
@@ -69,7 +69,7 @@ aviso_final = "Saia do farol e vá até a Praça pelo píer, a oeste."
 [node name="Saidas" type="Node2D" parent="."]
 
 [node name="Porta" type="Area2D" parent="Saidas"]
-position = Vector2(660, 648)
+position = Vector2(465.4, 456.9)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/passagem_farol.tscn"
 spawn_destino = "de_interior_farol"
@@ -78,7 +78,7 @@ spawn_destino = "de_interior_farol"
 shape = SubResource("Ret_Porta")
 
 [node name="Escada" type="Area2D" parent="Saidas"]
-position = Vector2(1118, 425)
+position = Vector2(788.3, 299.7)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/farol_topo.tscn"
 spawn_destino = "da_escada"
@@ -89,10 +89,10 @@ shape = SubResource("Ret_Escada")
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="inicio" type="Marker2D" parent="Spawns"]
-position = Vector2(890, 392)
+position = Vector2(627.6, 276.4)
 
 [node name="da_passagem" type="Marker2D" parent="Spawns"]
-position = Vector2(660, 565)
+position = Vector2(465.4, 398.4)
 
 [node name="do_topo" type="Marker2D" parent="Spawns"]
-position = Vector2(1045, 425)
+position = Vector2(736.9, 299.7)
