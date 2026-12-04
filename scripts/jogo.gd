@@ -5,16 +5,22 @@ extends Node
 
 const DURACAO_FADE := 0.35
 
+const ARQUIVO_SAVE := "user://save.json"
+const CENA_INICIAL := "res://cenas/cenarios/farol_interior.tscn"
+const GRUPO_INICIAL := {
+	"ren": {"nivel": 1, "xp": 0, "pv": -1, "pm": -1},
+	"lara": {"nivel": 1, "xp": 0, "pv": -1, "pm": -1},
+}
+const ITENS_INICIAIS := {"tonico": 3, "eter": 1}
+
 var proximo_spawn := ""      # nome do Marker2D onde o jogador aparece na próxima cena
+var posicao_ao_carregar := Vector2.INF  # ao carregar um save: onde o jogador aparece
 var em_transicao := false    # true enquanto a tela está trocando (jogador não anda)
 var flags := {}              # marcos da história, ex.: flags["estrada_moinhos_livre"] = true
 
 # grupo e inventário (pv/pm = -1 significa "cheio")
-var grupo := {
-	"ren": {"nivel": 1, "xp": 0, "pv": -1, "pm": -1},
-	"lara": {"nivel": 1, "xp": 0, "pv": -1, "pm": -1},
-}
-var itens := {"tonico": 3, "eter": 1}
+var grupo := GRUPO_INICIAL.duplicate(true)
+var itens := ITENS_INICIAIS.duplicate(true)
 var ouro := 0
 var _sem_encontros_ate := 0
 
@@ -31,6 +37,79 @@ func _ready() -> void:
 	_criar_tela_preta()
 	_criar_aviso()
 	_criar_titulo()
+
+
+## NOVO JOGO: zera a história, o grupo e os itens e começa no Farol.
+func novo_jogo() -> void:
+	flags = {}
+	grupo = GRUPO_INICIAL.duplicate(true)
+	itens = ITENS_INICIAIS.duplicate(true)
+	ouro = 0
+	posicao_ao_carregar = Vector2.INF
+	trocar_cenario(CENA_INICIAL, "inicio")
+
+
+## true se existe um jogo salvo.
+func tem_save() -> bool:
+	return FileAccess.file_exists(ARQUIVO_SAVE)
+
+
+## SALVAR: grava o cenário, a posição do jogador, as flags, o grupo, os itens e o ouro
+## em user://save.json (no Windows: %APPDATA%\Godot\app_userdata\EcosDaAmpulheta).
+## Retorna true se deu certo.
+func salvar() -> bool:
+	var cena := get_tree().current_scene
+	if cena == null or cena.scene_file_path == "":
+		return false
+	var jogador := get_tree().get_first_node_in_group("jogador") as Node2D
+	var dados := {
+		"versao": 1,
+		"cena": cena.scene_file_path,
+		"lugar": str(cena.get("nome_cenario")) if cena.get("nome_cenario") else "",
+		"posicao": [jogador.global_position.x, jogador.global_position.y] if jogador else [],
+		"flags": flags,
+		"grupo": grupo,
+		"itens": itens,
+		"ouro": ouro,
+		"quando": Time.get_datetime_string_from_system(false, true),
+	}
+	var arquivo := FileAccess.open(ARQUIVO_SAVE, FileAccess.WRITE)
+	if arquivo == null:
+		return false
+	arquivo.store_string(JSON.stringify(dados, "\t"))
+	return true
+
+
+## Lê o save sem carregar (para mostrar o lugar e a data na tela de título).
+func ler_save() -> Dictionary:
+	if not tem_save():
+		return {}
+	var dados = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_SAVE))
+	return dados if dados is Dictionary else {}
+
+
+## CARREGAR: restaura tudo e abre o cenário salvo. Retorna false se não há save válido.
+func carregar() -> bool:
+	var dados := ler_save()
+	if dados.is_empty() or not ResourceLoader.exists(str(dados.get("cena", ""))):
+		return false
+	flags = dados.get("flags", {})
+	# o JSON devolve números como float: volta para int
+	grupo = {}
+	var grupo_salvo: Dictionary = dados.get("grupo", GRUPO_INICIAL)
+	for id in grupo_salvo:
+		grupo[id] = {}
+		for chave in grupo_salvo[id]:
+			grupo[id][chave] = int(grupo_salvo[id][chave])
+	itens = {}
+	var itens_salvos: Dictionary = dados.get("itens", ITENS_INICIAIS)
+	for id in itens_salvos:
+		itens[id] = int(itens_salvos[id])
+	ouro = int(dados.get("ouro", 0))
+	var p = dados.get("posicao", [])
+	posicao_ao_carregar = Vector2(p[0], p[1]) if p is Array and p.size() == 2 else Vector2.INF
+	trocar_cenario(dados["cena"], "")
+	return true
 
 
 ## Troca para outro cenário com fade. `spawn` é o nome do ponto de chegada.

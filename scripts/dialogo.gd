@@ -15,6 +15,8 @@ extends CanvasLayer
 const RETRATOS := {
 	"Ren": "res://assets/retratos/ren_altair.png",
 	"Lara": "res://assets/retratos/lara_voss.png",
+	"Criança": "res://assets/retratos/crianca.png",
+	"Pescador": "res://assets/retratos/pescador.png",
 }
 const LETRAS_POR_SEGUNDO := 45.0
 

@@ -49,6 +49,8 @@ shape = SubResource("Ret_0")
 [node name="PortaoCastelo" type="Area2D" parent="Saidas"]
 position = Vector2(773.2, 627.8)
 script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/castelo_trono.tscn"
+spawn_destino = "da_porta"
 
 [node name="Forma" type="CollisionShape2D" parent="Saidas/PortaoCastelo"]
 shape = SubResource("Ret_1")
@@ -56,6 +58,8 @@ shape = SubResource("Ret_1")
 [node name="PortaCatedral" type="Area2D" parent="Saidas"]
 position = Vector2(1822, 528.2)
 script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/catedral_nave.tscn"
+spawn_destino = "da_porta"
 
 [node name="Forma" type="CollisionShape2D" parent="Saidas/PortaCatedral"]
 shape = SubResource("Ret_2")

@@ -10,6 +10,9 @@ extends StaticBody2D
 @export var distancia_conversa := 115.0
 ## Se esta flag estiver true em Jogo.flags, o NPC não aparece mais no cenário.
 @export var some_com_flag := ""
+## Falas escritas no Inspetor, uma por linha (Nome: texto / * narração).
+## Usadas quando o script não define `falas`.
+@export_multiline var roteiro := ""
 
 ## Falas padrão. Cada uma: {"quem": "Nome", "texto": "..."}
 var falas: Array = []
@@ -24,6 +27,8 @@ func _ready() -> void:
 	if some_com_flag != "" and Jogo.flags.get(some_com_flag, false):
 		queue_free()
 		return
+	if falas.is_empty() and roteiro != "":
+		falas = Roteiro.ler(roteiro)
 	_balao = _criar_balao()
 	_balao.visible = false
 	add_child(_balao)

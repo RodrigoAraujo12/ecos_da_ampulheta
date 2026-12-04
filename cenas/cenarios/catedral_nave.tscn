@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/catedral_nave.png" id="2_fundo"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
+[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+
+[sub_resource type="RectangleShape2D" id="Ret_Porta"]
+size = Vector2(100, 30)
+
+[sub_resource type="RectangleShape2D" id="Ret_PortaLateral"]
+size = Vector2(60, 30)
+
+[node name="CatedralNave" type="Node2D"]
+script = ExtResource("1_cenario")
+nome_cenario = "Catedral"
+zoom_camera = 1.4
+
+[node name="Fundo" type="Sprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(0.78, 0.78)
+texture = ExtResource("2_fundo")
+centered = false
+
+[node name="Colisoes" type="StaticBody2D" parent="."]
+
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+build_mode = 1
+polygon = PackedVector2Array(600, 665, 600, 605, 440, 612, 150, 565, 160, 470, 280, 470, 290, 420, 400, 350, 470, 320, 840, 320, 870, 312, 905, 312, 950, 345, 1010, 350, 1030, 420, 1140, 470, 1150, 565, 860, 612, 700, 605, 700, 665)
+
+[node name="BancosEsquerda" type="CollisionPolygon2D" parent="Colisoes"]
+polygon = PackedVector2Array(230, 545, 380, 395, 555, 395, 555, 450, 495, 600, 230, 600)
+
+[node name="BancosDireita" type="CollisionPolygon2D" parent="Colisoes"]
+polygon = PackedVector2Array(750, 395, 930, 395, 1075, 540, 1075, 600, 810, 600, 750, 450)
+
+[node name="Mundo" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+position = Vector2(650, 570)
+
+[node name="Frente" type="Node2D" parent="."]
+z_index = 10
+
+[node name="Eventos" type="Node2D" parent="."]
+
+[node name="Saidas" type="Node2D" parent="."]
+
+[node name="Porta" type="Area2D" parent="Saidas"]
+position = Vector2(650, 650)
+script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/planalto_real.tscn"
+spawn_destino = "de_catedral"
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Porta"]
+shape = SubResource("Ret_Porta")
+
+[node name="PortaLateral" type="Area2D" parent="Saidas"]
+position = Vector2(880, 326)
+script = ExtResource("4_saida")
+requer_flag = "catedral_cripta_aberta"
+aviso_bloqueado = "A porta lateral está trancada. Do outro lado, alguém sussurra..."
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/PortaLateral"]
+shape = SubResource("Ret_PortaLateral")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="inicio" type="Marker2D" parent="Spawns"]
+position = Vector2(650, 570)
+
+[node name="da_porta" type="Marker2D" parent="Spawns"]
+position = Vector2(650, 570)

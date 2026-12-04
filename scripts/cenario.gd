@@ -33,7 +33,10 @@ func _ready() -> void:
 			spawn = get_node_or_null("Spawns/" + Jogo.proximo_spawn)
 		if spawn == null:
 			spawn = get_node_or_null("Spawns/inicio")
-		if spawn:
+		if Jogo.posicao_ao_carregar != Vector2.INF:
+			jogador.global_position = Jogo.posicao_ao_carregar  # veio de um save
+			Jogo.posicao_ao_carregar = Vector2.INF
+		elif spawn:
 			jogador.global_position = spawn.global_position
 		if jogador.has_method("reiniciar_rastro"):
 			jogador.reiniciar_rastro()
