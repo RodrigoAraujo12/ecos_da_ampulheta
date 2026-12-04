@@ -30,6 +30,10 @@ centered = false
 
 [node name="Colisoes" type="StaticBody2D" parent="."]
 
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+build_mode = 1
+polygon = PackedVector2Array(2003, 535, 2147, 454, 2227, 358, 2321, 295, 2560, 212, 2560, 75, 2261, 178, 2140, 259, 2066, 349, 1955, 413, 1632, 515, 1622, 468, 1487, 495, 1491, 518, 1474, 552, 1369, 619, 1155, 694, 1153, 681, 1022, 697, 470, 582, 178, 553, 0, 560, 0, 728, 179, 720, 442, 746, 883, 837, 800, 921, 705, 1091, 599, 1231, 710, 1314, 822, 1164, 909, 1006, 1042, 863, 1174, 847, 1164, 764, 1185, 829, 1430, 744, 1525, 684)
+
 [node name="Mundo" type="Node2D" parent="."]
 y_sort_enabled = true
 

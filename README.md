@@ -5,8 +5,8 @@ RPG de turno em pixel art de 16 bits, inspirado em **Chrono Trigger** e **Chrono
 ![Praça Maré Alta, com o Ren no centro](docs/imagens/praca_mare_alta.jpg)
 
 > 🚧 **Em desenvolvimento.** O **Prólogo** já é jogável do começo ao fim: abertura no Farol, a Lara cercada por Encapuzados na Praça,
-> o interior da Torre do Relógio e o chefe na Sala do Sino, com **batalhas de verdade** em tela separada. O terceiro herói, **Sir Tobias**,
-> já tem a caminhada pronta e é o próximo a entrar no jogo. Colisões dos cenários externos ainda faltam.
+> o interior da Torre do Relógio e o chefe na Sala do Sino, com **batalhas de verdade** em tela separada. O jogo já tem tela de título,
+> **salvar e continuar** (na cama do Farol) e colisões em todos os cenários. O terceiro herói, **Sir Tobias**, é o próximo a entrar.
 
 ---
 
@@ -106,16 +106,16 @@ Os cenários usam **fundos pré-renderizados**, como o próprio Chrono Cross: ca
 
 ## Próximos passos
 
-- [ ] Colisões em todos os cenários
+- [x] Colisões em todos os cenários
 - [ ] Camada da frente (o personagem passar por trás de torres, árvores e arcos)
-- [x] Interiores da Torre do Relógio (oficina e sala do sino)
-- [ ] Ligar os interiores já desenhados: Farol (térreo e sala da lente), Castelo (sala do trono) e Catedral (nave)
+- [x] Interiores: Torre do Relógio (oficina e sala do sino), Farol (térreo e sala da lente), Castelo (sala do trono) e Catedral (nave)
 - [x] NPCs, caixa de diálogo com retratos e membro da equipe seguindo o jogador
 - [x] Design do sistema de batalha ([mecânicas](docs/mecanicas_de_batalha.md))
 - [x] Sistema de batalha por turnos em tela separada
 - [x] Prólogo jogável do começo ao fim
 - [ ] Sir Tobias no jogo (caminhada ✅, retrato e poses de batalha)
-- [ ] Salvar o jogo e menu (equipe, itens)
+- [x] Tela de título, salvar e continuar
+- [ ] Menu (equipe, itens)
 - [ ] Ato I
 
 ---
