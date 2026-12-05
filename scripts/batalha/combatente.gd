@@ -59,8 +59,8 @@ func preparar(p_id: String, p_ficha: Dictionary, inimigo: bool) -> void:
 		sprite.hframes = 3
 		sprite.frame = 0
 		sprite.scale = Vector2.ONE * 1.6
-		var q := DadosBatalha.QUADRO_HEROI
-		var pes := DadosBatalha.PES_HEROI
+		var q: Vector2 = ficha.get("quadro", DadosBatalha.QUADRO_HEROI)
+		var pes: Vector2 = ficha.get("pes", DadosBatalha.PES_HEROI)
 		sprite.offset = Vector2(q.x / 2.0 - pes.x, -q.y / 2.0)
 
 
@@ -82,6 +82,10 @@ func _process(delta: float) -> void:
 		rotation_degrees = sin(_tempo * 1.6) * 3.0
 	if extra.get("carapaca", false):
 		sprite.modulate = Color(0.7, 0.8, 1.0)
+	elif extra.get("recuado", false):
+		sprite.modulate = Color(1, 1, 1, 0.55)
+	elif estados.has("muralha") and not extra.get("piscando", false):
+		sprite.modulate = Color(0.8, 1.15, 0.8)
 	elif sprite.modulate != Color.WHITE and not extra.get("piscando", false):
 		sprite.modulate = Color.WHITE
 
@@ -90,13 +94,24 @@ func ponto_mira() -> Vector2:
 	## onde o cursor e os números aparecem (no meio do corpo)
 	if ficha.get("pendurado", false):
 		return global_position + Vector2(0, 190)
+	if sprite and sprite.texture:
+		# meio do corpo, conforme a altura do sprite
+		var altura := float(sprite.texture.get_height()) / float(sprite.vframes) * sprite.scale.y
+		if not e_inimigo:
+			altura = float(ficha.get("quadro", DadosBatalha.QUADRO_HEROI).y) * sprite.scale.y * 0.75
+		return global_position + Vector2(0, -clampf(altura * 0.5, 50.0, 170.0))
 	return global_position + Vector2(0, -60)
 
 
 func atributo(nome_attr: String) -> float:
 	var v := float(ficha.get(nome_attr, 0))
-	if nome_attr == "defesa" and extra.get("carapaca", false):
-		v *= 3.0
+	if nome_attr == "defesa":
+		if extra.get("carapaca", false):
+			v *= 3.0
+		if extra.get("derretido", false):
+			v *= 0.5
+		if estados.has("muralha"):
+			v *= 1.3
 	return v
 
 
@@ -200,6 +215,15 @@ func animar_queda() -> void:
 		t.tween_property(sprite, "modulate", Color(0.6, 0.6, 0.7), 0.3)
 	await t.finished
 	caiu.emit()
+
+
+## Inimigo que recua: voa para trás e volta no turno seguinte dele.
+func recuar(sim: bool) -> void:
+	extra["recuado"] = sim
+	var destino := _base + (Vector2(-90, -30) if sim else Vector2.ZERO)
+	var t := create_tween()
+	t.tween_property(self, "position", destino, 0.3).set_trans(Tween.TRANS_QUAD)
+	await t.finished
 
 
 func animar_levantar() -> void:

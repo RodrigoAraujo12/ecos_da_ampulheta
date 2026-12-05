@@ -8,12 +8,13 @@ extends Node2D
 ##   Saidas (Node2D) – Area2D com saida.gd
 ##   Spawns (Node2D) – Marker2D com os pontos de chegada ("inicio", "da_praca"...)
 ##
-## Membros da equipe (ex.: Lara, quando Jogo.flags["lara_na_equipe"]) são criados
+## Membros da equipe (ex.: Iara, quando Jogo.flags["lara_na_equipe"]) são criados
 ## automaticamente dentro de Mundo e seguem o jogador.
 
 ## Quem pode entrar na equipe: flag que libera -> cena do seguidor.
 const EQUIPE := [
 	["lara_na_equipe", "res://cenas/personagens/lara_seguidora.tscn"],
+	["tobias_na_equipe", "res://cenas/personagens/tobias_seguidor.tscn"],
 ]
 
 @export var nome_cenario := ""

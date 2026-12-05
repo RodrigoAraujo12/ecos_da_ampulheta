@@ -19,10 +19,10 @@ func _ready() -> void:
 func _ao_entrar(corpo: Node2D) -> void:
 	if not corpo.is_in_group("jogador"):
 		return
-	if cena_destino == "":
-		Jogo.mostrar_aviso("Ainda não há nada aqui.")
-		return
 	if requer_flag != "" and not Jogo.flags.get(requer_flag, false):
 		Jogo.mostrar_aviso(aviso_bloqueado)
+		return
+	if cena_destino == "":
+		Jogo.mostrar_aviso("Ainda não há nada aqui.")
 		return
 	Jogo.trocar_cenario(cena_destino, spawn_destino)

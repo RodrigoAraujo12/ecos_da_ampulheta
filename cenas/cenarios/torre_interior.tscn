@@ -68,8 +68,8 @@ z_index = 10
 script = ExtResource("6_evento")
 id_flag = "prologo_torre_entrada"
 roteiro = "* As engrenagens da torre giram sozinhas, rangendo. O relógio estava parado há semanas...
-Lara: Ele subiu. Ouvi passos lá em cima, na escada.
-Ren: Mais Encapuzados aqui embaixo. Cuidado, Lara."
+Iara: Ele subiu. Ouvi passos lá em cima, na escada.
+Ren: Mais Encapuzados aqui embaixo. Cuidado, Iara."
 aviso_final = "Suba pela escada em espiral, à direita."
 
 [node name="Saidas" type="Node2D" parent="."]

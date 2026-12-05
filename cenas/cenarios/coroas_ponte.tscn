@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/coroas_ponte.png" id="2_fundo"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
+[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/capitao.tscn" id="5_capitao"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/soldado_ferido.tscn" id="6_ferido"]
+[ext_resource type="PackedScene" path="res://cenas/monstros/vaerin_mapa.tscn" id="7_vaerin"]
+[ext_resource type="PackedScene" path="res://cenas/monstros/oco_mapa.tscn" id="8_oco"]
+[ext_resource type="PackedScene" path="res://cenas/monstros/morcego_mapa.tscn" id="9_morcego"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/tobias_mapa.tscn" id="10_tobias"]
+[ext_resource type="Script" path="res://scripts/evento_ponte.gd" id="11_ponte"]
+[ext_resource type="Script" path="res://scripts/ponto_salvar.gd" id="12_salvar"]
+
+[sub_resource type="RectangleShape2D" id="Ret_EstradaMare"]
+size = Vector2(98, 214.4)
+
+[sub_resource type="RectangleShape2D" id="Ret_TrilhaNorte"]
+size = Vector2(183.7, 61.2)
+
+[sub_resource type="RectangleShape2D" id="Ret_MargemOeste"]
+size = Vector2(91.9, 245)
+
+[node name="CoroasPonte" type="Node2D"]
+script = ExtResource("1_cenario")
+nome_cenario = "Ponte de Brann"
+
+[node name="Fundo" type="Sprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("2_fundo")
+centered = false
+
+[node name="Colisoes" type="StaticBody2D" parent="."]
+
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+build_mode = 1
+polygon = PackedVector2Array(430, 171, 558, 305, 717, 394, 759, 465, 810, 601, 844, 735, 727, 686, 637, 615, 587, 589, 573, 558, 551, 534, 493, 510, 450, 514, 411, 535, 316, 517, 153, 499, 0, 498, 0, 629, 142, 629, 383, 663, 405, 695, 430, 714, 482, 727, 531, 715, 563, 731, 658, 806, 800, 867, 1000, 921, 1018, 855, 1015, 916, 1261, 930, 1540, 1021, 1534, 1034, 1750, 1124, 2154, 1326, 2463, 1441, 2560, 1441, 2560, 1312, 2213, 1185, 2020, 1088, 2106, 1002, 2226, 899, 2271, 873, 2420, 873, 2420, 700, 2374, 684, 2326, 691, 2073, 691, 2085, 818, 2001, 891, 1876, 1016, 1593, 893, 1564, 964, 1583, 905, 1287, 809, 1035, 794, 1036, 788, 1000, 778, 972, 707, 934, 559, 874, 403, 807, 296, 640, 202, 556, 118, 556, 0, 425, 0)
+
+[node name="Tenda" type="CollisionPolygon2D" parent="Colisoes"]
+polygon = PackedVector2Array(2145, 682, 2345, 682, 2345, 600, 2145, 600)
+
+[node name="Fogueira" type="CollisionPolygon2D" parent="Colisoes"]
+polygon = PackedVector2Array(2249, 736, 2246, 751, 2237, 764, 2224, 773, 2209, 776, 2194, 773, 2181, 764, 2172, 751, 2169, 736, 2172, 721, 2181, 708, 2194, 699, 2209, 696, 2224, 699, 2237, 708, 2246, 721)
+
+[node name="Mundo" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+position = Vector2(2112.9, 1247.8)
+
+[node name="Capitao" parent="Mundo" instance=ExtResource("5_capitao")]
+position = Vector2(2130, 850)
+roteiro = "Capitão: A ponte é nossa e a margem oeste é dos corujas. Ninguém passa sem lutar.
+Capitão: E se virem uma armadura andando sozinha... corram."
+flag_troca = "tobias_na_equipe"
+roteiro_troca = "Capitão: Brann! Você voltou. Os homens têm medo de você, sabia? Dizem que você é um Oco que deu certo.
+Tobias: Que digam. Desde que fiquem vivos."
+
+[node name="SoldadoFerido" parent="Mundo" instance=ExtResource("6_ferido")]
+position = Vector2(2370, 830)
+roteiro = "Soldado ferido: O primeiro Oco apareceu no dia em que a Ordem abençoou o exército. Eu vi. Eles levaram doze homens para dentro da Catedral."
+
+[node name="VaerinPatrulha" parent="Mundo" instance=ExtResource("7_vaerin")]
+position = Vector2(1830, 1020)
+id_flag = "ato1_vaerin_patrulha"
+inimigos = Array[String](["vaerin", "vaerin"])
+
+[node name="MorcegoArco" parent="Mundo" instance=ExtResource("9_morcego")]
+position = Vector2(900, 850)
+id_flag = "ato1_morcego_ponte"
+
+[node name="VaerinFerido" parent="Mundo" instance=ExtResource("7_vaerin")]
+position = Vector2(1180, 840)
+luta_ao_encostar = false
+
+[node name="Oco" parent="Mundo" instance=ExtResource("8_oco")]
+position = Vector2(1210, 815)
+luta_ao_encostar = false
+
+[node name="Tobias" parent="Mundo" instance=ExtResource("10_tobias")]
+position = Vector2(1300, 850)
+
+[node name="Fogueira" type="Node2D" parent="Mundo"]
+position = Vector2(2209, 760)
+script = ExtResource("12_salvar")
+distancia = 130
+mensagem = "* O grupo descansa perto da fogueira do acampamento.
+* PV e PM recuperados."
+
+[node name="Frente" type="Node2D" parent="."]
+z_index = 10
+
+[node name="Eventos" type="Node2D" parent="."]
+
+[node name="Ponte" type="Node2D" parent="Eventos"]
+position = Vector2(1330, 845)
+script = ExtResource("11_ponte")
+vaerin = NodePath("../../Mundo/VaerinFerido")
+oco = NodePath("../../Mundo/Oco")
+tobias = NodePath("../../Mundo/Tobias")
+oco_entra_de = Vector2(900, 850)
+fuga_vaerin = Vector2(560, 640)
+
+[node name="Saidas" type="Node2D" parent="."]
+
+[node name="EstradaMare" type="Area2D" parent="Saidas"]
+position = Vector2(2511, 1362.7)
+script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/coroas_mare_alta.tscn"
+spawn_destino = "de_ponte"
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/EstradaMare"]
+shape = SubResource("Ret_EstradaMare")
+
+[node name="TrilhaNorte" type="Area2D" parent="Saidas"]
+position = Vector2(490, 30.6)
+script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/coroas_planalto.tscn"
+spawn_destino = "de_ponte"
+requer_flag = "tobias_na_equipe"
+aviso_bloqueado = "O caminho para a Catedral passa pela ponte. Atravessem primeiro."
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/TrilhaNorte"]
+shape = SubResource("Ret_TrilhaNorte")
+
+[node name="MargemOeste" type="Area2D" parent="Saidas"]
+position = Vector2(45.9, 581.8)
+script = ExtResource("4_saida")
+cena_destino = ""
+spawn_destino = ""
+requer_flag = "nunca"
+aviso_bloqueado = "Território Vaerin. Não é hora de ir para lá."
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/MargemOeste"]
+shape = SubResource("Ret_MargemOeste")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="inicio" type="Marker2D" parent="Spawns"]
+position = Vector2(2112.9, 1247.8)
+
+[node name="de_mare" type="Marker2D" parent="Spawns"]
+position = Vector2(2112.9, 1247.8)
+
+[node name="de_planalto" type="Marker2D" parent="Spawns"]
+position = Vector2(479.2, 168.4)
+

@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/coroas_sinos.png" id="2_fundo"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
+[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" path="res://scripts/evento_falas.gd" id="5_falas"]
+[ext_resource type="Script" path="res://scripts/puzzle_sinos.gd" id="6_sinos"]
+
+[sub_resource type="RectangleShape2D" id="Ret_Escada"]
+size = Vector2(110, 14)
+
+[sub_resource type="RectangleShape2D" id="Ret_Portao"]
+size = Vector2(14, 30)
+
+[node name="CoroasSinos" type="Node2D"]
+script = ExtResource("1_cenario")
+nome_cenario = "Catedral: sala dos sinos"
+zoom_camera = 1.99
+
+[node name="Fundo" type="Sprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("2_fundo")
+centered = false
+
+[node name="Colisoes" type="StaticBody2D" parent="."]
+
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+build_mode = 1
+polygon = PackedVector2Array(220, 336.7, 300, 313.3, 400, 305.3, 533.3, 305.3, 640, 313.3, 720, 330, 766.7, 346.7, 810, 370, 810, 396.7, 753.3, 400, 666.7, 416.7, 553.3, 430, 553.3, 490, 393.3, 490, 393.3, 430, 286.7, 416.7, 240, 400, 213.3, 373.3)
+
+[node name="Mundo" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+position = Vector2(473.3, 460)
+
+[node name="Frente" type="Node2D" parent="."]
+z_index = 10
+
+[node name="Eventos" type="Node2D" parent="."]
+
+[node name="Entrada" type="Node2D" parent="Eventos"]
+script = ExtResource("5_falas")
+id_flag = "ato1_sinos"
+roteiro = "* Três sinos de bronze: dois pequenos nas pontas e um enorme no meio. Cada um com um ponteiro gravado.
+* No vitral, o relógio marca uma hora: o ponteiro curto no três, o longo no doze.
+Ren: Um sino para as horas, um para os minutos... e o grande para quê?
+Iara: Para os segundos? Não. Para avisar que acabou o tempo.
+Tobias: Na noite do ritual, os sinos tocaram três vezes. Pequeno, grande, pequeno."
+aviso_final = "Toque os sinos (Z) na ordem certa."
+
+[node name="Sinos" type="Node2D" parent="Eventos"]
+script = ExtResource("6_sinos")
+pontos = Array[Vector2]([Vector2(266.7, 343.3), Vector2(460, 336.7), Vector2(693.3, 346.7)])
+sinos = Array[Vector2]([Vector2(236.7, 173.3), Vector2(443.3, 220), Vector2(733.3, 180)])
+tipos = Array[String](["pequeno", "grande", "pequeno"])
+ponto_vitral = Vector2(566.7, 333.3)
+
+[node name="Saidas" type="Node2D" parent="."]
+
+[node name="Escada" type="Area2D" parent="Saidas"]
+position = Vector2(473.3, 486.7)
+script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/coroas_nave.tscn"
+spawn_destino = "da_escada"
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Escada"]
+shape = SubResource("Ret_Escada")
+
+[node name="Portao" type="Area2D" parent="Saidas"]
+position = Vector2(803.3, 383.3)
+script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/coroas_cripta.tscn"
+spawn_destino = "da_escada"
+requer_flag = "ato1_sinos_resolvido"
+aviso_bloqueado = "O portão de ferro está trancado. Algum mecanismo o segura."
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Portao"]
+shape = SubResource("Ret_Portao")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="inicio" type="Marker2D" parent="Spawns"]
+position = Vector2(473.3, 460)
+
+[node name="da_escada" type="Marker2D" parent="Spawns"]
+position = Vector2(473.3, 460)
+
+[node name="da_cripta" type="Marker2D" parent="Spawns"]
+position = Vector2(766.7, 380)
+

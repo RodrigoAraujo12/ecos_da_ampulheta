@@ -1,0 +1,170 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/coroas_nave.png" id="2_fundo"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
+[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="PackedScene" path="res://cenas/monstros/oco_mapa.tscn" id="5_oco"]
+[ext_resource type="PackedScene" path="res://cenas/monstros/morcego_mapa.tscn" id="6_morcego"]
+[ext_resource type="Script" path="res://scripts/evento_falas.gd" id="7_falas"]
+[ext_resource type="Script" path="res://scripts/ponto_salvar.gd" id="8_salvar"]
+[ext_resource type="Script" path="res://scripts/pendulo_armadilha.gd" id="9_pend"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/coroas_pendulo.png" id="10_tex"]
+[ext_resource type="Script" path="res://scripts/bau.gd" id="11_bau"]
+
+[sub_resource type="RectangleShape2D" id="Ret_Porta"]
+size = Vector2(84.6, 21.2)
+
+[sub_resource type="RectangleShape2D" id="Ret_Escada"]
+size = Vector2(42.3, 32.4)
+
+[node name="CoroasNave" type="Node2D"]
+script = ExtResource("1_cenario")
+nome_cenario = "Catedral do Ponteiro: nave"
+zoom_camera = 1.99
+
+[node name="Fundo" type="Sprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("2_fundo")
+centered = false
+
+[node name="Colisoes" type="StaticBody2D" parent="."]
+
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+build_mode = 1
+polygon = PackedVector2Array(423.1, 468.9, 423.1, 426.6, 310.3, 431.5, 105.8, 398.4, 112.8, 331.4, 197.4, 331.4, 204.5, 296.2, 282.1, 246.8, 331.4, 225.6, 592.3, 225.6, 613.5, 220, 638.1, 220, 669.9, 243.3, 712.2, 246.8, 726.3, 296.2, 803.8, 331.4, 810.9, 398.4, 606.4, 431.5, 493.6, 426.6, 493.6, 468.9)
+
+[node name="CandelabroE" type="CollisionPolygon2D" parent="Colisoes"]
+polygon = PackedVector2Array(187, 318, 185, 322, 179, 325, 171, 325, 165, 322, 163, 318, 165, 314, 171, 311, 179, 311, 185, 314)
+
+[node name="CandelabroD" type="CollisionPolygon2D" parent="Colisoes"]
+polygon = PackedVector2Array(767, 312, 765, 316, 759, 319, 751, 319, 745, 316, 743, 312, 745, 308, 751, 305, 759, 305, 765, 308)
+
+[node name="Mundo" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+position = Vector2(458.3, 412)
+
+[node name="Pendulo1" type="Node2D" parent="Mundo"]
+position = Vector2(460, 375)
+script = ExtResource("9_pend")
+textura = ExtResource("10_tex")
+comprimento = 363
+amplitude_graus = 15
+periodo = 2.4
+fase = 0
+retorno = Vector2(460, 405)
+
+[node name="Pendulo2" type="Node2D" parent="Mundo"]
+position = Vector2(460, 335)
+script = ExtResource("9_pend")
+textura = ExtResource("10_tex")
+comprimento = 323
+amplitude_graus = 17
+periodo = 2
+fase = 0.35
+retorno = Vector2(460, 355)
+
+[node name="Pendulo3" type="Node2D" parent="Mundo"]
+position = Vector2(460, 295)
+script = ExtResource("9_pend")
+textura = ExtResource("10_tex")
+comprimento = 283
+amplitude_graus = 19
+periodo = 2.8
+fase = 0.7
+retorno = Vector2(460, 315)
+
+[node name="Pendulo4" type="Node2D" parent="Mundo"]
+position = Vector2(460, 258)
+script = ExtResource("9_pend")
+textura = ExtResource("10_tex")
+comprimento = 246
+amplitude_graus = 21
+periodo = 2.2
+fase = 0.15
+retorno = Vector2(460, 277)
+
+[node name="OcoEsquerda" parent="Mundo" instance=ExtResource("5_oco")]
+position = Vector2(230, 370)
+id_flag = "ato1_oco_nave_e"
+
+[node name="OcoDireita" parent="Mundo" instance=ExtResource("5_oco")]
+position = Vector2(690, 375)
+id_flag = "ato1_oco_nave_d"
+
+[node name="Morcegos" parent="Mundo" instance=ExtResource("6_morcego")]
+position = Vector2(300, 280)
+id_flag = "ato1_morcegos_nave"
+inimigos = Array[String](["morcego", "morcego"])
+
+[node name="Bau" type="Node2D" parent="Mundo"]
+position = Vector2(560, 290)
+script = ExtResource("11_bau")
+id_flag = "ato1_bau_nave"
+itens = {"tonico": 2}
+
+[node name="Altar" type="Node2D" parent="Mundo"]
+position = Vector2(455, 240)
+script = ExtResource("8_salvar")
+distancia = 60
+mensagem = "* O grupo descansa diante do altar pequeno.
+* PV e PM recuperados."
+
+[node name="Frente" type="Node2D" parent="."]
+z_index = 10
+
+[node name="Eventos" type="Node2D" parent="."]
+
+[node name="Entrada" type="Node2D" parent="Eventos"]
+script = ExtResource("7_falas")
+id_flag = "ato1_nave"
+roteiro = "* Pêndulos dourados do tamanho de carroças varrem o corredor, de um lado ao outro.
+Ren: Isso não é decoração. É um mecanismo. Olha o ritmo: tique... taque... tique...
+Tobias: Eu já passei por aqui. Arrastado. Lembro do vento dos pêndulos no rosto que eu não tenho mais.
+Iara: Então vamos devagar. No compasso."
+aviso_final = "Passe pelos pêndulos no ritmo. A sombra no chão mostra onde eles estão."
+
+[node name="NoAltar" type="Node2D" parent="Eventos"]
+position = Vector2(455, 250)
+script = ExtResource("7_falas")
+id_flag = "ato1_altar"
+raio = 45
+roteiro = "Tobias: Esse altar... eu ajoelhei aqui. Eles disseram que eu ia ser o primeiro cavaleiro que nunca morre.
+Iara: E você acreditou?
+Tobias: Eu queria acreditar. A guerra estava levando meus homens um por um.
+Ren: Então a Ordem prometeu soldados eternos para o rei... e entregou armaduras vazias."
+
+[node name="Saidas" type="Node2D" parent="."]
+
+[node name="Porta" type="Area2D" parent="Saidas"]
+position = Vector2(458.3, 458.3)
+script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/coroas_planalto.tscn"
+spawn_destino = "de_catedral"
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Porta"]
+shape = SubResource("Ret_Porta")
+
+[node name="Escada" type="Area2D" parent="Saidas"]
+position = Vector2(620.5, 229.9)
+script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/coroas_sinos.tscn"
+spawn_destino = "da_escada"
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Escada"]
+shape = SubResource("Ret_Escada")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="inicio" type="Marker2D" parent="Spawns"]
+position = Vector2(458.3, 412)
+
+[node name="da_porta" type="Marker2D" parent="Spawns"]
+position = Vector2(458.3, 412)
+
+[node name="da_escada" type="Marker2D" parent="Spawns"]
+position = Vector2(640, 262)
+

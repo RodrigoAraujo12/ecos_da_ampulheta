@@ -1,8 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/planalto_real.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
+[ext_resource type="Script" path="res://scripts/evento_fogueira.gd" id="9_fogueira"]
 [ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
@@ -38,6 +39,12 @@ position = Vector2(1344.3, 895.7)
 
 [node name="Frente" type="Node2D" parent="."]
 z_index = 10
+
+[node name="Eventos" type="Node2D" parent="."]
+
+[node name="Fogueira" type="Node2D" parent="Eventos"]
+position = Vector2(1500, 800)
+script = ExtResource("9_fogueira")
 
 [node name="Saidas" type="Node2D" parent="."]
 
@@ -81,3 +88,6 @@ position = Vector2(796.2, 765.6)
 
 [node name="de_catedral" type="Marker2D" parent="Spawns"]
 position = Vector2(1760.8, 643.1)
+
+[node name="fenda" type="Marker2D" parent="Spawns"]
+position = Vector2(1420, 830)

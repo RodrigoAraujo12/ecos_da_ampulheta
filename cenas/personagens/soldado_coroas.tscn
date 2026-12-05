@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/npc.gd" id="1_npc"]
+[ext_resource type="Texture2D" path="res://assets/personagens/soldado_coroas_andar.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="Circulo_pes"]
+radius = 13.0
+
+[node name="SoldadoCoroas" type="StaticBody2D"]
+script = ExtResource("1_npc")
+nome = "Soldado"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+offset = Vector2(0, -62)
+hframes = 5
+vframes = 3
+frame = 4
+
+[node name="Colisao" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("Circulo_pes")

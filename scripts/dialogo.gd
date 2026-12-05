@@ -3,7 +3,7 @@ extends CanvasLayer
 ##
 ## Uso:
 ##   await Dialogo.falar([
-##       {"quem": "Lara", "texto": "Oi!"},
+##       {"quem": "Iara", "texto": "Oi!"},
 ##       {"quem": "Ren", "texto": "Olá."},
 ##       {"texto": "Uma fala sem nome e sem rosto (narração / sistema)."},
 ##   ])
@@ -14,7 +14,10 @@ extends CanvasLayer
 
 const RETRATOS := {
 	"Ren": "res://assets/retratos/ren_altair.png",
+	"Iara": "res://assets/retratos/lara_voss.png",
 	"Lara": "res://assets/retratos/lara_voss.png",
+	"Tobias": "res://assets/retratos/tobias.png",
+	"Abade Morrow": "res://assets/retratos/abade.png",
 	"Criança": "res://assets/retratos/crianca.png",
 	"Pescador": "res://assets/retratos/pescador.png",
 }

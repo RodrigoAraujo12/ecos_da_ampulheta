@@ -20,7 +20,7 @@ const COR_JANELA := Color("1b2a6b")
 const COR_BORDA := Color("e8e8f0")
 const COR_DESTAQUE := Color("ffd85c")
 
-const POS_HEROIS := [Vector2(1010, 470), Vector2(1125, 355), Vector2(1140, 500)]
+const POS_HEROIS := [Vector2(1010, 470), Vector2(1125, 355), Vector2(1170, 520)]
 const POS_INIMIGOS := {
 	1: [Vector2(330, 450)],
 	2: [Vector2(380, 360), Vector2(250, 480)],
@@ -46,6 +46,8 @@ var _alvo_indice := 0
 var _quadro_abriu := 0
 var _ganhos := {"xp": 0, "ouro": 0, "pt": 0}
 var _tempo_fila := 0.0
+var _turnos_do_grupo := 0
+var _reforco_feito := false
 
 # interface
 var _mundo: Node2D
@@ -74,19 +76,10 @@ func iniciar(lista_inimigos: Array, p_opcoes: Dictionary, fundo: Texture2D) -> v
 	add_child(_mundo)
 
 	# heróis
+	_mundo.y_sort_enabled = true
 	var ids: Array = Jogo.grupo_em_batalha(opcoes.get("convidados", []))
 	for i in ids.size():
-		var id: String = ids[i]
-		var dados: Dictionary = Jogo.grupo.get(id, {"nivel": 1})
-		var c := Combatente.new()
-		c.preparar(id, DadosBatalha.ficha_heroi(id, int(dados.get("nivel", 1))), false)
-		if int(dados.get("pv", -1)) >= 0:
-			c.pv = clampi(int(dados["pv"]), 1, c.pv_max)
-		if int(dados.get("pm", -1)) >= 0:
-			c.pm = clampi(int(dados["pm"]), 0, c.pm_max)
-		c.position = POS_HEROIS[i % POS_HEROIS.size()]
-		_mundo.add_child(c)
-		herois.append(c)
+		_novo_heroi(ids[i], i)
 
 	# inimigos
 	var posicoes: Array = POS_INIMIGOS.get(lista_inimigos.size(), POS_INIMIGOS[4])
@@ -104,9 +97,7 @@ func iniciar(lista_inimigos: Array, p_opcoes: Dictionary, fundo: Texture2D) -> v
 			c.curto += " " + letra
 		_mundo.add_child(c)
 		inimigos.append(c)
-		if c.ficha.get("truque", "") == "badalada":
-			c.extra["contagem"] = 3
-			c.extra["travas"] = 0
+		_preparar_truque(c)
 
 	# barras de tempo iniciais
 	var historia: bool = opcoes.get("historia", false)
@@ -116,6 +107,50 @@ func iniciar(lista_inimigos: Array, p_opcoes: Dictionary, fundo: Texture2D) -> v
 	_montar_interface()
 	_atualizar_interface()
 	_animar_entrada()
+
+
+func _novo_heroi(id: String, i: int) -> Combatente:
+	var dados: Dictionary = Jogo.dados_heroi(id)
+	var c := Combatente.new()
+	c.preparar(id, DadosBatalha.ficha_heroi(id, int(dados.get("nivel", 1))), false)
+	if int(dados.get("pv", -1)) >= 0:
+		c.pv = clampi(int(dados["pv"]), 1, c.pv_max)
+	if int(dados.get("pm", -1)) >= 0:
+		c.pm = clampi(int(dados["pm"]), 0, c.pm_max)
+	c.position = POS_HEROIS[i % POS_HEROIS.size()]
+	_mundo.add_child(c)
+	herois.append(c)
+	return c
+
+
+func _novo_inimigo(id: String, pos: Vector2) -> Combatente:
+	var c := Combatente.new()
+	c.preparar(id, DadosBatalha.INIMIGOS[id].duplicate(true), true)
+	c.position = pos
+	_mundo.add_child(c)
+	inimigos.append(c)
+	_preparar_truque(c)
+	return c
+
+
+func _preparar_truque(c: Combatente) -> void:
+	match c.ficha.get("truque", ""):
+		"badalada":
+			c.extra["contagem"] = 3
+			c.extra["travas"] = 0
+		"varredura":
+			c.extra["contagem"] = 3
+		"balanco":
+			c.extra["balanco"] = 0
+
+
+## Mostra as dicas de cada truque só na primeira luta.
+func _ja_avisou(truque: String) -> bool:
+	var chave := "dica_" + truque
+	if Jogo.flags.get(chave, false):
+		return true
+	Jogo.flags[chave] = true
+	return false
 
 
 func _animar_entrada() -> void:
@@ -138,8 +173,20 @@ func _animar_entrada() -> void:
 		nomes.append(c.nome)
 	await _avisar(", ".join(nomes) + "!", 1.0)
 	for c in inimigos:
-		if c.ficha.get("truque", "") == "badalada":
-			await _avisar("O ponteiro no peito da Sentinela anda a cada turno dela.\nQuando chegar ao 12, vem a BADALADA, que acerta todo o grupo!", 3.2)
+		match c.ficha.get("truque", ""):
+			"badalada":
+				await _avisar("O ponteiro no peito da Sentinela anda a cada turno dela.\nQuando chegar ao 12, vem a BADALADA, que acerta todo o grupo!", 3.2)
+			"varredura":
+				await _avisar("O Abade está em cima do pêndulo, fora de alcance.\nA cada 3 turnos do pêndulo vem a VARREDURA, que acerta todo o grupo. Olhe a fila!", 3.4)
+			"armadura":
+				if not _ja_avisou("armadura"):
+					await _avisar("A armadura do Cavaleiro Oco é grossa demais.\nDizem que o Fogo derrete as juntas dela...", 2.6)
+			"vidro":
+				if not _ja_avisou("vidro"):
+					await _avisar("Vidro grosso: golpes fracos quase não ferem a Gárgula... mas cada golpe físico a racha.", 2.6)
+			"balanco":
+				if not _ja_avisou("balanco"):
+					await _avisar("O Morcego-Pêndulo balança num ritmo: ataca a cada 2 turnos dele.\nQuando a fila mostrar MERGULHO, Defenda!", 3.0)
 	acao_em_andamento = false
 
 
@@ -177,6 +224,12 @@ func _process(delta: float) -> void:
 
 func _fim_do_turno(c: Combatente) -> void:
 	c.barra = 30.0 if c.defendendo else 0.0
+	# estados com duração (contam os turnos de quem os tem)
+	for estado in ["juramento", "muralha", "lento", "rapido"]:
+		if c.estados.has(estado):
+			c.estados[estado] -= 1
+			if c.estados[estado] <= 0:
+				c.estados.erase(estado)
 	# estados que tiram vida no fim do turno
 	if c.vivo and c.estados.has("queimadura"):
 		var v := maxi(1, int(c.pv_max * 0.08))
@@ -237,7 +290,30 @@ func _vez_do_heroi(c: Combatente) -> void:
 	_destacar_heroi(null)
 	if not acabou:
 		await _fim_do_turno(c)
+		_turnos_do_grupo += 1
+		await _talvez_reforco()
 	menu_aberto = false
+
+
+## Reforço no meio da luta (ex.: o Tobias na Ponte de Brann).
+## opcoes["reforco"] = {"turno": 3, "id": "tobias", "falas": "roteiro..."}
+func _talvez_reforco() -> void:
+	var r: Dictionary = opcoes.get("reforco", {})
+	if r.is_empty() or _reforco_feito or acabou or _turnos_do_grupo < int(r.get("turno", 3)):
+		return
+	_reforco_feito = true
+	if r.has("falas"):
+		await Dialogo.falar(Roteiro.ler(r["falas"]))
+	var c := _novo_heroi(r["id"], herois.size())
+	_adicionar_linha_status(c)
+	var destino := c.position
+	c.position += Vector2(300, 0)
+	c._base = destino
+	c.barra = 100.0
+	var t := create_tween()
+	t.tween_property(c, "position", destino, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await t.finished
+	await _avisar("%s entrou na luta!" % c.nome, 1.0)
 
 
 func _menu_tecnicas(c: Combatente) -> bool:
@@ -248,18 +324,41 @@ func _menu_tecnicas(c: Combatente) -> bool:
 		lista.push_front(eco)
 	for tid in lista:
 		var t: Dictionary = DadosBatalha.TECNICAS[tid]
+		if int(c.ficha.get("nivel", 1)) < int(t.get("nivel", 1)):
+			continue
 		itens.append({"texto": "%s  (%d PM)" % [t["nome"], t["pm"]], "id": tid,
 			"ok": c.pm >= int(t["pm"]), "dica": t.get("descricao", "")})
 	var escolha = await _escolher_na_lista("Técnicas", itens, true)
 	if escolha == null:
 		return false
 	var tec: Dictionary = DadosBatalha.TECNICAS[escolha]
+	if tec["tipo"] == "suporte":
+		_fechar_menu()
+		await _usar_suporte(c, escolha)
+		return true
 	var alvos = await _escolher_alvo(_inimigos_vivos(), tec["area"])
 	if alvos == null:
 		return false
 	_fechar_menu()
 	await _usar_tecnica(c, escolha, alvos[0])
 	return true
+
+
+func _usar_suporte(at: Combatente, tid: String) -> void:
+	var t: Dictionary = DadosBatalha.TECNICAS[tid]
+	at.pm -= int(t["pm"])
+	await _avisar("%s usa %s!" % [at.nome, t["nome"]], 0.6)
+	await at.animar_tecnica(DadosBatalha.COR_ELEMENTO.get(at.ficha.get("elemento", ""), Color.WHITE))
+	match t.get("efeito", ""):
+		"juramento":
+			at.estados["juramento"] = int(t.get("turnos", 2)) + 1
+			at.numero("Juramento", COR_DESTAQUE)
+			await _avisar("%s vai receber os golpes no lugar dos aliados." % at.nome, 1.0)
+		"muralha":
+			for h in herois.filter(func(x): return x.vivo):
+				h.estados["muralha"] = int(t.get("turnos", 3)) + (1 if h == at else 0)
+				h.numero("+Defesa", Color("9fffb0"))
+			await _avisar("O musgo cobre o grupo: +30% de Defesa.", 1.0)
 
 
 func _menu_areia(c: Combatente) -> void:
@@ -288,6 +387,13 @@ func _menu_areia(c: Combatente) -> void:
 		h.barra = minf(100.0, h.barra + 50.0)
 		h.numero("+50 tempo", COR_DESTAQUE)
 		await _avisar("Areia: %s foi adiantado!" % h.nome, 0.8)
+		if h.estados.has("marcado"):
+			h.estados.erase("marcado")
+			for e in inimigos:
+				if e.extra.get("marcado") == h:
+					e.extra.erase("marcado")
+			h.numero("Marca desfeita!", Color("c8a0ff"), true)
+			await _avisar("A areia apagou a Hora Marcada de %s!" % h.nome, 1.2)
 	elif escolha == "atrasar":
 		var alvo = await _escolher_alvo(_inimigos_vivos(), "unico")
 		if alvo == null:
@@ -355,6 +461,10 @@ func _tentar_fugir() -> bool:
 
 func _ataque_fisico(at: Combatente, alvo: Combatente) -> void:
 	await _avisar("%s ataca!" % at.nome, 0.35)
+	if alvo.extra.get("recuado", false):
+		alvo.numero("Longe demais", Color("cccccc"))
+		await _avisar("%s recuou: golpes físicos não alcançam. Use técnicas mágicas!" % alvo.nome, 1.2)
+		return
 	await at.avancar(alvo)
 	var r := _calcular_fisico(at, alvo, 1.0, at.ficha.get("elemento", ""))
 	await _aplicar_resultado(at, alvo, r)
@@ -369,7 +479,10 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 	var cor: Color = DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE)
 	await _avisar("%s usa %s!" % [at.nome, t["nome"]], 0.6)
 	var alvos := _alvos_da_area(alvo, t["area"])
-	if t["tipo"] == "fisico":
+	if t["tipo"] == "fisico" and alvo.extra.get("recuado", false):
+		alvo.numero("Longe demais", Color("cccccc"))
+		await _avisar("%s recuou: golpes físicos não alcançam." % alvo.nome, 1.0)
+	elif t["tipo"] == "fisico":
 		await at.avancar(alvo)
 		for a in alvos:
 			var r := _calcular_fisico(at, a, float(t.get("mult", 1.0)), elemento)
@@ -390,6 +503,11 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 				a.numero("Queimadura", Color("ff9a5a"))
 			if t.has("atrasa") and a.vivo:
 				_atrasar(a, float(t["atrasa"]))
+	if t.has("cura_grupo"):
+		for h in herois.filter(func(x): return x.vivo):
+			var v := mini(int(h.pv_max * float(t["cura_grupo"])), h.pv_max - h.pv)
+			h.pv += v
+			h.numero("+%d" % v, Color("9fffb0"))
 	if t.get("eco", false):
 		campo.clear()
 	else:
@@ -418,7 +536,7 @@ func _alvos_da_area(alvo: Combatente, area: String) -> Array:
 
 
 func _calcular_fisico(at: Combatente, alvo: Combatente, mult: float, elemento: String) -> Dictionary:
-	var r := {"valor": 0, "critico": false, "errou": false, "fraqueza": false}
+	var r := {"valor": 0, "critico": false, "errou": false, "fraqueza": false, "elemento": elemento, "fisico": true}
 	var acerto := clampf(at.atributo("precisao") - alvo.atributo("evasao"), 10.0, 100.0)
 	if randf() * 100.0 > acerto:
 		r["errou"] = true
@@ -439,7 +557,7 @@ func _calcular_fisico(at: Combatente, alvo: Combatente, mult: float, elemento: S
 
 
 func _calcular_magico(at: Combatente, alvo: Combatente, poder: float, elemento: String) -> Dictionary:
-	var r := {"valor": 0, "critico": false, "errou": false, "fraqueza": false}
+	var r := {"valor": 0, "critico": false, "errou": false, "fraqueza": false, "elemento": elemento, "fisico": false}
 	var dano := poder * (1.0 + at.atributo("magia") / 20.0) * 100.0 / (100.0 + alvo.atributo("resistencia"))
 	dano *= randf_range(0.9, 1.1)
 	var m_el := DadosBatalha.mult_elemento(elemento, alvo.ficha.get("elemento", ""))
@@ -462,7 +580,29 @@ func _aplicar_resultado(at: Combatente, alvo: Combatente, r: Dictionary) -> void
 		_ganhar_areia(DadosBatalha.AREIA_POR_ACERTO
 			+ (DadosBatalha.AREIA_FRAQUEZA if r["fraqueza"] else 0)
 			+ (DadosBatalha.AREIA_CRITICO if r["critico"] else 0))
+	# o fragmento brilha com a Luz do Ren (cripta)
+	if opcoes.get("fragmento", false) and at.id == "ren" and r.get("elemento", "") == "Luz":
+		at.numero("O fragmento brilha!", Color("c8a0ff"))
+	# Cavaleiro Oco: o primeiro Fogo derrete as juntas
+	if alvo.ficha.get("truque", "") == "armadura" and r.get("elemento", "") == "Fogo" \
+			and not alvo.extra.get("derretido", false):
+		alvo.extra["derretido"] = true
+		alvo.numero("Juntas derretidas!", Color("ff9a5a"), true)
+		await _avisar("O Fogo derreteu as juntas da armadura! Defesa do %s pela metade." % alvo.nome, 1.3)
+	# Gárgula de Vitral: golpes físicos racham o vidro
+	if alvo.ficha.get("truque", "") == "vidro" and r.get("fisico", false):
+		alvo.extra["rachaduras"] = int(alvo.extra.get("rachaduras", 0)) + 1
+		var n := int(alvo.extra["rachaduras"])
+		if n >= 3:
+			alvo.numero("Estilhaçou!", COR_DESTAQUE, true)
+			await _causar_dano(alvo, alvo.pv, true)
+			return
+		alvo.numero("Rachou! (%d/3)" % n, Color("bfe8ff"))
 	await _causar_dano(alvo, int(r["valor"]), r["critico"])
+	# Batedor Vaerin: depois de levar dano, recua por um turno
+	if alvo.vivo and alvo.ficha.get("truque", "") == "recua" and not alvo.extra.get("recuado", false):
+		await alvo.recuar(true)
+		await _avisar("%s recuou para longe! Só técnicas mágicas alcançam." % alvo.nome, 1.1)
 	# a Sentinela: golpes perto da Badalada travam o ponteiro
 	if alvo.vivo and alvo.ficha.get("truque", "") == "badalada" and int(alvo.extra["contagem"]) <= 1:
 		alvo.extra["travas"] = int(alvo.extra["travas"]) + 1
@@ -492,7 +632,34 @@ func _causar_dano(alvo: Combatente, valor: int, critico := false, cor := Color.W
 			if alvo.extra.get("roubou", false):
 				Jogo.itens["tonico"] = int(Jogo.itens.get("tonico", 0)) + 1
 				await _avisar("Você recuperou o Tônico que a gaivota roubou!", 1.0)
+		if alvo.ficha.get("truque", "") == "varredura" and alvo.ficha.has("q_destruido"):
+			alvo.sprite.frame = int(alvo.ficha["q_destruido"])
+			await get_tree().create_timer(0.5).timeout
 		await alvo.animar_queda()
+		# a marca some se o Abade cair
+		if alvo.extra.has("marcado"):
+			var m: Combatente = alvo.extra["marcado"]
+			m.estados.erase("marcado")
+		if alvo.e_inimigo and opcoes.has("fase2") and alvo.id == opcoes["fase2"].get("depois_de", ""):
+			await _fase2()
+
+
+## Segunda fase do chefe: quando o primeiro cai, entra o próximo.
+## opcoes["fase2"] = {"depois_de": "pendulo", "id": "abade", "falas": "...", "areia": 100}
+func _fase2() -> void:
+	var f: Dictionary = opcoes["fase2"]
+	opcoes.erase("fase2")
+	if f.has("falas"):
+		await Dialogo.falar(Roteiro.ler(f["falas"]))
+	var c := _novo_inimigo(f["id"], Vector2(330, 450))
+	c.modulate.a = 0.0
+	var t := create_tween()
+	t.tween_property(c, "modulate:a", 1.0, 0.5)
+	await t.finished
+	c._base = c.position
+	if int(f.get("areia", 0)) > 0 and _tem_ren():
+		areia = clampi(areia + int(f["areia"]), 0, DadosBatalha.AREIA_MAX)
+		await _avisar("O fragmento reage ao Ren! +1 carga de Areia.", 1.4)
 
 
 # ======================================================================= inimigos
@@ -507,6 +674,14 @@ func _vez_do_inimigo(e: Combatente) -> void:
 	if e.id == "encapuzado" and randf() < 0.5:
 		vivos.sort_custom(func(a, b): return a.pv < b.pv)
 		alvo = vivos[0]
+	# Juramento: golpes de um alvo só vão para quem jurou
+	for h in vivos:
+		if h.estados.has("juramento") and h != alvo:
+			alvo = h
+			h.numero("Juramento!", COR_DESTAQUE)
+			break
+	if e.extra.get("recuado", false):
+		await e.recuar(false)
 
 	match e.ficha.get("truque", ""):
 		"ladra":
@@ -544,6 +719,21 @@ func _vez_do_inimigo(e: Combatente) -> void:
 				await e.voltar()
 		"badalada":
 			await _turno_sentinela(e, alvo)
+		"balanco":
+			var b := int(e.extra.get("balanco", 0))
+			e.extra["balanco"] = b + 1
+			if b % 2 == 0:
+				await _avisar("%s balança... vai MERGULHAR no próximo turno dele!" % e.nome, 1.0)
+			else:
+				await _avisar("%s mergulha!" % e.nome, 0.4)
+				await e.avancar(alvo)
+				await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.7, "Sombra"))
+				_pintar_campo("Sombra")
+				await e.voltar()
+		"varredura":
+			await _turno_pendulo(e, alvo)
+		"hora_marcada":
+			await _turno_abade(e, alvo)
 		_:
 			await _avisar("%s ataca!" % e.nome, 0.35)
 			await e.avancar(alvo)
@@ -554,6 +744,78 @@ func _vez_do_inimigo(e: Combatente) -> void:
 	if not acabou:
 		await _fim_do_turno(e)
 	acao_em_andamento = false
+
+
+func _turno_pendulo(e: Combatente, alvo: Combatente) -> void:
+	var contagem := int(e.extra["contagem"])
+	if contagem <= 1:
+		e.sprite.frame = int(e.ficha["q_ataque"])
+		await _avisar("VARREDURA!", 0.5)
+		await Jogo.piscar(Color("c8a060"), 0.3)
+		for h in herois.filter(func(x): return x.vivo):
+			var r := _calcular_fisico(e, h, 1.2, "Terra")
+			r["errou"] = false
+			await _aplicar_resultado(e, h, r)
+		_pintar_campo("Terra")
+		e.sprite.frame = int(e.ficha["q_parado"])
+		e.extra["contagem"] = 3
+	else:
+		await _avisar("O Pêndulo Colossal desce num golpe!", 0.4)
+		e.sprite.frame = int(e.ficha["q_ataque"])
+		await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Terra"))
+		_pintar_campo("Terra")
+		e.sprite.frame = int(e.ficha["q_parado"])
+		e.extra["contagem"] = contagem - 1
+
+
+func _turno_abade(e: Combatente, alvo: Combatente) -> void:
+	# 1) a Hora Marcada anda
+	if e.extra.has("marcado"):
+		var m: Combatente = e.extra["marcado"]
+		e.extra["marca_turnos"] = int(e.extra["marca_turnos"]) - 1
+		if not m.vivo or not m.estados.has("marcado"):
+			e.extra.erase("marcado")
+		elif int(e.extra["marca_turnos"]) <= 0:
+			e.extra.erase("marcado")
+			m.estados.erase("marcado")
+			await _avisar("A HORA MARCADA chegou para %s!" % m.nome, 0.8)
+			await e.animar_tecnica(DadosBatalha.COR_ELEMENTO["Sombra"])
+			e.efeito_em(m.ponto_mira(), DadosBatalha.COR_ELEMENTO["Sombra"])
+			await _aplicar_resultado(e, m, _calcular_magico(e, m, 40.0, "Sombra"))
+			_pintar_campo("Sombra")
+			e.extra["sem_marca"] = 2
+			return
+		else:
+			await _avisar("O ponteiro sobre %s avança... falta 1 turno do Abade!" % m.nome, 1.2)
+	# 2) chama um Cavaleiro Oco se não houver nenhum
+	var ocos := inimigos.filter(func(x): return x.vivo and x.id == "oco")
+	if ocos.is_empty() and int(e.extra.get("chamadas", 0)) < 3 and randf() < 0.5:
+		e.extra["chamadas"] = int(e.extra.get("chamadas", 0)) + 1
+		await _avisar("Abade Morrow: Levantem-se, meus filhos!", 1.0)
+		var c := _novo_inimigo("oco", Vector2(470, 330))
+		c.modulate.a = 0.0
+		var t := create_tween()
+		t.tween_property(c, "modulate:a", 1.0, 0.5)
+		await t.finished
+		c._base = c.position
+		c.barra = 0.0
+		return
+	# 3) marca um herói
+	e.extra["sem_marca"] = int(e.extra.get("sem_marca", 0)) - 1
+	if not e.extra.has("marcado") and int(e.extra["sem_marca"]) <= 0:
+		e.extra["marcado"] = alvo
+		e.extra["marca_turnos"] = 2
+		alvo.estados["marcado"] = 1
+		await e.animar_tecnica(Color("c8a0ff"))
+		alvo.numero("Hora Marcada", Color("c8a0ff"), true)
+		await _avisar("O Abade marcou %s! Em 2 turnos dele, vem um golpe enorme.\nUse Areia > Adiantar em %s para desfazer a marca!" % [alvo.nome, alvo.nome], 3.0)
+		return
+	# 4) Sombra
+	await _avisar("Abade Morrow lança Sombra!", 0.5)
+	await e.animar_tecnica(DadosBatalha.COR_ELEMENTO["Sombra"])
+	e.efeito_em(alvo.ponto_mira(), DadosBatalha.COR_ELEMENTO["Sombra"])
+	await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 18.0, "Sombra"))
+	_pintar_campo("Sombra")
 
 
 func _contagem_max(e: Combatente) -> int:
@@ -644,7 +906,7 @@ func _vitoria() -> void:
 	var linhas := ["Vitória!", "", "Experiência: +%d" % _ganhos["xp"], "Ouro: +%d" % _ganhos["ouro"]]
 	Jogo.ouro += int(_ganhos["ouro"])
 	for h in herois:
-		var dados: Dictionary = Jogo.grupo.get(h.id, {"nivel": 1, "xp": 0})
+		var dados: Dictionary = Jogo.dados_heroi(h.id)
 		dados["xp"] = int(dados.get("xp", 0)) + int(_ganhos["xp"])
 		var subiu := false
 		while int(dados["xp"]) >= DadosBatalha.xp_para_subir(int(dados["nivel"])):
@@ -676,7 +938,7 @@ func _terminar(resultado: String) -> void:
 	acabou = true
 	if resultado == "fuga":
 		for h in herois:
-			var dados: Dictionary = Jogo.grupo.get(h.id, {"nivel": 1, "xp": 0})
+			var dados: Dictionary = Jogo.dados_heroi(h.id)
 			dados["pv"] = maxi(1, h.pv)
 			dados["pm"] = h.pm
 			Jogo.grupo[h.id] = dados
@@ -822,21 +1084,7 @@ func _montar_interface() -> void:
 	_status.add_theme_constant_override("separation", 6)
 	baixo.add_child(_status)
 	for h in herois:
-		var linha := HBoxContainer.new()
-		linha.add_theme_constant_override("separation", 18)
-		var nome := _texto(h.nome, 24)
-		nome.custom_minimum_size.x = 110
-		var pv := _texto("", 22)
-		pv.custom_minimum_size.x = 170
-		var pm := _texto("", 22, Color("9ad0ff"))
-		pm.custom_minimum_size.x = 130
-		var tempo := _barra(COR_DESTAQUE, 300.0, 16.0)
-		linha.add_child(nome)
-		linha.add_child(pv)
-		linha.add_child(pm)
-		linha.add_child(tempo)
-		_status.add_child(linha)
-		_linhas_status[h] = {"nome": nome, "pv": pv, "pm": pm, "tempo": tempo}
+		_adicionar_linha_status(h)
 
 	# menu de comandos (esquerda, embaixo)
 	_menu_caixa = PanelContainer.new()
@@ -903,6 +1151,26 @@ func _montar_interface() -> void:
 	_mundo.add_child(_cursor)
 
 
+func _adicionar_linha_status(h: Combatente) -> void:
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 18)
+	var nome := _texto(h.nome, 24)
+	nome.custom_minimum_size.x = 110
+	var pv := _texto("", 22)
+	pv.custom_minimum_size.x = 170
+	var pm := _texto("", 22, Color("9ad0ff"))
+	pm.custom_minimum_size.x = 130
+	var tempo := _barra(COR_DESTAQUE, 300.0, 16.0)
+	var marca := _texto("", 18, Color("c8a0ff"))
+	linha.add_child(nome)
+	linha.add_child(pv)
+	linha.add_child(pm)
+	linha.add_child(tempo)
+	linha.add_child(marca)
+	_status.add_child(linha)
+	_linhas_status[h] = {"nome": nome, "pv": pv, "pm": pm, "tempo": tempo, "marca": marca}
+
+
 func _atualizar_interface() -> void:
 	for h in herois:
 		var l: Dictionary = _linhas_status[h]
@@ -910,6 +1178,14 @@ func _atualizar_interface() -> void:
 		l["pv"].add_theme_color_override("font_color", Color("ff7070") if h.pv < h.pv_max / 4 else Color.WHITE)
 		l["pm"].text = "PM %d/%d" % [h.pm, h.pm_max]
 		l["tempo"].value = h.barra
+		var sinais := []
+		if h.estados.has("marcado"):
+			sinais.append("MARCADO")
+		if h.estados.has("juramento"):
+			sinais.append("Juramento")
+		if h.estados.has("muralha"):
+			sinais.append("Musgo")
+		l["marca"].text = " ".join(sinais)
 		l["nome"].add_theme_color_override("font_color", Color("888888") if not h.vivo else Color.WHITE)
 	for i in _areia_barras.size():
 		_areia_barras[i].value = clampi(areia - i * 100, 0, 100)
@@ -952,6 +1228,18 @@ func _desenhar_fila() -> void:
 				texto = "BADALADA"
 				cor = Color("ffd85c")
 			contagens[c] = n - 1 if n > 1 else _contagem_max(c)
+		if c.ficha.get("truque", "") == "varredura":
+			var n := int(contagens.get(c, int(c.extra["contagem"])))
+			if n <= 1:
+				texto = "VARREDURA"
+				cor = Color("ffd85c")
+			contagens[c] = n - 1 if n > 1 else 3
+		if c.ficha.get("truque", "") == "balanco":
+			var b := int(contagens.get(c, int(c.extra.get("balanco", 0))))
+			if b % 2 == 1:
+				texto = "MERGULHO"
+				cor = Color("ffd85c")
+			contagens[c] = b + 1
 		_fila.add_child(_texto(texto, 18, cor))
 
 

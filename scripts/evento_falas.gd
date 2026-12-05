@@ -6,7 +6,7 @@ extends Node2D
 ##               a essa distância do nó
 ##   requer_flag – só acontece se esta flag estiver true (vazio = sem requisito)
 ##   roteiro   – uma fala por linha:
-##                 Ren: texto da fala        (nome: texto; Ren e Lara mostram retrato)
+##                 Ren: texto da fala        (nome: texto; Ren e Iara mostram retrato)
 ##                 * texto de narração       (linha começando com *)
 ##   aviso_final – texto curto que aparece no rodapé no fim (ex.: o próximo objetivo)
 

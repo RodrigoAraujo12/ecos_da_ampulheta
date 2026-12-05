@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/seguidor.gd" id="1_seg"]
+[ext_resource type="Texture2D" path="res://assets/personagens/tobias_andar.png" id="2_tob"]
+
+[node name="TobiasSeguidor" type="Node2D" groups=["equipe"]]
+script = ExtResource("1_seg")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tob")
+offset = Vector2(0, -62)
+hframes = 5
+vframes = 3
+frame = 4

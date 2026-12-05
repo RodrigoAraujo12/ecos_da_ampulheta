@@ -14,16 +14,16 @@ Ren: Pare! Você não sabe o que está mexendo!
 Encapuzado: Sei muito bem. Acorde, guardião! A Hora Zero se aproxima!
 * O sino começa a tocar sozinho. As engrenagens do teto giram ao contrário.
 * Alguma coisa enorme se mexe dentro do sino...
-Lara: Ren... o sino está se abrindo!
+Iara: Ren... o sino está se abrindo!
 """
 
 const DEPOIS := """
 * A Sentinela da Torre desaba, soltando faíscas.
 * No mecanismo do relógio, o fragmento brilha cada vez mais forte, num roxo que dói nos olhos.
-Lara: Não, não, não! Ele está reagindo ao relógio... igual daquela vez!
-Ren: Daquela vez? Lara, do que você está falando?
+Iara: Não, não, não! Ele está reagindo ao relógio... igual daquela vez!
+Ren: Daquela vez? Iara, do que você está falando?
 * O ar no meio da sala se rasga como um pano velho. Areia começa a cair para cima.
-Lara: Ren! Segura em mim!
+Iara: Ren! Segura em mim!
 """
 
 var _rodando := false
@@ -105,7 +105,7 @@ func _rodar(jogador: Node2D) -> void:
 	for i in 3:
 		await Jogo.piscar(roxo, 0.3)
 	await _tremer(jogador, 0.8)
-	# Ren e Lara somem na Fenda
+	# Ren e Iara somem na Fenda
 	var grupo: Array = [jogador] + get_tree().get_nodes_in_group("equipe")
 	for membro in grupo:
 		membro.modulate.a = 0.0
@@ -113,13 +113,11 @@ func _rodar(jogador: Node2D) -> void:
 	await Jogo.piscar(Color.WHITE, 0.8)
 
 	Jogo.flags["prologo_completo"] = true
-	await Jogo.mostrar_titulo("Fim do Prólogo\nRen e Lara foram puxados pela Fenda...", 3.5)
-	Jogo.mostrar_aviso("Continua na Era das Coroas (em construção).")
-	for membro in grupo:
-		membro.modulate.a = 1.0
+	await Jogo.mostrar_titulo("Fim do Prólogo\nRen e Iara foram puxados pela Fenda...", 3.5)
+	# Ato I: a Fenda leva os dois 300 anos para trás, para a Maré-Alta fortificada
+	await Jogo.mostrar_titulo("Ato I\nA Era das Coroas", 2.5)
 	Jogo.em_transicao = false
-	await _mover_camera(jogador, Vector2.INF)
-	queue_free()
+	Jogo.trocar_cenario("res://cenas/cenarios/coroas_mare_alta.tscn", "chegada")
 
 
 ## Desliza a câmera para mostrar `alvo` (o sino). Vector2.INF = volta para o jogador.

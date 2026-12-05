@@ -13,6 +13,9 @@ extends StaticBody2D
 ## Falas escritas no Inspetor, uma por linha (Nome: texto / * narração).
 ## Usadas quando o script não define `falas`.
 @export_multiline var roteiro := ""
+## Quando esta flag for true, o NPC passa a dizer `roteiro_troca` (ex.: depois que o Tobias entra).
+@export var flag_troca := ""
+@export_multiline var roteiro_troca := ""
 
 ## Falas padrão. Cada uma: {"quem": "Nome", "texto": "..."}
 var falas: Array = []
@@ -49,6 +52,10 @@ func _process(_delta: float) -> void:
 
 
 func conversar() -> void:
+	if flag_troca != "" and Jogo.flags.get(flag_troca, false) and roteiro_troca != "":
+		await Dialogo.falar(Roteiro.ler(roteiro_troca))
+		ao_terminar_conversa()
+		return
 	await Dialogo.falar(falas)
 	ao_terminar_conversa()
 

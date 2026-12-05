@@ -1,7 +1,7 @@
 extends Node2D
-## Prólogo, na Praça Maré Alta: Lara cercada pelos Encapuzados.
+## Prólogo, na Praça Maré Alta: Iara cercada pelos Encapuzados.
 ## Quando o Ren chega perto, começa a cena: conversa, batalha, um Encapuzado
-## foge para a torre do relógio com o fragmento e a Lara entra na equipe.
+## foge para a torre do relógio com o fragmento e a Iara entra na equipe.
 ## Os textos estão aqui embaixo: edite à vontade.
 
 @export var raio := 380.0
@@ -10,26 +10,26 @@ extends Node2D
 @export var porta_torre := Vector2(1473, 769)
 
 const ANTES := """
-Lara: Fiquem longe! Esse cristal não é de vocês!
+Iara: Fiquem longe! Esse cristal não é de vocês!
 Encapuzado: Entregue o fragmento, menina. A Ordem do Ponteiro não pede duas vezes.
 Ren: Ei! Três contra uma? Isso não é muito justo.
-Lara: ...!
+Iara: ...!
 Encapuzado: Mais um curioso. Acabem com os dois.
 """
 
 const FUGA := """
 Encapuzado: Já tenho o que vim buscar. O guardião vai cuidar de vocês!
-Lara: Não! O fragmento!
+Iara: Não! O fragmento!
 """
 
 const DEPOIS := """
 * O Encapuzado some pela porta da torre do relógio.
-Lara: Você... não. Não pode ser.
+Iara: Você... não. Não pode ser.
 Ren: A gente se conhece?
-Lara: ...Esquece. Eu sou Lara. Lara Voss. Aquele sujeito levou uma coisa minha, e eu preciso dela de volta.
+Iara: ...Esquece. Eu sou Iara. Iara Voss. Aquele sujeito levou uma coisa minha, e eu preciso dela de volta.
 Ren: Ren Altair. Ele entrou na torre do relógio. Eu conserto aquele relógio desde criança: conheço cada engrenagem lá dentro.
-Lara: Então você vai na frente.
-* Lara Voss entrou para a equipe!
+Iara: Então você vai na frente.
+* Iara Voss entrou para a equipe!
 """
 
 var _rodando := false

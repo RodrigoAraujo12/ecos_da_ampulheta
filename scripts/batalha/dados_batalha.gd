@@ -53,28 +53,42 @@ const HEROIS := {
 		"folha": "res://assets/personagens/ren_pose_batalha.png",
 	},
 	"lara": {
-		"nome": "Lara", "elemento": "Fogo",
+		"nome": "Iara", "elemento": "Fogo",
 		"pv": 70, "pm": 16, "forca": 7, "magia": 12, "defesa": 6, "resistencia": 9,
 		"velocidade": 10, "sorte": 7, "arma": 6, "precisao": 92, "evasao": 6,
 		"cresce": {"pv": 7, "pm": 3, "forca": 0.8, "magia": 1.4, "defesa": 0.7, "resistencia": 1.0, "velocidade": 0.15, "sorte": 0.3},
 		"tecnicas": ["arpao_em_chamas", "granada_de_vapor"],
 		"folha": "res://assets/personagens/lara_pose_batalha.png",
 	},
+	"tobias": {
+		"nome": "Tobias", "elemento": "Terra",
+		"pv": 110, "pm": 8, "forca": 12, "magia": 4, "defesa": 14, "resistencia": 6,
+		"velocidade": 8, "sorte": 5, "arma": 12, "precisao": 92, "evasao": 2,
+		"cresce": {"pv": 12, "pm": 1, "forca": 1.0, "magia": 0.4, "defesa": 1.4, "resistencia": 0.8, "velocidade": 0.1, "sorte": 0.3},
+		"tecnicas": ["golpe_de_raiz", "juramento", "muralha_de_musgo"],
+		"folha": "res://assets/personagens/tobias_pose_batalha.png",
+		# quadro maior que o dos outros (guarda, ataque, dano)
+		"quadro": Vector2(200, 160), "pes": Vector2(106, 160),
+	},
 }
 
 ## Folha de batalha dos heróis: 3 quadros de 180 x 116 (parado, ataque, dano),
 ## olhando para a ESQUERDA, com os pés no ponto (96, 116) de cada quadro.
+## Um herói com quadro de outro tamanho diz isso na ficha ("quadro" e "pes"), como o Tobias.
 const QUADRO_HEROI := Vector2(180, 116)
 const PES_HEROI := Vector2(96, 116)
 
 ## Técnica do Eco de cada elemento (liberada com o campo todo de uma cor).
-const ECO_DO_HEROI := {"ren": "meio_dia_eterno", "lara": "fornalha"}
+const ECO_DO_HEROI := {"ren": "meio_dia_eterno", "lara": "fornalha", "tobias": "bosque_ancestral"}
 
 # ------------------------------------------------------------------ técnicas
 ## tipo: "fisico" (usa Ataque e Defesa) ou "magico" (usa Poder, Magia e Resistência)
 ## area: "unico", "linha" (o alvo e quem está atrás dele), "circulo" (o alvo e
 ##       quem está perto) ou "todos"
 ## atrasa: quanto tira da barra de tempo do alvo; estado: estado que pode causar
+## tipo "suporte": não escolhe alvo; efeito "juramento" (golpes de um alvo só vão para
+##       quem usou) ou "muralha" (+30% Defesa no grupo). turnos = quanto dura.
+## nivel: nível mínimo para aparecer no menu
 const TECNICAS := {
 	"corte_de_corda": {"nome": "Corte de Corda", "pm": 2, "tipo": "fisico", "mult": 1.3,
 		"area": "unico", "elemento": "Luz", "atrasa": 15,
@@ -85,6 +99,14 @@ const TECNICAS := {
 	"granada_de_vapor": {"nome": "Granada de Vapor", "pm": 5, "tipo": "magico", "poder": 11,
 		"area": "circulo", "elemento": "Fogo", "estado": "queimadura",
 		"descricao": "Fogo em área e Queimadura."},
+	"golpe_de_raiz": {"nome": "Golpe de Raiz", "pm": 3, "tipo": "fisico", "mult": 1.2,
+		"area": "unico", "elemento": "Terra", "atrasa": 20,
+		"descricao": "Raízes prendem o alvo e atrasam a barra dele."},
+	"juramento": {"nome": "Juramento", "pm": 2, "tipo": "suporte", "efeito": "juramento", "turnos": 2,
+		"descricao": "Por 2 turnos, golpes de um alvo só nos aliados vão para o Tobias."},
+	"muralha_de_musgo": {"nome": "Muralha de Musgo", "pm": 5, "tipo": "suporte", "efeito": "muralha",
+		"turnos": 3, "nivel": 6,
+		"descricao": "+30% de Defesa no grupo por 3 turnos."},
 	# Ecos (custam 0 PM, só aparecem com o campo todo do elemento do herói)
 	"meio_dia_eterno": {"nome": "ECO: Meio-dia Eterno", "pm": 0, "tipo": "magico", "poder": 26,
 		"area": "todos", "elemento": "Luz", "areia": 100, "eco": true,
@@ -92,6 +114,9 @@ const TECNICAS := {
 	"fornalha": {"nome": "ECO: Fornalha", "pm": 0, "tipo": "magico", "poder": 24,
 		"area": "todos", "elemento": "Fogo", "estado": "queimadura", "eco": true,
 		"descricao": "Fogo em todos e Queimadura."},
+	"bosque_ancestral": {"nome": "ECO: Bosque Ancestral", "pm": 0, "tipo": "magico", "poder": 22,
+		"area": "todos", "elemento": "Terra", "cura_grupo": 0.2, "eco": true,
+		"descricao": "Terra em todos os inimigos e cura 20% do PV do grupo."},
 }
 
 # ------------------------------------------------------------------ inimigos
@@ -133,12 +158,66 @@ const INIMIGOS := {
 		"q_parado": 0, "q_ataque": 1, "q_badalada": 2, "q_dano": 3, "escala": 1.5,
 		"pendurado": true,
 	},
+	# ---------------- Era das Coroas (Ato I, Parte 1)
+	"vaerin": {
+		"nome": "Batedor Vaerin", "elemento": "Vento",
+		"pv": 55, "pm": 0, "forca": 8, "magia": 5, "defesa": 6, "resistencia": 6,
+		"velocidade": 13, "sorte": 6, "arma": 4, "precisao": 94, "evasao": 10,
+		"xp": 14, "ouro": 14, "pt": 2, "truque": "recua",
+		"folha": "res://assets/monstros/vaerin_batalha.png", "quadros": 3,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
+	},
+	"oco": {
+		"nome": "Cavaleiro Oco", "elemento": "Terra",
+		"pv": 90, "pm": 0, "forca": 10, "magia": 2, "defesa": 24, "resistencia": 8,
+		"velocidade": 7, "sorte": 3, "arma": 6, "precisao": 90, "evasao": 0,
+		"xp": 22, "ouro": 20, "pt": 3, "truque": "armadura",
+		"folha": "res://assets/monstros/oco_batalha.png", "quadros": 3,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
+	},
+	"morcego": {
+		"nome": "Morcego-Pêndulo", "elemento": "Sombra",
+		"pv": 35, "pm": 0, "forca": 8, "magia": 3, "defesa": 4, "resistencia": 5,
+		"velocidade": 12, "sorte": 5, "arma": 4, "precisao": 95, "evasao": 8,
+		"xp": 9, "ouro": 8, "pt": 1, "truque": "balanco",
+		"folha": "res://assets/monstros/morcego_batalha.png", "quadros": 3,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6, "voa": true,
+	},
+	"gargula": {
+		"nome": "Gárgula de Vitral", "elemento": "Luz",
+		"pv": 70, "pm": 0, "forca": 9, "magia": 6, "defesa": 40, "resistencia": 12,
+		"velocidade": 8, "sorte": 3, "arma": 4, "precisao": 92, "evasao": 0,
+		"xp": 16, "ouro": 18, "pt": 2, "truque": "vidro",
+		"folha": "res://assets/monstros/gargula_batalha.png", "quadros": 3,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
+	},
+	"pendulo": {
+		"nome": "Pêndulo Colossal", "elemento": "Terra", "chefe": true,
+		"pv": 220, "pm": 0, "forca": 8, "magia": 4, "defesa": 14, "resistencia": 10,
+		"velocidade": 7, "sorte": 3, "arma": 5, "precisao": 95, "evasao": 0,
+		"xp": 60, "ouro": 40, "pt": 6, "truque": "varredura",
+		"folha": "res://assets/monstros/pendulo_batalha.png", "quadros": 4,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_destruido": 3, "escala": 1.5,
+	},
+	"abade": {
+		"nome": "Abade Morrow", "elemento": "Sombra", "chefe": true,
+		"pv": 190, "pm": 0, "forca": 7, "magia": 11, "defesa": 9, "resistencia": 12,
+		"velocidade": 10, "sorte": 5, "arma": 4, "precisao": 95, "evasao": 4,
+		"xp": 150, "ouro": 120, "pt": 12, "truque": "hora_marcada",
+		"folha": "res://assets/monstros/abade_batalha.png", "quadros": 3,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
+	},
 }
 
 # ------------------------------------------------------------------ itens
 const ITENS := {
 	"tonico": {"nome": "Tônico", "cura_pv": 60, "descricao": "Cura 60 PV."},
 	"eter": {"nome": "Éter", "cura_pm": 20, "descricao": "Recupera 20 PM."},
+}
+## Itens-chave (não aparecem no menu de batalha)
+const ITENS_CHAVE := {
+	"engrenagem_partida": {"nome": "Engrenagem Partida",
+		"descricao": "Engrenagem do Pêndulo Colossal. Libera Areia > Atrasar."},
 }
 
 # ------------------------------------------------------------------ Barra de Areia

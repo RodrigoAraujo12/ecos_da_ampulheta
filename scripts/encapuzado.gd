@@ -1,5 +1,5 @@
 extends StaticBody2D
-## Encapuzado da Ordem do Ponteiro parado no mapa (inimigo visível).
+## Inimigo parado no mapa (Encapuzado, Batedor Vaerin, Cavaleiro Oco, Morcego...).
 ## Usa a folha 5 x 3 de encapuzado_andar.png (frente / lado / costas; coluna 4 = parado).
 ## Encostar nele começa a batalha. Vencido, some e não volta mais (guarda a flag `id_flag`).
 ## Também é usado nas cenas da história (luta na Praça, sala do sino), controlado
@@ -8,6 +8,8 @@ extends StaticBody2D
 @export var id_flag := ""              ## ex.: "encapuzado_torre_1" (vazio = volta sempre)
 @export var luta_ao_encostar := true
 @export var id_inimigo := "encapuzado"   ## qual inimigo de dados_batalha.gd ele vira na luta
+## Se não estiver vazio, a luta é contra esta lista (ex.: ["vaerin", "vaerin"])
+@export var inimigos: Array[String] = []
 
 const DISTANCIA_ENCONTRO := 70.0
 
@@ -36,7 +38,8 @@ func _process(_delta: float) -> void:
 
 func _lutar() -> void:
 	_ocupado = true
-	var resultado := await Jogo.batalha([id_inimigo])
+	var lista: Array = inimigos.duplicate() if not inimigos.is_empty() else [id_inimigo]
+	var resultado := await Jogo.batalha(lista)
 	if resultado != "vitoria":
 		_ocupado = false
 		return

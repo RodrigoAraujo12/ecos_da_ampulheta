@@ -4,9 +4,9 @@ RPG de turno em pixel art de 16 bits, inspirado em **Chrono Trigger** e **Chrono
 
 ![Praça Maré Alta, com o Ren no centro](docs/imagens/praca_mare_alta.jpg)
 
-> 🚧 **Em desenvolvimento.** O **Prólogo** já é jogável do começo ao fim: abertura no Farol, a Lara cercada por Encapuzados na Praça,
-> o interior da Torre do Relógio e o chefe na Sala do Sino, com **batalhas de verdade** em tela separada. O jogo já tem tela de título,
-> **salvar e continuar** (na cama do Farol) e colisões em todos os cenários. O terceiro herói, **Sir Tobias**, é o próximo a entrar.
+> 🚧 **Em desenvolvimento.** O **Prólogo** e a **Parte 1 do Ato I (Era das Coroas)** já são jogáveis do começo ao fim:
+> o Ren e a Iara atravessam a Fenda, caem 300 anos no passado, ganham o **Sir Tobias** como terceiro herói, atravessam a
+> Catedral dos pêndulos e enfrentam o Abade Morrow. O jogo tem tela de título, **salvar e continuar** e colisões em todos os cenários.
 
 ---
 
@@ -39,17 +39,38 @@ A estrada entre a Serra e os Moinhos começa **bloqueada por um deslizamento**, 
 
 ![Ren andando](docs/imagens/ren_andando.gif)
 
-**Lara Voss** espera na Praça Maré Alta. Converse com ela (tecla Z) e ela entra para a equipe, passando a seguir o Ren pelo mapa, como em Chrono Trigger.
+**Iara Voss** (no código ainda `lara`) está cercada por Encapuzados na Praça Maré Alta. Depois da luta ela entra para a equipe e passa a seguir o Ren pelo mapa, como em Chrono Trigger.
 
-![Lara andando](docs/imagens/lara_andando.gif)
+![Iara andando](docs/imagens/lara_andando.gif)
 
-![Diálogo com a Lara](docs/imagens/dialogo.jpg)
+![Diálogo com a Iara](docs/imagens/dialogo.jpg)
 
 ![Ficha do Ren Altair](docs/imagens/ren_altair.jpg)
 
-**Sir Tobias Brann**, o cavaleiro cuja alma vive presa numa armadura coberta de musgo, é o próximo a entrar na equipe. A caminhada nas quatro direções já está pronta (`assets/personagens/tobias_andar.png`); ele é cerca de 1,17 vez mais alto que o Ren, por isso usa quadros de 112 x 128. Faltam o retrato do diálogo e as poses de batalha.
+**Sir Tobias Brann**, o cavaleiro cuja alma vive presa numa armadura coberta de musgo, entra na equipe na Ponte de Brann (Ato I). É o tanque do grupo: elemento Terra, muito PV e Defesa, técnicas **Golpe de Raiz**, **Juramento** (atrai os golpes para si) e **Muralha de Musgo**, e o Eco **Bosque Ancestral**. Ele é cerca de 1,17 vez mais alto que o Ren, por isso usa quadros de 112 x 128 no mapa e 200 x 160 na batalha.
 
 ![Sir Tobias andando](docs/imagens/tobias_andando.gif)
+
+---
+
+## Ato I, Parte 1: Era das Coroas
+
+Ao fim do Prólogo a Fenda leva o Ren e a Iara **300 anos para trás**. Quatro das seis telas novas são versões antigas de lugares que o jogador já conhece.
+
+| Tela | O que acontece |
+|---|---|
+| Maré-Alta fortificada | Chegada pela Fenda; a vila em guerra, com a torre do relógio ainda em andaimes |
+| Ponte de Brann | Acampamento do exército (fogueira = salvar), batedores Vaerin, o Cavaleiro Oco e a entrada do **Sir Tobias** |
+| Planalto da Catedral | Dois Encapuzados guardam a porta |
+| Nave dos pêndulos | Quatro **pêndulos gigantes balançando**: passe no ritmo ou leve dano e volte; baú, Ocos, morcegos e o altar (salvar) |
+| Sala dos sinos | Quebra-cabeça: toque os sinos na ordem certa (a pista está no vitral) |
+| Cripta | Chefe em duas fases: Pêndulo Colossal e Abade Morrow |
+
+A Parte 1 termina de volta ao Presente, de noite, na **primeira cena de fogueira** (o jogador escolhe com quem conversar) e com o gancho para a Parte 2. O roteiro completo está no documento do Ato I, Parte 1.
+
+![Nave dos pêndulos](docs/imagens/ato1_nave.jpg)
+
+![Batalha com o Tobias](docs/imagens/ato1_batalha.jpg)
 
 ---
 
@@ -59,9 +80,11 @@ A batalha já funciona e é usada em todo o Prólogo. O design completo está em
 
 - **Tela separada, como em Chrono Cross:** encostar num inimigo no mapa abre a batalha. Heróis à direita, inimigos à esquerda e, ao fundo, o próprio cenário escurecido.
 - **Turnos com barra de tempo (ATB, modo Espera)**, com a fila dos próximos 5 turnos no topo e o menu Atacar / Técnica / Areia / Item / Defender / Fugir.
-- **Barra de Areia:** o poder do Ren. Enche durante a luta e já serve para **Adiantar** um aliado; **Atrasar**, **Parar** e **Rebobinar** vêm depois.
+- **Barra de Areia:** o poder do Ren. Enche durante a luta e serve para **Adiantar** um aliado; **Atrasar** um inimigo é liberado ao vencer o Abade (Engrenagem Partida). **Parar** e **Rebobinar** vêm depois.
 - **Campo de elementos**, como em Chrono Cross: cada ataque pinta o campo, e com 3 casas da mesma cor o personagem libera seu **Eco**.
 - **Inimigos com truques próprios:** a Gaivota-Ladra rouba um item e foge, o Caranguejo-Relógio fecha a carapaça e a Sentinela da Torre (chefe do Prólogo) faz uma contagem que só para com 2 acertos.
+  No Ato I: o Batedor Vaerin **recua** e só técnicas mágicas o alcançam, o Cavaleiro Oco tem armadura que o **Fogo derrete**, o Morcego-Pêndulo ataca **num ritmo** (dá para Defender na hora certa), a Gárgula de Vitral **racha** com 3 golpes físicos, e o chefe tem **duas fases**: o Pêndulo Colossal com a **Varredura** e o Abade Morrow com a **Hora Marcada**, que só se desfaz com Areia > Adiantar.
+- **Reforço no meio da luta** (o Tobias entra no 3º turno na Ponte) e **segunda fase de chefe** são opções de `Jogo.batalha(...)`.
 - Vitória dá XP, ouro e sobe de nível. Todos os números ficam em `scripts/batalha/dados_batalha.gd`.
 - **Planejado:** combos duplos e triplos (liberados nas conversas da fogueira), Vantagem e Emboscada, mais técnicas e estados, música e sons.
 
@@ -113,10 +136,11 @@ Os cenários usam **fundos pré-renderizados**, como o próprio Chrono Cross: ca
 - [x] Design do sistema de batalha ([mecânicas](docs/mecanicas_de_batalha.md))
 - [x] Sistema de batalha por turnos em tela separada
 - [x] Prólogo jogável do começo ao fim
-- [ ] Sir Tobias no jogo (caminhada ✅, retrato e poses de batalha)
+- [x] Sir Tobias no jogo (mapa, retrato, batalha, seguindo o grupo)
 - [x] Tela de título, salvar e continuar
 - [ ] Menu (equipe, itens)
-- [ ] Ato I
+- [x] Ato I, Parte 1: Era das Coroas (6 telas, Tobias, pêndulos, sinos, chefe em duas fases, fogueira)
+- [ ] Ato I, Parte 2: o Julgamento, a Floresta dos Ninhos e o Futuro Parado
 
 ---
 

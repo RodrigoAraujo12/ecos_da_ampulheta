@@ -10,6 +10,7 @@ const CENA_INICIAL := "res://cenas/cenarios/farol_interior.tscn"
 const GRUPO_INICIAL := {
 	"ren": {"nivel": 1, "xp": 0, "pv": -1, "pm": -1},
 	"lara": {"nivel": 1, "xp": 0, "pv": -1, "pm": -1},
+	"tobias": {"nivel": 4, "xp": 0, "pv": -1, "pm": -1},  # entra no Ato I já no nível 4
 }
 const ITENS_INICIAIS := {"tonico": 3, "eter": 1}
 
@@ -198,7 +199,17 @@ func grupo_em_batalha(convidados: Array = []) -> Array:
 	var ids := ["ren"]
 	if flags.get("lara_na_equipe", false) or convidados.has("lara"):
 		ids.append("lara")
+	if flags.get("tobias_na_equipe", false) or convidados.has("tobias"):
+		ids.append("tobias")
 	return ids
+
+
+## Nível, XP, PV e PM guardados de um herói (cria com os valores iniciais se faltar,
+## por exemplo num save antigo, de antes do herói existir).
+func dados_heroi(id: String) -> Dictionary:
+	if not grupo.has(id):
+		grupo[id] = GRUPO_INICIAL.get(id, {"nivel": 1, "xp": 0, "pv": -1, "pm": -1}).duplicate()
+	return grupo[id]
 
 
 func escurecer() -> void:
