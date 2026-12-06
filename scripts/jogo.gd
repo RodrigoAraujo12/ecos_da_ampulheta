@@ -165,6 +165,8 @@ func batalha(inimigos: Array, opcoes := {}) -> String:
 		mundo.visible = true
 	if frente:
 		frente.visible = true
+	Som.guardar_musica()
+	Som.efeito("sacar")
 	for i in 2:
 		await piscar(Color.WHITE, 0.12)
 	get_tree().paused = true
@@ -184,6 +186,7 @@ func batalha(inimigos: Array, opcoes := {}) -> String:
 		var cena := get_tree().current_scene.scene_file_path
 		trocar_cenario(cena, proximo_spawn if proximo_spawn != "" else "inicio")
 		return resultado
+	Som.voltar_musica()
 	await clarear()
 	em_transicao = false
 	return resultado

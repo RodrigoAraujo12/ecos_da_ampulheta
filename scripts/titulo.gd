@@ -11,6 +11,7 @@ var _travado := false
 
 
 func _ready() -> void:
+	Som.musica("titulo")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var fundo := TextureRect.new()
 	fundo.texture = load(FUNDO)

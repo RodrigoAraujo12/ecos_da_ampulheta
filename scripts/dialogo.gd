@@ -110,6 +110,7 @@ func _completar_texto() -> void:
 
 
 func _proxima() -> void:
+	Som.efeito("cursor", -10.0, 0.0)
 	_indice += 1
 	if _indice < _falas.size():
 		_mostrar_fala()

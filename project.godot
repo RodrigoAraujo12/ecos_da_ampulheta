@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Som="*res://scripts/som.gd"
 Jogo="*res://scripts/jogo.gd"
 Dialogo="*res://scripts/dialogo.gd"
 

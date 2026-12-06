@@ -21,8 +21,12 @@ func _ao_entrar(corpo: Node2D) -> void:
 		return
 	if requer_flag != "" and not Jogo.flags.get(requer_flag, false):
 		Jogo.mostrar_aviso(aviso_bloqueado)
+		if name.to_lower().begins_with("port"):
+			Som.efeito("rangido")
 		return
 	if cena_destino == "":
 		Jogo.mostrar_aviso("Ainda não há nada aqui.")
 		return
+	if name.to_lower().begins_with("port"):
+		Som.efeito("porta_abre")
 	Jogo.trocar_cenario(cena_destino, spawn_destino)

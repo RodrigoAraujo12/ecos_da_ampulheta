@@ -31,6 +31,7 @@ func _process(_delta: float) -> void:
 
 
 func _descansar() -> void:
+	Som.efeito("salvar")
 	await Dialogo.falar(Roteiro.ler(mensagem))
 	for id in Jogo.grupo:
 		Jogo.grupo[id]["pv"] = -1

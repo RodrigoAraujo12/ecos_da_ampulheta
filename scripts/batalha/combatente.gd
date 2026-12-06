@@ -165,8 +165,33 @@ func animar_tecnica(cor: Color) -> void:
 	extra["piscando"] = false
 
 
-## Efeito de um golpe de técnica no alvo (bola de energia da cor do elemento).
-func efeito_em(pos: Vector2, cor: Color) -> void:
+## Efeito visual de cada elemento (folhas de assets/efeitos/, Free Pixel Effects, CC0).
+const EFEITO_MAGIA := {
+	"Fogo": "explosion-fire-64-a", "Luz": "magic-holy-48", "Terra": "explosion-gold-48",
+	"Sombra": "magic-arcane-64", "Água": "explosion-frost-64", "Vento": "magic-ice-48",
+}
+const FAISCA := {
+	"Fogo": "hit-spark-fire-48", "Sombra": "hit-spark-arcane-32", "Água": "hit-spark-frost-32",
+	"Vento": "hit-spark-white-32",
+}
+
+
+## Faísca de golpe físico no ponto de mira.
+func faisca(elemento := "", critico := false) -> void:
+	var nome: String = FAISCA.get(elemento, "hit-spark-48")
+	var px := float(nome.right(2).to_int())
+	EfeitoVisual.tocar(get_parent(), nome, ponto_mira(), (150.0 if critico else 110.0) / px)
+
+
+## Efeito de um golpe de técnica no alvo. Com `elemento`, usa a animação do elemento;
+## sem ele, a bola de energia da cor.
+func efeito_em(pos: Vector2, cor: Color, elemento := "") -> void:
+	if EFEITO_MAGIA.has(elemento):
+		var nome: String = EFEITO_MAGIA[elemento]
+		var px := float(nome.right(2).to_int())
+		EfeitoVisual.tocar(get_parent(), nome, pos, 150.0 / px)
+		await get_tree().create_timer(0.35).timeout
+		return
 	var bola := Polygon2D.new()
 	var pontos := PackedVector2Array()
 	for i in 16:

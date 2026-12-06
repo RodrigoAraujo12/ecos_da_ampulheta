@@ -104,6 +104,9 @@ func iniciar(lista_inimigos: Array, p_opcoes: Dictionary, fundo: Texture2D) -> v
 	for c in herois + inimigos:
 		c.barra = 0.0 if historia else randf_range(0.0, 30.0)
 
+	var tem_chefe := inimigos.any(func(e): return e.ficha.get("chefe", false))
+	Som.musica("chefe" if tem_chefe else "batalha", true)
+
 	_montar_interface()
 	_atualizar_interface()
 	_animar_entrada()
@@ -348,6 +351,8 @@ func _usar_suporte(at: Combatente, tid: String) -> void:
 	var t: Dictionary = DadosBatalha.TECNICAS[tid]
 	at.pm -= int(t["pm"])
 	await _avisar("%s usa %s!" % [at.nome, t["nome"]], 0.6)
+	Som.efeito("cura")
+	EfeitoVisual.tocar(_mundo, "magic-holy-48", at.ponto_mira(), 2.5, Color("c8ffb0"))
 	await at.animar_tecnica(DadosBatalha.COR_ELEMENTO.get(at.ficha.get("elemento", ""), Color.WHITE))
 	match t.get("efeito", ""):
 		"juramento":
@@ -385,6 +390,8 @@ func _menu_areia(c: Combatente) -> void:
 		areia_usada = true
 		var h: Combatente = alvo[0]
 		h.barra = minf(100.0, h.barra + 50.0)
+		Som.efeito("areia")
+		EfeitoVisual.tocar(_mundo, "explosion-gold-48", h.ponto_mira(), 3.0)
 		h.numero("+50 tempo", COR_DESTAQUE)
 		await _avisar("Areia: %s foi adiantado!" % h.nome, 0.8)
 		if h.estados.has("marcado"):
@@ -403,6 +410,8 @@ func _menu_areia(c: Combatente) -> void:
 		var e: Combatente = alvo[0]
 		var tira := 25.0 if e.ficha.get("chefe", false) else 50.0
 		e.barra = maxf(0.0, e.barra - tira)
+		Som.efeito("areia")
+		EfeitoVisual.tocar(_mundo, "explosion-gold-48", e.ponto_mira(), 3.0, Color("9ad0ff"))
 		e.numero("-%d tempo" % int(tira), Color("9ad0ff"))
 		await _avisar("Areia: %s foi atrasado!" % e.nome, 0.8)
 
@@ -429,6 +438,8 @@ func _menu_itens(c: Combatente) -> bool:
 	var d: Dictionary = DadosBatalha.ITENS[escolha]
 	Jogo.itens[escolha] = int(Jogo.itens[escolha]) - 1
 	await _avisar("%s usa %s." % [c.nome, d["nome"]], 0.6)
+	Som.efeito("cura")
+	EfeitoVisual.tocar(_mundo, "magic-holy-48", h.ponto_mira(), 2.5)
 	if d.has("cura_pv"):
 		var v := mini(int(d["cura_pv"]), h.pv_max - h.pv)
 		h.pv += v
@@ -491,9 +502,12 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 				_atrasar(a, float(t["atrasa"]))
 		await at.voltar()
 	else:
+		Som.efeito("magia")
 		await at.animar_tecnica(cor)
+		if elemento == "Fogo":
+			Som.efeito("explosao", -4.0)
 		for a in alvos:
-			at.efeito_em(a.ponto_mira(), cor)
+			at.efeito_em(a.ponto_mira(), cor, elemento)
 		await get_tree().create_timer(0.25).timeout
 		for a in alvos:
 			var r := _calcular_magico(at, a, float(t["poder"]), elemento)
@@ -508,6 +522,8 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 			var v := mini(int(h.pv_max * float(t["cura_grupo"])), h.pv_max - h.pv)
 			h.pv += v
 			h.numero("+%d" % v, Color("9fffb0"))
+			EfeitoVisual.tocar(_mundo, "magic-holy-48", h.ponto_mira(), 2.5)
+		Som.efeito("cura")
 	if t.get("eco", false):
 		campo.clear()
 	else:
@@ -571,6 +587,7 @@ func _calcular_magico(at: Combatente, alvo: Combatente, poder: float, elemento: 
 
 func _aplicar_resultado(at: Combatente, alvo: Combatente, r: Dictionary) -> void:
 	if r["errou"]:
+		Som.efeito("errou")
 		alvo.numero("Errou", Color("cccccc"))
 		await get_tree().create_timer(0.3).timeout
 		return
@@ -598,6 +615,9 @@ func _aplicar_resultado(at: Combatente, alvo: Combatente, r: Dictionary) -> void
 			await _causar_dano(alvo, alvo.pv, true)
 			return
 		alvo.numero("Rachou! (%d/3)" % n, Color("bfe8ff"))
+	if r.get("fisico", false):
+		Som.efeito("critico" if r["critico"] else "golpe", -2.0)
+		alvo.faisca(r.get("elemento", ""), r["critico"])
 	await _causar_dano(alvo, int(r["valor"]), r["critico"])
 	# Batedor Vaerin: depois de levar dano, recua por um turno
 	if alvo.vivo and alvo.ficha.get("truque", "") == "recua" and not alvo.extra.get("recuado", false):
@@ -623,6 +643,7 @@ func _causar_dano(alvo: Combatente, valor: int, critico := false, cor := Color.W
 		_ganhar_areia(int(perdido / 2.0))
 	await alvo.animar_dano(valor, critico, cor)
 	if alvo.pv <= 0 and alvo.vivo:
+		Som.efeito("queda")
 		alvo.vivo = false
 		prontos.erase(alvo)
 		if alvo.e_inimigo:
@@ -826,6 +847,7 @@ func _turno_sentinela(e: Combatente, alvo: Combatente) -> void:
 	var contagem := int(e.extra["contagem"])
 	if contagem <= 1:
 		e.sprite.frame = int(e.ficha["q_badalada"])
+		Som.efeito("sino", 4.0, 0.0)
 		await _avisar("BADALADA!", 0.5)
 		await Jogo.piscar(Color("ffd85c"), 0.35)
 		for h in herois.filter(func(x): return x.vivo):
@@ -922,12 +944,16 @@ func _vitoria() -> void:
 			dados["pv"] = maxi(1, h.pv)
 			dados["pm"] = h.pm
 		Jogo.grupo[h.id] = dados
+	Som.musica("vitoria", true)
+	if int(_ganhos["ouro"]) > 0:
+		Som.efeito("moedas")
 	await _mostrar_painel_fim(linhas)
 	_terminar("vitoria")
 
 
 func _derrota() -> void:
 	acabou = true
+	Som.parar_musica(1.5)
 	menu_aberto = false
 	_menu_caixa.visible = false
 	await _mostrar_painel_fim(["O grupo foi derrotado...", "", "Aperte Z para tentar de novo."])
@@ -994,9 +1020,11 @@ func _tratar_entrada() -> void:
 	var volta := Input.is_action_just_pressed("cancelar")
 	if _modo_entrada == "lista":
 		if cima or baixo:
+			Som.efeito("cursor", -6.0, 0.0)
 			_lista_indice = wrapi(_lista_indice + (-1 if cima else 1), 0, _lista_itens.size())
 			_desenhar_lista()
 		elif ok and _lista_itens[_lista_indice].get("ok", true):
+			Som.efeito("confirmar", -6.0, 0.0)
 			_modo_entrada = ""
 			_escolheu.emit(_lista_itens[_lista_indice]["id"])
 		elif volta:
@@ -1004,6 +1032,7 @@ func _tratar_entrada() -> void:
 			_escolheu.emit(null)
 	elif _modo_entrada == "alvo":
 		if cima or baixo:
+			Som.efeito("cursor", -6.0, 0.0)
 			_alvo_indice = wrapi(_alvo_indice + (-1 if cima else 1), 0, _alvos.size())
 			_mostrar_cursor(_cursor.get_meta("area", "unico"))
 		elif ok:

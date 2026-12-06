@@ -79,6 +79,7 @@ func _rodar(jogador: Node2D) -> void:
 		a.olhar_para(jogador.global_position)
 	if e:
 		e.olhar_para(jogador.global_position)
+	Som.musica("vilao")
 	await Dialogo.falar(Roteiro.ler(ANTES_2))
 
 	var resultado := await Jogo.batalha(["pendulo"], {
@@ -95,12 +96,26 @@ func _rodar(jogador: Node2D) -> void:
 	Jogo.flags["ato1_abade_vencido"] = true
 	Jogo.flags["areia_atrasar"] = true
 	Jogo.itens["engrenagem_partida"] = 1
-	await Dialogo.falar(Roteiro.ler(FENDA))
-	var roxo := Color("8a3cff")
-	for i in 3:
-		await Jogo.piscar(roxo, 0.3)
-	await _tremer(jogador, 0.8)
+	# as falas até "o ar se rasga" vêm antes da Fenda aparecer
+	var falas: Array = Roteiro.ler(FENDA)
+	var corte := falas.size()
+	for i in falas.size():
+		if "rasga" in String(falas[i].get("texto", "")):
+			corte = i
+			break
+	await Dialogo.falar(falas.slice(0, corte + 1))
+	Som.parar_musica(1.0)
+	var fenda := Fenda.criar(get_tree().current_scene, jogador.global_position + Vector2(70, -90))
+	await Jogo.piscar(Color("8a3cff"), 0.3)
+	_tremer(jogador, 1.4)
+	await fenda.abrir()
+	if corte + 1 < falas.size():
+		await Dialogo.falar(falas.slice(corte + 1))
+	Jogo.em_transicao = true
+	await fenda.puxar([jogador] + get_tree().get_nodes_in_group("equipe"))
+	await fenda.fechar()
 	await Jogo.piscar(Color.WHITE, 0.8)
+	Jogo.em_transicao = false
 	Jogo.trocar_cenario("res://cenas/cenarios/planalto_real.tscn", "fenda")
 
 

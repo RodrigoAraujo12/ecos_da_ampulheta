@@ -19,6 +19,8 @@ const EQUIPE := [
 
 @export var nome_cenario := ""
 @export var zoom_camera := 1.0
+## Música deste cenário (nome da tabela do som.gd). Vazio = usa a tabela MUSICA_DO_CENARIO.
+@export var musica := ""
 
 @onready var fundo: Sprite2D = $Fundo
 
@@ -54,6 +56,7 @@ func _ready() -> void:
 		_criar_equipe(jogador.global_position)
 
 	Jogo.proximo_spawn = ""
+	Som.musica_do_cenario(scene_file_path, musica)
 	Jogo.mostrar_cena()
 
 

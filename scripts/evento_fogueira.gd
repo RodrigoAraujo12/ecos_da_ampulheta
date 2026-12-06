@@ -115,6 +115,7 @@ func _figurante(tex: Texture2D, pos: Vector2, olhar: Vector2, offset_y := -62.0)
 
 
 func _rodar() -> void:
+	Som.musica("ninar")
 	await get_tree().process_frame
 	var jogador := get_tree().get_first_node_in_group("jogador") as Node2D
 	# os seguidores viram figurantes sentados em volta do fogo

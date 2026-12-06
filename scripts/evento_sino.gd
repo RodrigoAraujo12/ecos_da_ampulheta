@@ -52,6 +52,7 @@ func _rodar(jogador: Node2D) -> void:
 	if e:
 		e.olhar_para(jogador.global_position)
 	await _mover_camera(jogador, global_position + Vector2(0, -120))
+	Som.musica("vilao")
 	await Dialogo.falar(Roteiro.ler(ANTES))
 
 	if e:
@@ -74,6 +75,7 @@ func _rodar(jogador: Node2D) -> void:
 		balanco.tween_property(chefe, "rotation_degrees", -4.0, 0.9).set_trans(Tween.TRANS_SINE)
 		await get_tree().create_timer(0.6).timeout
 		chefe.frame = 2  # Badalada
+		Som.efeito("sino", 4.0, 0.0)
 		await Jogo.piscar(Color("ffd85c"), 0.4)
 		await _tremer(jogador, 0.6)
 		chefe.frame = 0
@@ -100,16 +102,26 @@ func _rodar(jogador: Node2D) -> void:
 		await queda.finished
 		chefe.visible = false
 
-	await Dialogo.falar(Roteiro.ler(DEPOIS))
-	var roxo := Color("8a3cff")
-	for i in 3:
-		await Jogo.piscar(roxo, 0.3)
-	await _tremer(jogador, 0.8)
-	# Ren e Iara somem na Fenda
-	var grupo: Array = [jogador] + get_tree().get_nodes_in_group("equipe")
-	for membro in grupo:
-		membro.modulate.a = 0.0
+	# as falas até "o ar se rasga" vêm antes da Fenda aparecer
+	var falas: Array = Roteiro.ler(DEPOIS)
+	var corte := falas.size()
+	for i in falas.size():
+		if "rasga" in String(falas[i].get("texto", "")):
+			corte = i
+			break
+	await Dialogo.falar(falas.slice(0, corte))
+	Som.parar_musica(1.0)
+	var fenda := Fenda.criar(get_tree().current_scene, (jogador.global_position + global_position) / 2.0 + Vector2(0, -60))
+	await Jogo.piscar(Color("8a3cff"), 0.3)
+	_tremer(jogador, 1.4)
+	await fenda.abrir()
+	if corte < falas.size():
+		await Dialogo.falar(falas.slice(corte))
+	# Ren e Iara são puxados pela Fenda
 	Jogo.em_transicao = true
+	var grupo: Array = [jogador] + get_tree().get_nodes_in_group("equipe")
+	await fenda.puxar(grupo)
+	await fenda.fechar()
 	await Jogo.piscar(Color.WHITE, 0.8)
 
 	Jogo.flags["prologo_completo"] = true

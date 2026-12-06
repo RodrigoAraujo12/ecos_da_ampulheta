@@ -35,6 +35,7 @@ func _process(_delta: float) -> void:
 
 
 func _abrir() -> void:
+	Som.efeito("bau")
 	Jogo.flags[id_flag] = true
 	var nomes := []
 	for id in itens:
