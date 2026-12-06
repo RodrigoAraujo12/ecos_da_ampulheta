@@ -17,12 +17,27 @@ extends StaticBody2D
 
 const QPS_ASAS := 10.0
 
+@export_group("Andar pelo mapa (como em Chrono Cross)")
+## Anda à toa perto de onde foi colocado (só se a folha tiver caminhada).
+@export var vagar := true
+@export var raio_vagar := 110.0
+@export var velocidade_vagar := 45.0
+## Vem atrás do Ren quando ele chega perto.
+@export var persegue := true
+@export var raio_perseguir := 190.0
+@export var velocidade_perseguir := 95.0
+@export_group("")
+
 const DISTANCIA_ENCONTRO := 70.0
 
 var _ocupado := false
 var _andando := false
 var _tempo := randf() * 10.0
 var _anim := AnimacaoAndar.new()
+var _casa := Vector2.ZERO
+var _alvo_vagar := Vector2.INF
+var _espera := randf_range(0.5, 2.5)
+var _perseguindo := false
 
 @onready var sprite: Sprite2D = $Sprite
 
@@ -32,19 +47,68 @@ func _ready() -> void:
 		queue_free()
 		return
 	olhar_direcao(Vector2.DOWN)
+	_casa = global_position
 
 
 func _process(delta: float) -> void:
 	_tempo += delta
-	_animar_parado()
 	var jogador := get_tree().get_first_node_in_group("jogador") as Node2D
 	if jogador == null or _ocupado or not luta_ao_encostar:
+		_animar_parado()
 		return
-	if jogador.global_position.distance_to(global_position) < 260.0:
-		olhar_para(jogador.global_position)
-	if Jogo.pode_encontrar() \
-			and jogador.global_position.distance_to(global_position) < DISTANCIA_ENCONTRO:
+	var distancia := jogador.global_position.distance_to(global_position)
+	if tem_caminhada and not voa:
+		_mover_sozinho(jogador, distancia, delta)
+	else:
+		_animar_parado()
+		if distancia < 260.0:
+			olhar_para(jogador.global_position)
+	if Jogo.pode_encontrar() and distancia < DISTANCIA_ENCONTRO:
 		_lutar()
+
+
+## Vaga perto de casa; se o Ren chegar perto, vai atrás dele; se ele fugir, desiste e volta.
+func _mover_sozinho(jogador: Node2D, distancia: float, delta: float) -> void:
+	var livre := Jogo.pode_encontrar()
+	var direcao := Vector2.ZERO
+	var velocidade := velocidade_vagar
+	if persegue and livre and distancia < raio_perseguir \
+			and global_position.distance_to(_casa) < raio_vagar * 2.5:
+		_perseguindo = true
+	elif _perseguindo and (not livre or distancia > raio_perseguir * 1.6 \
+			or global_position.distance_to(_casa) > raio_vagar * 3.0):
+		_perseguindo = false
+		_alvo_vagar = _casa
+	if _perseguindo:
+		direcao = jogador.global_position - global_position
+		velocidade = velocidade_perseguir
+	elif vagar and livre:
+		if _alvo_vagar == Vector2.INF:
+			_espera -= delta
+			if _espera <= 0.0:
+				var a := randf() * TAU
+				_alvo_vagar = _casa + Vector2(cos(a), sin(a) * 0.6) * randf_range(raio_vagar * 0.3, raio_vagar)
+		else:
+			direcao = _alvo_vagar - global_position
+			if direcao.length() < 6.0:
+				_alvo_vagar = Vector2.INF
+				_espera = randf_range(1.0, 3.0)
+				direcao = Vector2.ZERO
+	if direcao == Vector2.ZERO:
+		_andando = false
+		_anim.atualizar(sprite, Vector2.ZERO, delta)
+		_animar_parado()
+		return
+	_andando = true
+	sprite.scale.y = 1.0
+	var passo := direcao.normalized() * velocidade * delta
+	var batida := move_and_collide(passo)
+	if batida and not _perseguindo:
+		# bateu numa parede: desiste desse ponto e espera um pouco
+		_alvo_vagar = Vector2.INF
+		_espera = randf_range(0.5, 1.5)
+	_anim.quadros_por_segundo = 6.0 if velocidade < 60.0 else 10.0
+	_anim.atualizar(sprite, direcao, delta)
 
 
 func _lutar() -> void:
