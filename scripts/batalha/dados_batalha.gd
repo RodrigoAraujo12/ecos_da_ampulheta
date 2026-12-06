@@ -49,7 +49,7 @@ const HEROIS := {
 		"pv": 80, "pm": 12, "forca": 10, "magia": 8, "defesa": 8, "resistencia": 7,
 		"velocidade": 12, "sorte": 8, "arma": 8, "precisao": 95, "evasao": 5,
 		"cresce": {"pv": 9, "pm": 2, "forca": 1.2, "magia": 0.8, "defesa": 1.0, "resistencia": 0.8, "velocidade": 0.15, "sorte": 0.3},
-		"tecnicas": ["corte_de_corda"],
+		"tecnicas": ["corte_de_corda", "lampejo"],
 		"folha": "res://assets/personagens/ren_pose_batalha.png",
 	},
 	"lara": {
@@ -68,7 +68,7 @@ const HEROIS := {
 		"tecnicas": ["golpe_de_raiz", "juramento", "muralha_de_musgo"],
 		"folha": "res://assets/personagens/tobias_pose_batalha.png",
 		# quadro maior que o dos outros (guarda, ataque, dano)
-		"quadro": Vector2(200, 160), "pes": Vector2(106, 160),
+		"quadro": Vector2(222, 160), "pes": Vector2(118, 160),
 	},
 }
 
@@ -89,15 +89,20 @@ const ECO_DO_HEROI := {"ren": "meio_dia_eterno", "lara": "fornalha", "tobias": "
 ## tipo "suporte": não escolhe alvo; efeito "juramento" (golpes de um alvo só vão para
 ##       quem usou) ou "muralha" (+30% Defesa no grupo). turnos = quanto dura.
 ## nivel: nível mínimo para aparecer no menu
+## visual (magias): "projetil" (voa reto até o alvo), "arco" (vai em parábola, como granada),
+##       "raio" (cai do céu); sem visual = explode no alvo. Ecos têm efeito grande próprio.
 const TECNICAS := {
 	"corte_de_corda": {"nome": "Corte de Corda", "pm": 2, "tipo": "fisico", "mult": 1.3,
 		"area": "unico", "elemento": "Luz", "atrasa": 15,
 		"descricao": "Golpe de Luz que atrasa o alvo."},
+	"lampejo": {"nome": "Lampejo", "pm": 3, "tipo": "magico", "poder": 13, "nivel": 3,
+		"area": "unico", "elemento": "Luz", "visual": "raio",
+		"descricao": "Um raio de luz cai do céu sobre o alvo."},
 	"arpao_em_chamas": {"nome": "Arpão em Chamas", "pm": 3, "tipo": "magico", "poder": 14,
-		"area": "linha", "elemento": "Fogo",
+		"area": "linha", "elemento": "Fogo", "visual": "projetil",
 		"descricao": "Fogo no alvo e em quem estiver atrás dele."},
 	"granada_de_vapor": {"nome": "Granada de Vapor", "pm": 5, "tipo": "magico", "poder": 11,
-		"area": "circulo", "elemento": "Fogo", "estado": "queimadura",
+		"area": "circulo", "elemento": "Fogo", "estado": "queimadura", "visual": "arco",
 		"descricao": "Fogo em área e Queimadura."},
 	"golpe_de_raiz": {"nome": "Golpe de Raiz", "pm": 3, "tipo": "fisico", "mult": 1.2,
 		"area": "unico", "elemento": "Terra", "atrasa": 20,

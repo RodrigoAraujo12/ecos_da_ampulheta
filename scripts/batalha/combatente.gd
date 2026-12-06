@@ -171,9 +171,81 @@ const EFEITO_MAGIA := {
 	"Sombra": "magic-arcane-64", "Água": "explosion-frost-64", "Vento": "magic-ice-48",
 }
 const FAISCA := {
+	"Luz": "hit-spark-white-32", "Terra": "hit-spark-48",
 	"Fogo": "hit-spark-fire-48", "Sombra": "hit-spark-arcane-32", "Água": "hit-spark-frost-32",
 	"Vento": "hit-spark-white-32",
 }
+
+
+## Sprite que voa até o alvo em cada elemento.
+const PROJETIL := {
+	"Fogo": "magic-fire-48", "Luz": "magic-holy-48", "Terra": "explosion-gold-48",
+	"Sombra": "magic-arcane-48", "Água": "magic-ice-48", "Vento": "magic-ice-48",
+}
+
+
+## Lança uma magia que voa até `destino` (reta ou em arco, como granada).
+func lancar(destino: Vector2, elemento: String, arco := false) -> void:
+	var nome: String = PROJETIL.get(elemento, "magic-arcane-48")
+	var origem := ponto_mira() + Vector2(-40 if not e_inimigo else 40, 0)
+	var duracao := 0.45 if not arco else 0.6
+	var bola := EfeitoVisual.tocar(get_parent(), nome, origem, 3.2, Color.WHITE, 16.0)
+	if bola == null:
+		return
+	bola.laco = 3
+	bola.flip_h = not e_inimigo
+	# rastro: cópias menores que vão sumindo atrás da bola
+	var rastro := func() -> void:
+		if is_instance_valid(bola):
+			var r := EfeitoVisual.tocar(get_parent(), nome, bola.global_position, 2.2, Color(1, 1, 1, 0.5), 16.0)
+			if r:
+				r.laco = 3
+				var tr := r.create_tween()
+				tr.tween_property(r, "modulate:a", 0.0, 0.2)
+				tr.tween_callback(r.queue_free)
+	var ticker := create_tween().set_loops(int(duracao / 0.05))
+	ticker.tween_callback(rastro)
+	ticker.tween_interval(0.05)
+	var t := create_tween()
+	if arco:
+		t.tween_method(func(f: float) -> void:
+			if is_instance_valid(bola):
+				bola.global_position = origem.lerp(destino, f) + Vector2(0, -sin(f * PI) * 160.0), 0.0, 1.0, duracao)
+	else:
+		t.tween_property(bola, "global_position", destino, duracao)
+	await t.finished
+	ticker.kill()
+	if is_instance_valid(bola):
+		bola.queue_free()
+
+
+## Raio de luz caindo do céu em `destino`.
+func raio_de_luz(destino: Vector2, largura := 34.0) -> void:
+	var feixe := Line2D.new()
+	feixe.points = PackedVector2Array([destino + Vector2(0, -760), destino + Vector2(0, 20)])
+	feixe.width = 0.0
+	feixe.default_color = Color(1.0, 0.95, 0.6, 0.85)
+	feixe.z_index = 44
+	var miolo := Line2D.new()
+	miolo.points = feixe.points
+	miolo.width = 0.0
+	miolo.default_color = Color(1, 1, 1, 0.95)
+	miolo.z_index = 45
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	feixe.material = mat
+	get_parent().add_child(feixe)
+	get_parent().add_child(miolo)
+	var t := create_tween().set_parallel()
+	t.tween_property(feixe, "width", largura, 0.12)
+	t.tween_property(miolo, "width", largura * 0.35, 0.12)
+	t.chain().tween_interval(0.18)
+	t.chain().tween_property(feixe, "width", 0.0, 0.25)
+	t.parallel().tween_property(miolo, "width", 0.0, 0.25)
+	t.chain().tween_callback(feixe.queue_free)
+	t.chain().tween_callback(miolo.queue_free)
+	EfeitoVisual.tocar(get_parent(), "magic-holy-48", destino, 3.0)
+	await get_tree().create_timer(0.3).timeout
 
 
 ## Faísca de golpe físico no ponto de mira.
@@ -189,7 +261,7 @@ func efeito_em(pos: Vector2, cor: Color, elemento := "") -> void:
 	if EFEITO_MAGIA.has(elemento):
 		var nome: String = EFEITO_MAGIA[elemento]
 		var px := float(nome.right(2).to_int())
-		EfeitoVisual.tocar(get_parent(), nome, pos, 150.0 / px)
+		EfeitoVisual.tocar(get_parent(), nome, pos, 230.0 / px)
 		await get_tree().create_timer(0.35).timeout
 		return
 	var bola := Polygon2D.new()

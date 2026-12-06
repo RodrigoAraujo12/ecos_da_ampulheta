@@ -483,6 +483,32 @@ func _ataque_fisico(at: Combatente, alvo: Combatente) -> void:
 	await at.voltar()
 
 
+## Efeito grande dos Ecos: cada elemento tem o seu.
+func _efeito_eco(at: Combatente, alvos: Array, elemento: String) -> void:
+	await Jogo.piscar(DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE), 0.25)
+	match elemento:
+		"Luz":
+			for a in alvos:
+				at.raio_de_luz(a.ponto_mira(), 60.0)
+				await get_tree().create_timer(0.12).timeout
+		"Fogo":
+			for volta in 2:
+				for a in alvos:
+					EfeitoVisual.tocar(_mundo, "explosion-fire-64-b" if volta else "explosion-fire-64-a",
+						a.ponto_mira() + Vector2(randf_range(-30, 30), randf_range(-20, 20)), 3.2)
+					Som.efeito("explosao", -6.0)
+					await get_tree().create_timer(0.1).timeout
+		"Terra":
+			for a in alvos:
+				EfeitoVisual.tocar(_mundo, "explosion-gold-48", a.ponto_mira() + Vector2(0, 30), 4.0)
+				EfeitoVisual.tocar(_mundo, "hit-spark-48", a.ponto_mira(), 3.0)
+				await get_tree().create_timer(0.1).timeout
+		_:
+			for a in alvos:
+				at.efeito_em(a.ponto_mira(), DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE), elemento)
+	await get_tree().create_timer(0.35).timeout
+
+
 func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 	var t: Dictionary = DadosBatalha.TECNICAS[tid]
 	at.pm -= int(t["pm"])
@@ -496,6 +522,8 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 	elif t["tipo"] == "fisico":
 		await at.avancar(alvo)
 		for a in alvos:
+			if elemento != "":
+				at.efeito_em(a.ponto_mira(), cor, elemento)
 			var r := _calcular_fisico(at, a, float(t.get("mult", 1.0)), elemento)
 			await _aplicar_resultado(at, a, r)
 			if not r["errou"] and t.has("atrasa"):
@@ -504,10 +532,20 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 	else:
 		Som.efeito("magia")
 		await at.animar_tecnica(cor)
-		if elemento == "Fogo":
-			Som.efeito("explosao", -4.0)
-		for a in alvos:
-			at.efeito_em(a.ponto_mira(), cor, elemento)
+		var visual: String = t.get("visual", "")
+		if t.get("eco", false):
+			await _efeito_eco(at, alvos, elemento)
+		else:
+			if visual == "raio":
+				for a in alvos:
+					at.raio_de_luz(a.ponto_mira())
+				await get_tree().create_timer(0.15).timeout
+			elif visual == "projetil" or visual == "arco":
+				await at.lancar(alvo.ponto_mira(), elemento, visual == "arco")
+			if elemento == "Fogo":
+				Som.efeito("explosao", -4.0)
+			for a in alvos:
+				at.efeito_em(a.ponto_mira(), cor, elemento)
 		await get_tree().create_timer(0.25).timeout
 		for a in alvos:
 			var r := _calcular_magico(at, a, float(t["poder"]), elemento)
@@ -801,7 +839,8 @@ func _turno_abade(e: Combatente, alvo: Combatente) -> void:
 			m.estados.erase("marcado")
 			await _avisar("A HORA MARCADA chegou para %s!" % m.nome, 0.8)
 			await e.animar_tecnica(DadosBatalha.COR_ELEMENTO["Sombra"])
-			e.efeito_em(m.ponto_mira(), DadosBatalha.COR_ELEMENTO["Sombra"])
+			await e.lancar(m.ponto_mira(), "Sombra", true)
+			e.efeito_em(m.ponto_mira(), DadosBatalha.COR_ELEMENTO["Sombra"], "Sombra")
 			await _aplicar_resultado(e, m, _calcular_magico(e, m, 40.0, "Sombra"))
 			_pintar_campo("Sombra")
 			e.extra["sem_marca"] = 2
@@ -834,7 +873,8 @@ func _turno_abade(e: Combatente, alvo: Combatente) -> void:
 	# 4) Sombra
 	await _avisar("Abade Morrow lança Sombra!", 0.5)
 	await e.animar_tecnica(DadosBatalha.COR_ELEMENTO["Sombra"])
-	e.efeito_em(alvo.ponto_mira(), DadosBatalha.COR_ELEMENTO["Sombra"])
+	await e.lancar(alvo.ponto_mira(), "Sombra")
+	e.efeito_em(alvo.ponto_mira(), DadosBatalha.COR_ELEMENTO["Sombra"], "Sombra")
 	await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 18.0, "Sombra"))
 	_pintar_campo("Sombra")
 

@@ -10,6 +10,9 @@ const PASTA := "res://assets/efeitos/"
 const FPS_PADRAO := 14.0
 
 var _quadros := 1
+## Se > 0, repete só os primeiros `laco` quadros até alguém apagar o efeito
+## (usado nas magias que voam: a "bola" do começo da animação).
+var laco := 0
 var _tempo := 0.0
 var _fps := FPS_PADRAO
 
@@ -37,6 +40,9 @@ static func tocar(pai: Node, nome: String, pos: Vector2, escala := 2.0, cor := C
 func _process(delta: float) -> void:
 	_tempo += delta
 	var q := int(_tempo * _fps)
+	if laco > 0:
+		frame = q % laco
+		return
 	if q >= _quadros:
 		queue_free()
 		return
