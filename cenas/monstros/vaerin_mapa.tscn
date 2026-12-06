@@ -8,6 +8,7 @@ radius = 16.0
 
 [node name="VaerinMapa" type="StaticBody2D"]
 script = ExtResource("1_enc")
+tem_caminhada = true
 id_inimigo = "vaerin"
 
 [node name="Sprite" type="Sprite2D" parent="."]

@@ -10,10 +10,19 @@ extends StaticBody2D
 @export var id_inimigo := "encapuzado"   ## qual inimigo de dados_batalha.gd ele vira na luta
 ## Se não estiver vazio, a luta é contra esta lista (ex.: ["vaerin", "vaerin"])
 @export var inimigos: Array[String] = []
+## A folha tem caminhada de verdade (colunas 0 a 3)? Então anda com os passos; senão, dá pulinhos.
+@export var tem_caminhada := false
+## Bicho que voa (ex.: Morcego-Pêndulo): bate as asas sem parar (linha 0, colunas 0 a 3) e flutua.
+@export var voa := false
+
+const QPS_ASAS := 10.0
 
 const DISTANCIA_ENCONTRO := 70.0
 
 var _ocupado := false
+var _andando := false
+var _tempo := randf() * 10.0
+var _anim := AnimacaoAndar.new()
 
 @onready var sprite: Sprite2D = $Sprite
 
@@ -25,7 +34,9 @@ func _ready() -> void:
 	olhar_direcao(Vector2.DOWN)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_tempo += delta
+	_animar_parado()
 	var jogador := get_tree().get_first_node_in_group("jogador") as Node2D
 	if jogador == null or _ocupado or not luta_ao_encostar:
 		return
@@ -61,16 +72,44 @@ func olhar_direcao(d: Vector2) -> void:
 	else:
 		linha = 2 if d.y < 0.0 else 0
 		sprite.flip_h = false
+	_anim.linha = linha
+	if voa:
+		return
 	sprite.frame = linha * sprite.hframes + 4
 
 
 ## Anda até `destino` dando pulinhos (a folha ainda não tem caminhada).
+## Parado: respira (estica um tiquinho) ou, se voa, bate as asas e flutua.
+func _animar_parado() -> void:
+	if _andando or sprite == null:
+		return
+	if voa:
+		sprite.frame = int(_tempo * QPS_ASAS) % 4
+		sprite.position.y = sin(_tempo * 3.0) * 5.0
+		return
+	sprite.scale.y = 1.0 + sin(_tempo * 2.4) * 0.014
+
+
 func correr_para(destino: Vector2, velocidade := 420.0) -> void:
 	_ocupado = true
 	olhar_para(destino)
 	var tempo := global_position.distance_to(destino) / velocidade
 	var t := create_tween().set_parallel()
 	t.tween_property(self, "global_position", destino, tempo)
+	if voa:
+		await t.finished
+		return
+	if tem_caminhada:
+		_andando = true
+		sprite.scale.y = 1.0
+		_anim.quadros_por_segundo = clampf(velocidade / 22.0, 7.0, 16.0)
+		var direcao := destino - global_position
+		while t.is_running():
+			_anim.atualizar(sprite, direcao, get_process_delta_time())
+			await get_tree().process_frame
+		_anim.atualizar(sprite, Vector2.ZERO, 0.0)
+		_andando = false
+		return
 	var pulos := create_tween().set_loops(maxi(1, int(tempo / 0.16)))
 	pulos.tween_property(sprite, "position:y", -8.0, 0.08)
 	pulos.tween_property(sprite, "position:y", 0.0, 0.08)

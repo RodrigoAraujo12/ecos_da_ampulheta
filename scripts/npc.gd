@@ -23,6 +23,10 @@ var falas: Array = []
 var _perto := false
 var _balao: Node2D
 
+## Respiração (leve sobe-e-desce da altura). Desligue para objetos ou estátuas.
+@export var respirar := true
+var _fase := randf() * TAU
+
 @onready var sprite: Sprite2D = $Sprite
 
 
@@ -38,6 +42,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	# respira: estica um tiquinho na altura (a folha toda fica viva sem quadros novos)
+	if sprite and respirar:
+		sprite.scale.y = 1.0 + sin(Time.get_ticks_msec() / 1000.0 * 2.4 + _fase) * 0.014
 	var jogador := get_tree().get_first_node_in_group("jogador") as Node2D
 	if jogador == null:
 		return
