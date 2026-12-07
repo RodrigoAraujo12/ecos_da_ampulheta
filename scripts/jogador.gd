@@ -24,10 +24,12 @@ func _ready() -> void:
 
 
 func pode_andar() -> bool:
-	return not Jogo.em_transicao and not Dialogo.ocupado()
+	return not Jogo.em_transicao and not Dialogo.ocupado() and not Jogo.config_aberta
 
 
 func _physics_process(delta: float) -> void:
+	# trapaça F3: o Ren fica meio transparente enquanto os monstros não o veem
+	sprite.modulate.a = 0.55 if Jogo.trapacas["furtivo"] else 1.0
 	if not pode_andar():
 		velocity = Vector2.ZERO
 		_anim.atualizar(sprite, Vector2.ZERO, delta)

@@ -21,6 +21,14 @@ const EQUIPE := [
 @export var zoom_camera := 1.0
 ## Música deste cenário (nome da tabela do som.gd). Vazio = usa a tabela MUSICA_DO_CENARIO.
 @export var musica := ""
+## Tamanho dos personagens neste cenário (1 = normal). Use menos de 1 em salas cuja arte
+## foi desenhada "maior" (Catedral, Sala do trono...), para o Ren não ficar gigante perto
+## dos bancos e das portas. Vale para o Ren, a equipe, NPCs e inimigos dentro de Mundo.
+@export_range(0.4, 1.5, 0.01) var escala_personagens := 1.0
+
+## Scripts de quem é personagem (os outros filhos de Mundo, como baús e pêndulos, não mudam).
+const SCRIPTS_PERSONAGEM := ["jogador.gd", "encapuzado.gd", "npc.gd", "seguidor.gd",
+		"lara_praca.gd", "caranguejo_relogio.gd", "gaivota_ladra.gd"]
 
 @onready var fundo: Sprite2D = $Fundo
 
@@ -28,6 +36,10 @@ const EQUIPE := [
 func _ready() -> void:
 	var tamanho := fundo.texture.get_size() * fundo.scale
 	_criar_bordas(tamanho)
+	if not is_equal_approx(escala_personagens, 1.0):
+		for filho in $Mundo.get_children():
+			_ajustar_tamanho(filho)
+		$Mundo.child_entered_tree.connect(_ajustar_tamanho)
 
 	var jogador := get_tree().get_first_node_in_group("jogador") as Node2D
 	if jogador:
@@ -87,6 +99,19 @@ func _novo_seguidor(caminho: String, posicao: Vector2, fila: int) -> void:
 	s.posicao_na_fila = fila
 	$Mundo.add_child(s)
 	s.global_position = posicao
+
+
+## Deixa um personagem do tamanho deste cenário (só uma vez por personagem).
+func _ajustar_tamanho(no: Node) -> void:
+	if not (no is Node2D) or no.has_meta("escala_cenario"):
+		return
+	var roteiro := no.get_script() as Script
+	if roteiro == null or not SCRIPTS_PERSONAGEM.has(roteiro.resource_path.get_file()):
+		return
+	no.set_meta("escala_cenario", escala_personagens)
+	(no as Node2D).scale *= escala_personagens
+	if "distancia" in no:
+		no.distancia *= escala_personagens  # seguidores andam mais juntinhos
 
 
 ## Paredes invisíveis em volta da imagem, para o jogador não sair dela.

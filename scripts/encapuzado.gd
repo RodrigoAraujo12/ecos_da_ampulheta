@@ -38,6 +38,7 @@ var _casa := Vector2.ZERO
 var _alvo_vagar := Vector2.INF
 var _espera := randf_range(0.5, 2.5)
 var _perseguindo := false
+var _camada := -1   # camada de colisão original (F3 deixa o Ren passar por dentro)
 
 @onready var sprite: Sprite2D = $Sprite
 
@@ -52,6 +53,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_tempo += delta
+	_atualizar_furtivo()
 	var jogador := get_tree().get_first_node_in_group("jogador") as Node2D
 	if jogador == null or _ocupado or not luta_ao_encostar:
 		_animar_parado()
@@ -61,7 +63,7 @@ func _process(delta: float) -> void:
 		_mover_sozinho(jogador, distancia, delta)
 	else:
 		_animar_parado()
-		if distancia < 260.0:
+		if distancia < 260.0 and not Jogo.trapacas["furtivo"]:
 			olhar_para(jogador.global_position)
 	if Jogo.pode_encontrar() and distancia < DISTANCIA_ENCONTRO:
 		_lutar()
@@ -69,13 +71,14 @@ func _process(delta: float) -> void:
 
 ## Vaga perto de casa; se o Ren chegar perto, vai atrás dele; se ele fugir, desiste e volta.
 func _mover_sozinho(jogador: Node2D, distancia: float, delta: float) -> void:
-	var livre := Jogo.pode_encontrar()
+	var livre := Jogo.mapa_livre()
 	var direcao := Vector2.ZERO
 	var velocidade := velocidade_vagar
-	if persegue and livre and distancia < raio_perseguir \
+	var pode_ver := Jogo.pode_encontrar()   # false com a trapaça F3 ligada
+	if persegue and pode_ver and distancia < raio_perseguir \
 			and global_position.distance_to(_casa) < raio_vagar * 2.5:
 		_perseguindo = true
-	elif _perseguindo and (not livre or distancia > raio_perseguir * 1.6 \
+	elif _perseguindo and (not pode_ver or distancia > raio_perseguir * 1.6 \
 			or global_position.distance_to(_casa) > raio_vagar * 3.0):
 		_perseguindo = false
 		_alvo_vagar = _casa
@@ -109,6 +112,13 @@ func _mover_sozinho(jogador: Node2D, distancia: float, delta: float) -> void:
 		_espera = randf_range(0.5, 1.5)
 	_anim.quadros_por_segundo = 6.0 if velocidade < 60.0 else 10.0
 	_anim.atualizar(sprite, direcao, delta)
+
+
+## Trapaça F3: o Ren fica invisível para os monstros e atravessa eles.
+func _atualizar_furtivo() -> void:
+	if _camada < 0:
+		_camada = collision_layer
+	collision_layer = 0 if Jogo.trapacas["furtivo"] else _camada
 
 
 func _lutar() -> void:

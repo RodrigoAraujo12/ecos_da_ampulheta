@@ -13,6 +13,8 @@ const GRUPO_INICIAL := {
 	"tobias": {"nivel": 4, "xp": 0, "pv": -1, "pm": -1},  # entra no Ato I já no nível 4
 }
 const ITENS_INICIAIS := {"tonico": 3, "eter": 1}
+const ARQUIVO_CONFIG := "user://config.cfg"
+const CONFIG_PADRAO := {"musica": 80, "efeitos": 80, "brilho": 100, "tela_cheia": false}
 
 var proximo_spawn := ""      # nome do Marker2D onde o jogador aparece na próxima cena
 var posicao_ao_carregar := Vector2.INF  # ao carregar um save: onde o jogador aparece
@@ -24,6 +26,18 @@ var grupo := GRUPO_INICIAL.duplicate(true)
 var itens := ITENS_INICIAIS.duplicate(true)
 var ouro := 0
 var _sem_encontros_ate := 0
+
+## TRAPAÇAS (atalhos de teste, valem só enquanto o jogo está aberto):
+## F2 = "rapido" (jogo 2x mais rápido), F3 = "furtivo" (monstros do mapa não veem o Ren),
+## F4 = "invencivel" (heróis não tomam dano; PM, Areia e itens infinitos).
+var trapacas := {"rapido": false, "furtivo": false, "invencivel": false}
+## CONFIGURAÇÕES (F1 ou "Configurações" no título). Gravadas em user://config.cfg.
+var config := CONFIG_PADRAO.duplicate()
+var config_aberta := false
+
+var _tela_config: TelaConfig
+var _brilho: ColorRect
+var _indicador: Label
 
 var _tela_preta: ColorRect
 var _clarao: ColorRect
@@ -38,6 +52,109 @@ func _ready() -> void:
 	_criar_tela_preta()
 	_criar_aviso()
 	_criar_titulo()
+	_criar_brilho()
+	_criar_indicador()
+	_carregar_config()
+
+
+func _input(event: InputEvent) -> void:
+	var tecla := event as InputEventKey
+	if tecla == null or not tecla.pressed or tecla.echo:
+		return
+	match tecla.physical_keycode:
+		KEY_F1:
+			get_viewport().set_input_as_handled()
+			if _tela_config:
+				_tela_config._fechar()
+			else:
+				abrir_configuracoes()
+		KEY_F2:
+			alternar_trapaca("rapido")
+		KEY_F3:
+			alternar_trapaca("furtivo")
+		KEY_F4:
+			alternar_trapaca("invencivel")
+
+
+# ======================================================================= trapaças
+
+const NOMES_TRAPACA := {
+	"rapido": "Velocidade 2x",
+	"furtivo": "Monstros não veem o Ren",
+	"invencivel": "Sem dano e recursos infinitos",
+}
+
+
+func alternar_trapaca(nome: String) -> void:
+	trapacas[nome] = not trapacas[nome]
+	_aplicar_trapacas()
+	Som.efeito("confirmar" if trapacas[nome] else "cursor", -4.0, 0.0)
+	mostrar_aviso("%s: %s" % [NOMES_TRAPACA[nome], "ligado" if trapacas[nome] else "desligado"])
+
+
+func _aplicar_trapacas() -> void:
+	Engine.time_scale = 2.0 if trapacas["rapido"] else 1.0
+	var partes := []
+	if trapacas["rapido"]:
+		partes.append("2x")
+	if trapacas["furtivo"]:
+		partes.append("FURTIVO")
+	if trapacas["invencivel"]:
+		partes.append("INVENCÍVEL")
+	_indicador.text = "  ·  ".join(partes)
+
+
+## true se os monstros do mapa podem andar (não há tela trocando nem diálogo).
+func mapa_livre() -> bool:
+	return not em_transicao and not Dialogo.ocupado() and not config_aberta
+
+
+# ======================================================================= configurações
+
+func abrir_configuracoes() -> void:
+	if config_aberta:
+		return
+	config_aberta = true
+	var estava_pausado := get_tree().paused
+	get_tree().paused = true
+	var tela := TelaConfig.new()
+	_tela_config = tela
+	add_child(tela)
+	await tela.fechou
+	_tela_config = null
+	tela.queue_free()
+	salvar_config()
+	get_tree().paused = estava_pausado
+	# espera a tecla que fechou a tela ser solta, para ela não valer no jogo
+	await get_tree().process_frame
+	await get_tree().process_frame
+	config_aberta = false
+
+
+func aplicar_config() -> void:
+	Som.aplicar_volumes(int(config["musica"]), int(config["efeitos"]))
+	var b := float(config["brilho"]) / 100.0
+	_brilho.visible = not is_equal_approx(b, 1.0)
+	(_brilho.material as ShaderMaterial).set_shader_parameter("brilho", b)
+	if DisplayServer.get_name() != "headless":
+		var modo := DisplayServer.WINDOW_MODE_FULLSCREEN if config["tela_cheia"] else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != modo:
+			DisplayServer.window_set_mode(modo)
+
+
+func salvar_config() -> void:
+	var cf := ConfigFile.new()
+	for chave in config:
+		cf.set_value("config", chave, config[chave])
+	cf.save(ARQUIVO_CONFIG)
+
+
+func _carregar_config() -> void:
+	var cf := ConfigFile.new()
+	if cf.load(ARQUIVO_CONFIG) == OK:
+		for chave in CONFIG_PADRAO:
+			config[chave] = cf.get_value("config", chave, CONFIG_PADRAO[chave])
+	aplicar_config()
 
 
 ## NOVO JOGO: zera a história, o grupo e os itens e começa no Farol.
@@ -194,7 +311,7 @@ func batalha(inimigos: Array, opcoes := {}) -> String:
 
 ## true quando um inimigo do mapa pode começar uma batalha agora.
 func pode_encontrar() -> bool:
-	return not em_transicao and not Dialogo.ocupado() and Time.get_ticks_msec() > _sem_encontros_ate
+	return mapa_livre() and not trapacas["furtivo"] and Time.get_ticks_msec() > _sem_encontros_ate
 
 
 ## Heróis que entram na batalha: o Ren e quem está na equipe (+ convidados).
@@ -274,6 +391,48 @@ func _criar_titulo() -> void:
 	_titulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_titulo.modulate.a = 0.0
 	camada.add_child(_titulo)
+
+
+## Brilho: um retângulo por cima de tudo que multiplica as cores da tela.
+func _criar_brilho() -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 127
+	add_child(camada)
+	_brilho = ColorRect.new()
+	_brilho.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_brilho.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shader := Shader.new()
+	shader.code = """shader_type canvas_item;
+uniform sampler2D tela : hint_screen_texture, filter_nearest;
+uniform float brilho = 1.0;
+void fragment() {
+	vec3 c = texture(tela, SCREEN_UV).rgb * brilho;
+	COLOR = vec4(c, 1.0);
+}"""
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	_brilho.material = mat
+	_brilho.visible = false
+	camada.add_child(_brilho)
+
+
+## Mostra no canto da tela quais trapaças estão ligadas.
+func _criar_indicador() -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 96
+	add_child(camada)
+	_indicador = Label.new()
+	_indicador.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_indicador.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_indicador.offset_right = -14
+	_indicador.offset_top = 8
+	_indicador.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_indicador.add_theme_font_size_override("font_size", 16)
+	_indicador.add_theme_color_override("font_color", Color("ffd85c"))
+	_indicador.add_theme_color_override("font_outline_color", Color.BLACK)
+	_indicador.add_theme_constant_override("outline_size", 6)
+	_indicador.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	camada.add_child(_indicador)
 
 
 func _criar_tela_preta() -> void:

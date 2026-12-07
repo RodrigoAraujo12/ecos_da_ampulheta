@@ -76,7 +76,10 @@ func _process(delta: float) -> void:
 	# respiração / bater de asas / balanço nas correntes
 	if ficha.get("voa", false):
 		sprite.position.y = sin(_tempo * 4.0) * 6.0
-		if ficha.has("q_parado2") and sprite.frame in [int(ficha["q_parado"]), int(ficha["q_parado2"])]:
+		if ficha.has("q_voo") and sprite.frame in ficha["q_voo"]:
+			var voo: Array = ficha["q_voo"]
+			sprite.frame = int(voo[int(_tempo * 9.0) % voo.size()])
+		elif ficha.has("q_parado2") and sprite.frame in [int(ficha["q_parado"]), int(ficha["q_parado2"])]:
 			sprite.frame = int(ficha["q_parado"]) if int(_tempo * 5.0) % 2 == 0 else int(ficha["q_parado2"])
 	elif ficha.get("pendurado", false):
 		rotation_degrees = sin(_tempo * 1.6) * 3.0
@@ -129,7 +132,7 @@ func mult_velocidade() -> float:
 ## Avança até perto do alvo (para um golpe corpo a corpo).
 func avancar(alvo: Combatente) -> void:
 	var direcao := 1.0 if e_inimigo else -1.0
-	var destino := alvo.global_position + Vector2(-direcao * 130.0, 0)
+	var destino := alvo.global_position + Vector2(-direcao * float(ficha.get("alcance", 130.0)), 0)
 	if alvo.ficha.get("pendurado", false):
 		destino = alvo.global_position + Vector2(200, 330)  # embaixo do chefe pendurado
 	if ficha.get("pendurado", false):

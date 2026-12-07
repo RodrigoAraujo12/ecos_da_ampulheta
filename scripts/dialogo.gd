@@ -68,7 +68,7 @@ func falar(falas: Array) -> void:
 
 
 func _process(_delta: float) -> void:
-	if not ativo:
+	if not ativo or Jogo.config_aberta:
 		return
 	# ignora o mesmo aperto de tecla que abriu o diálogo
 	if Engine.get_process_frames() - _quadro_inicio < 2:

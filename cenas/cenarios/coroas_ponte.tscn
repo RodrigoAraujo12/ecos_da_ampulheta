@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/tobias_mapa.tscn" id="10_tobias"]
 [ext_resource type="Script" path="res://scripts/evento_ponte.gd" id="11_ponte"]
 [ext_resource type="Script" path="res://scripts/ponto_salvar.gd" id="12_salvar"]
+[ext_resource type="Script" path="res://scripts/fogueira.gd" id="13_fogo"]
 
 [sub_resource type="RectangleShape2D" id="Ret_EstradaMare"]
 size = Vector2(98, 214.4)
@@ -88,6 +89,11 @@ script = ExtResource("12_salvar")
 distancia = 130
 mensagem = "* O grupo descansa perto da fogueira do acampamento.
 * PV e PM recuperados."
+
+[node name="Fogo" type="Sprite2D" parent="Mundo/Fogueira"]
+position = Vector2(2, -11)
+scale = Vector2(1.27, 1.27)
+script = ExtResource("13_fogo")
 
 [node name="Frente" type="Node2D" parent="."]
 z_index = 10

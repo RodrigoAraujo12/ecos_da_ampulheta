@@ -14,7 +14,7 @@ const PASTA_SFX := "res://assets/audio/sfx/"
 
 ## nome -> [arquivo, segundo onde o loop recomeça (fim da introdução)]
 const MUSICAS := {
-	"titulo": ["titulo.ogg", 0.0],
+	"titulo": ["tema_abertura.ogg", 0.0],   # "Arrival at the Emerald Shore" (Gemini/Lyria), a mesma do vídeo de abertura
 	"vila": ["vila.ogg", 0.0],
 	"mundo": ["mundo.ogg", 0.0],
 	"floresta": ["floresta.ogg", 0.0],
@@ -52,8 +52,11 @@ const MUSICA_DO_CENARIO := {
 }
 
 ## Volume em dB (0 = original). Ajuste aqui se a música estiver alta ou baixa.
-@export var volume_musica := -9.0
-@export var volume_efeitos := -3.0
+## A tela de configurações (F1) abaixa a partir destes valores.
+const BASE_MUSICA := -9.0
+const BASE_EFEITOS := -3.0
+var volume_musica := BASE_MUSICA
+var volume_efeitos := BASE_EFEITOS
 
 const DURACAO_FADE := 0.8
 const CANAIS_EFEITO := 8
@@ -80,10 +83,24 @@ func _ready() -> void:
 		_canais.append(p)
 
 
+## Volume das configurações, de 0 a 100 (%). 0 = mudo.
+func aplicar_volumes(musica_pct: int, efeitos_pct: int) -> void:
+	volume_musica = _pct_para_db(BASE_MUSICA, musica_pct)
+	volume_efeitos = _pct_para_db(BASE_EFEITOS, efeitos_pct)
+	if _player and (_tween == null or not _tween.is_running()):
+		_player.volume_db = volume_musica
+
+
+func _pct_para_db(base: float, pct: int) -> float:
+	if pct <= 0:
+		return -80.0
+	return base + linear_to_db(float(pct) / 100.0)
+
+
 ## Troca a música com fade. `do_inicio` = começa do 0 mesmo se for a mesma.
 func musica(nome: String, do_inicio := false, a_partir_de := 0.0) -> void:
-	if nome == tocando and not do_inicio and _player.playing:
-		return
+	if nome == tocando and not do_inicio and (_player.playing or (_tween and _tween.is_running())):
+		return   # já tocando (ou começando a tocar): não reinicia
 	if nome == "":
 		parar_musica()
 		return

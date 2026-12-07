@@ -10,6 +10,7 @@ radius = 16.0
 script = ExtResource("1_enc")
 luta_ao_encostar = false
 id_inimigo = "abade"
+tem_caminhada = true
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_tex")

@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/gaivota_ladra.gd" id="1_gaiv"]
-[ext_resource type="Texture2D" path="res://assets/monstros/gaivota_ladra_mapa.png" id="2_gaiv"]
+[ext_resource type="Texture2D" path="res://assets/monstros/gaivota_ladra_batalha.png" id="2_gaiv"]
 
 [node name="GaivotaLadra" type="Node2D"]
 script = ExtResource("1_gaiv")
@@ -9,3 +9,5 @@ script = ExtResource("1_gaiv")
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_gaiv")
 position = Vector2(0, -70)
+scale = Vector2(1.0, 1.0)
+hframes = 4

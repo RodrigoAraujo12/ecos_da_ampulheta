@@ -103,6 +103,19 @@ A batalha já funciona e é usada em todo o Prólogo. O design completo está em
 | Andar | Setas ou WASD | Direcional / analógico |
 | Interagir | Z, Enter ou Espaço | A |
 | Cancelar | X ou Esc | B |
+| Configurações (volume, brilho, tela cheia, teclas) | F1 | |
+
+**Atalhos de teste (trapaças)**, que valem até fechar o jogo; um aviso no canto de cima mostra os ligados:
+
+| Tecla | O que faz |
+|---|---|
+| F2 | Jogo 2x mais rápido |
+| F3 | Os monstros do mapa não veem o Ren, e ele atravessa eles sem lutar |
+| F4 | Os heróis não tomam dano; PM, Areia e itens não acabam |
+
+O jogo abre com uma **abertura** (a ampulheta), depois o título ("Aperte Z para começar").
+Depois de cada vitória aparece a **tela de vitória**, no estilo de Chrono Cross: ouro, experiência,
+o que cada herói subiu, os itens obtidos e a escolha de curar o grupo sem consumíveis, com Tônico e Éter, ou não curar.
 
 ---
 

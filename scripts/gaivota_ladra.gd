@@ -28,8 +28,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_tempo += delta
-	# bater de asas: estica e encolhe na largura
-	sprite.scale.x = 1.0 + sin(_tempo * 11.0) * 0.12
+	# bater de asas: troca entre asas em cima (quadro 0) e embaixo (quadro 1)
+	sprite.frame = int(_tempo * 7.0) % 2
 	if _fugindo:
 		return
 
@@ -37,9 +37,9 @@ func _process(delta: float) -> void:
 	_angulo += velocidade * delta
 	position = _centro + Vector2(cos(_angulo) * raio, sin(_angulo) * raio * 0.5)
 	var movimento := position - antes
-	if movimento.length() > 0.01:
-		# a imagem olha para baixo (+Y); gira para a direção do voo
-		sprite.rotation = movimento.angle() - PI / 2.0
+	if absf(movimento.x) > 0.01:
+		# vista de lado, olhando para a direita: espelha quando voa para a esquerda
+		sprite.flip_h = movimento.x < 0.0
 	sprite.position.y = -altura + sin(_tempo * 3.0) * 6.0
 	queue_redraw()
 
@@ -56,7 +56,7 @@ func _encontro(jogador: Node2D) -> void:
 	var direcao := (global_position - jogador.global_position).normalized()
 	if direcao == Vector2.ZERO:
 		direcao = Vector2.RIGHT
-	sprite.rotation = direcao.angle() - PI / 2.0
+	sprite.flip_h = direcao.x < 0.0
 	var t := create_tween().set_parallel()
 	t.tween_property(self, "position", position + direcao * 700.0, 1.4)
 	t.tween_property(self, "modulate:a", 0.0, 1.4)

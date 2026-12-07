@@ -44,10 +44,13 @@ var _lista_indice := 0
 var _alvos: Array = []
 var _alvo_indice := 0
 var _quadro_abriu := 0
-var _ganhos := {"xp": 0, "ouro": 0, "pt": 0}
+var _ganhos := {"xp": 0, "ouro": 0, "pt": 0, "itens": {}}
 var _tempo_fila := 0.0
 var _turnos_do_grupo := 0
 var _reforco_feito := false
+var _espectador: Sprite2D = null
+## onde fica quem assiste à fase 1 (atrás, à esquerda do chefe)
+const POS_ESPECTADOR := Vector2(120, 330)
 
 # interface
 var _mundo: Node2D
@@ -104,6 +107,10 @@ func iniciar(lista_inimigos: Array, p_opcoes: Dictionary, fundo: Texture2D) -> v
 	for c in herois + inimigos:
 		c.barra = 0.0 if historia else randf_range(0.0, 30.0)
 
+	# fase 1 de um chefe em duas fases: o próximo chefe assiste de longe (sem lutar)
+	if opcoes.has("fase2"):
+		_espectador = _novo_espectador(String(opcoes["fase2"]["id"]))
+
 	var tem_chefe := inimigos.any(func(e): return e.ficha.get("chefe", false))
 	Som.musica("chefe" if tem_chefe else "batalha", true)
 
@@ -124,6 +131,22 @@ func _novo_heroi(id: String, i: int) -> Combatente:
 	_mundo.add_child(c)
 	herois.append(c)
 	return c
+
+
+## Figura parada de quem entra na fase 2 (mesma folha e escala da luta, quadro parado).
+func _novo_espectador(id: String) -> Sprite2D:
+	var f: Dictionary = DadosBatalha.INIMIGOS[id]
+	var tex: Texture2D = load(f["folha"])
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.hframes = int(f.get("quadros", 1))
+	s.frame = int(f.get("q_parado", 0))
+	s.scale = Vector2.ONE * float(f.get("escala", 1.6))
+	s.offset = Vector2(0, -tex.get_height() / 2.0)
+	s.position = POS_ESPECTADOR
+	_mundo.add_child(s)
+	return s
 
 
 func _novo_inimigo(id: String, pos: Vector2) -> Combatente:
@@ -180,7 +203,7 @@ func _animar_entrada() -> void:
 			"badalada":
 				await _avisar("O ponteiro no peito da Sentinela anda a cada turno dela.\nQuando chegar ao 12, vem a BADALADA, que acerta todo o grupo!", 3.2)
 			"varredura":
-				await _avisar("O Abade está em cima do pêndulo, fora de alcance.\nA cada 3 turnos do pêndulo vem a VARREDURA, que acerta todo o grupo. Olhe a fila!", 3.4)
+				await _avisar("O Abade comanda o pêndulo de longe, fora de alcance.\nA cada 3 turnos do pêndulo vem a VARREDURA, que acerta todo o grupo. Olhe a fila!", 3.4)
 			"armadura":
 				if not _ja_avisou("armadura"):
 					await _avisar("A armadura do Cavaleiro Oco é grossa demais.\nDizem que o Fogo derrete as juntas dela...", 2.6)
@@ -196,6 +219,9 @@ func _animar_entrada() -> void:
 # ======================================================================= laço
 
 func _process(delta: float) -> void:
+	if Jogo.config_aberta:
+		return   # a tela de configurações (F1) está aberta: o tempo da luta para
+	_trapaca_invencivel()
 	_tratar_entrada()
 	if acabou:
 		return
@@ -223,6 +249,16 @@ func _process(delta: float) -> void:
 		_vez_do_inimigo(vez)
 	else:
 		_vez_do_heroi(vez)
+
+
+## Trapaça F4: PM e Areia sempre cheios (o dano é zerado em _causar_dano).
+func _trapaca_invencivel() -> void:
+	if not Jogo.trapacas["invencivel"] or acabou:
+		return
+	for h in herois:
+		h.pm = h.pm_max
+	if _tem_ren():
+		areia = DadosBatalha.AREIA_MAX
 
 
 func _fim_do_turno(c: Combatente) -> void:
@@ -436,7 +472,8 @@ func _menu_itens(c: Combatente) -> bool:
 	_fechar_menu()
 	var h: Combatente = alvo[0]
 	var d: Dictionary = DadosBatalha.ITENS[escolha]
-	Jogo.itens[escolha] = int(Jogo.itens[escolha]) - 1
+	if not Jogo.trapacas["invencivel"]:   # F4: itens infinitos
+		Jogo.itens[escolha] = int(Jogo.itens[escolha]) - 1
 	await _avisar("%s usa %s." % [c.nome, d["nome"]], 0.6)
 	Som.efeito("cura")
 	EfeitoVisual.tocar(_mundo, "magic-holy-48", h.ponto_mira(), 2.5)
@@ -674,6 +711,8 @@ func _aplicar_resultado(at: Combatente, alvo: Combatente, r: Dictionary) -> void
 
 
 func _causar_dano(alvo: Combatente, valor: int, critico := false, cor := Color.WHITE) -> void:
+	if not alvo.e_inimigo and Jogo.trapacas["invencivel"]:
+		valor = 0   # trapaça F4: heróis não tomam dano
 	var antes := alvo.pv
 	alvo.pv = maxi(0, alvo.pv - valor)
 	if not alvo.e_inimigo:
@@ -688,8 +727,13 @@ func _causar_dano(alvo: Combatente, valor: int, critico := false, cor := Color.W
 			_ganhos["xp"] += int(alvo.ficha.get("xp", 0))
 			_ganhos["ouro"] += int(alvo.ficha.get("ouro", 0))
 			_ganhos["pt"] += int(alvo.ficha.get("pt", 0))
+			# itens que ele deixa (sorteio pela chance de cada um)
+			var deixa: Dictionary = alvo.ficha.get("itens", {})
+			for iid in deixa:
+				if randf() < float(deixa[iid]):
+					_ganhar_item(iid)
 			if alvo.extra.get("roubou", false):
-				Jogo.itens["tonico"] = int(Jogo.itens.get("tonico", 0)) + 1
+				_ganhar_item("tonico")
 				await _avisar("Você recuperou o Tônico que a gaivota roubou!", 1.0)
 		if alvo.ficha.get("truque", "") == "varredura" and alvo.ficha.has("q_destruido"):
 			alvo.sprite.frame = int(alvo.ficha["q_destruido"])
@@ -710,11 +754,21 @@ func _fase2() -> void:
 	opcoes.erase("fase2")
 	if f.has("falas"):
 		await Dialogo.falar(Roteiro.ler(f["falas"]))
-	var c := _novo_inimigo(f["id"], Vector2(330, 450))
-	c.modulate.a = 0.0
-	var t := create_tween()
-	t.tween_property(c, "modulate:a", 1.0, 0.5)
-	await t.finished
+	var pos := Vector2(330, 450)
+	var veio_andando := _espectador != null
+	if veio_andando:
+		# quem assistia vem para o lugar do chefe caído
+		var tw := create_tween()
+		tw.tween_property(_espectador, "position", pos, 0.6).set_trans(Tween.TRANS_SINE)
+		await tw.finished
+		_espectador.queue_free()
+		_espectador = null
+	var c := _novo_inimigo(f["id"], pos)
+	if not veio_andando:
+		c.modulate.a = 0.0
+		var t := create_tween()
+		t.tween_property(c, "modulate:a", 1.0, 0.5)
+		await t.finished
 	c._base = c.position
 	if int(f.get("areia", 0)) > 0 and _tem_ren():
 		areia = clampi(areia + int(f["areia"]), 0, DadosBatalha.AREIA_MAX)
@@ -961,33 +1015,68 @@ func _verificar_fim() -> void:
 		_derrota()
 
 
+func _ganhar_item(iid: String) -> void:
+	var lista: Dictionary = _ganhos["itens"]
+	lista[iid] = int(lista.get(iid, 0)) + 1
+
+
+## Vitória: dá o ouro, os itens e a experiência, sobe de nível quem tiver XP
+## e mostra a tela de vitória (tela_vitoria.gd), onde o jogador escolhe se cura o grupo.
 func _vitoria() -> void:
 	acabou = true
 	menu_aberto = false
+	_modo_entrada = ""
 	_menu_caixa.visible = false
-	var linhas := ["Vitória!", "", "Experiência: +%d" % _ganhos["xp"], "Ouro: +%d" % _ganhos["ouro"]]
+	_cursor.visible = false
 	Jogo.ouro += int(_ganhos["ouro"])
+	var itens: Dictionary = _ganhos["itens"]
+	for iid in itens:
+		Jogo.itens[iid] = int(Jogo.itens.get(iid, 0)) + int(itens[iid])
+	var relatorio := []
 	for h in herois:
 		var dados: Dictionary = Jogo.dados_heroi(h.id)
+		var antes := int(dados.get("nivel", 1))
 		dados["xp"] = int(dados.get("xp", 0)) + int(_ganhos["xp"])
-		var subiu := false
 		while int(dados["xp"]) >= DadosBatalha.xp_para_subir(int(dados["nivel"])):
 			dados["xp"] = int(dados["xp"]) - DadosBatalha.xp_para_subir(int(dados["nivel"]))
 			dados["nivel"] = int(dados["nivel"]) + 1
-			subiu = true
-		if subiu:
-			linhas.append("%s subiu para o nível %d!" % [h.nome, dados["nivel"]])
-			var nova := DadosBatalha.ficha_heroi(h.id, int(dados["nivel"]))
-			dados["pv"] = int(nova["pv"])
-			dados["pm"] = int(nova["pm"])
-		else:
-			dados["pv"] = maxi(1, h.pv)
-			dados["pm"] = h.pm
+		var depois := int(dados["nivel"])
+		var r := {"heroi": h, "nivel_antes": antes, "nivel_depois": depois,
+			"xp": int(dados["xp"]), "xp_prox": DadosBatalha.xp_para_subir(depois),
+			"ganhos": {}, "tecnicas": []}
+		if depois > antes:
+			var velha := DadosBatalha.ficha_heroi(h.id, antes)
+			var nova := DadosBatalha.ficha_heroi(h.id, depois)
+			for chave in DadosBatalha.NOME_ATRIBUTO:
+				var d := int(nova[chave]) - int(velha[chave])
+				if d > 0:
+					r["ganhos"][chave] = d
+			for tid in nova.get("tecnicas", []):
+				var nv := int(DadosBatalha.TECNICAS[tid].get("nivel", 1))
+				if nv > antes and nv <= depois:
+					r["tecnicas"].append(DadosBatalha.TECNICAS[tid]["nome"])
+			# subir de nível enche PV e PM
+			h.pv_max = int(nova["pv"])
+			h.pm_max = int(nova["pm"])
+			h.pv = h.pv_max
+			h.pm = h.pm_max
 		Jogo.grupo[h.id] = dados
+		relatorio.append(r)
 	Som.musica("vitoria", true)
 	if int(_ganhos["ouro"]) > 0:
 		Som.efeito("moedas")
-	await _mostrar_painel_fim(linhas)
+	# esconde as janelas da luta (fila, status, campo) por trás da tela de vitória
+	for filho in get_children():
+		if filho is Control and filho != _fundo:
+			filho.visible = false
+	var tela := TelaVitoria.new()
+	add_child(tela)
+	await tela.mostrar({"ouro": int(_ganhos["ouro"]), "ouro_total": Jogo.ouro,
+		"xp": int(_ganhos["xp"]), "itens": itens, "herois": relatorio})
+	for h in herois:
+		var dados: Dictionary = Jogo.grupo[h.id]
+		dados["pv"] = maxi(1, h.pv)
+		dados["pm"] = h.pm
 	_terminar("vitoria")
 
 

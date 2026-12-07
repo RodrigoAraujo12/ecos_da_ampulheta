@@ -68,8 +68,6 @@ func _process(delta: float) -> void:
 	_tempo += delta
 	if _luz:
 		_luz.energy = 1.05 + sin(_tempo * 9.0) * 0.08 + sin(_tempo * 23.0) * 0.05
-	if _fogo:
-		_fogo.queue_redraw()
 
 
 func _montar_noite() -> void:
@@ -91,8 +89,8 @@ func _montar_noite() -> void:
 	_luz.texture_scale = 1.7
 	_luz.position = Vector2(0, -20)
 	add_child(_luz)
-	_fogo = Fogo.new()
-	_fogo.scale = Vector2.ONE * 1.4
+	_fogo = FogueiraAnimada.new()
+	_fogo.scale = Vector2.ONE * 0.85
 	add_child(_fogo)
 
 
@@ -219,25 +217,3 @@ func _menu(opcoes: Array) -> String:
 			break
 	camada.queue_free()
 	return opcoes[i][0]
-
-
-## Fogueira desenhada por código (chamas que tremem).
-class Fogo extends Node2D:
-	func _draw() -> void:
-		var t := Time.get_ticks_msec() / 1000.0
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.4))
-		draw_circle(Vector2(0, 6), 34.0, Color(0, 0, 0, 0.35))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		for k in 6:
-			var a := TAU * k / 6.0
-			draw_circle(Vector2(cos(a) * 22.0, sin(a) * 9.0), 7.0, Color("6a6470"))
-		draw_line(Vector2(-18, 2), Vector2(18, -4), Color("5a3418"), 6.0)
-		draw_line(Vector2(-16, -4), Vector2(16, 3), Color("6b3e1f"), 6.0)
-		var cores := [Color("ff5a1f"), Color("ff9a2f"), Color("ffe070")]
-		for c in 3:
-			var h := (34.0 - c * 9.0) * (1.0 + sin(t * 11.0 + c) * 0.12)
-			var w := 15.0 - c * 4.0
-			var balanco := sin(t * 7.0 + c * 1.7) * 3.0
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-w, 0), Vector2(-w * 0.4 + balanco, -h * 0.6), Vector2(balanco, -h),
-				Vector2(w * 0.4 + balanco, -h * 0.6), Vector2(w, 0)]), cores[c])

@@ -67,8 +67,10 @@ const HEROIS := {
 		"cresce": {"pv": 12, "pm": 1, "forca": 1.0, "magia": 0.4, "defesa": 1.4, "resistencia": 0.8, "velocidade": 0.1, "sorte": 0.3},
 		"tecnicas": ["golpe_de_raiz", "juramento", "muralha_de_musgo"],
 		"folha": "res://assets/personagens/tobias_pose_batalha.png",
-		# quadro maior que o dos outros (guarda, ataque, dano)
-		"quadro": Vector2(222, 160), "pes": Vector2(118, 160),
+		# quadro maior que o dos outros (guarda, ataque, dano); arte chibi de 07/12
+		"quadro": Vector2(317, 158), "pes": Vector2(158.5, 158),
+		# a espada é longa: para o golpe mais longe do alvo
+		"alcance": 200.0,
 	},
 }
 
@@ -126,6 +128,7 @@ const TECNICAS := {
 
 # ------------------------------------------------------------------ inimigos
 ## folha: imagem de batalha (quadros lado a lado, olhando para a direita)
+## itens: o que ele pode deixar ao cair, com a chance (1.0 = sempre), ex.: {"tonico": 0.3}
 ## quadros: quantos quadros a folha tem; q_parado / q_ataque / q_dano: qual quadro usar
 ## truque: comportamento especial (ver batalha.gd)
 const INIMIGOS := {
@@ -133,7 +136,7 @@ const INIMIGOS := {
 		"nome": "Encapuzado", "elemento": "Sombra",
 		"pv": 60, "pm": 0, "forca": 6, "magia": 4, "defesa": 6, "resistencia": 5,
 		"velocidade": 9, "sorte": 3, "arma": 3, "precisao": 90, "evasao": 5,
-		"xp": 12, "ouro": 15, "pt": 2,
+		"xp": 12, "ouro": 15, "pt": 2, "itens": {"tonico": 0.3},
 		"folha": "res://assets/monstros/encapuzado_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -141,7 +144,7 @@ const INIMIGOS := {
 		"nome": "Gaivota-Ladra", "elemento": "Vento",
 		"pv": 40, "pm": 0, "forca": 5, "magia": 2, "defesa": 3, "resistencia": 4,
 		"velocidade": 14, "sorte": 6, "arma": 2, "precisao": 92, "evasao": 12,
-		"xp": 8, "ouro": 10, "pt": 1, "truque": "ladra",
+		"xp": 8, "ouro": 10, "pt": 1, "itens": {"tonico": 0.2}, "truque": "ladra",
 		"folha": "res://assets/monstros/gaivota_ladra_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_parado2": 1, "q_ataque": 2, "q_dano": 3, "escala": 1.6,
 		"voa": true,
@@ -150,7 +153,7 @@ const INIMIGOS := {
 		"nome": "Caranguejo-Relógio", "elemento": "Água",
 		"pv": 55, "pm": 0, "forca": 7, "magia": 2, "defesa": 14, "resistencia": 6,
 		"velocidade": 7, "sorte": 3, "arma": 3, "precisao": 90, "evasao": 3,
-		"xp": 10, "ouro": 12, "pt": 2, "truque": "carapaca",
+		"xp": 10, "ouro": 12, "pt": 2, "itens": {"eter": 0.15, "tonico": 0.2}, "truque": "carapaca",
 		"folha": "res://assets/monstros/caranguejo_relogio_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -158,7 +161,7 @@ const INIMIGOS := {
 		"nome": "Sentinela da Torre", "elemento": "Luz", "chefe": true,
 		"pv": 320, "pm": 0, "forca": 7, "magia": 6, "defesa": 12, "resistencia": 10,
 		"velocidade": 8, "sorte": 4, "arma": 4, "precisao": 95, "evasao": 0,
-		"xp": 80, "ouro": 100, "pt": 10, "truque": "badalada",
+		"xp": 80, "ouro": 100, "pt": 10, "itens": {"tonico": 1.0, "eter": 1.0}, "truque": "badalada",
 		"folha": "res://assets/monstros/sentinela_torre_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_badalada": 2, "q_dano": 3, "escala": 1.5,
 		"pendurado": true,
@@ -168,7 +171,7 @@ const INIMIGOS := {
 		"nome": "Batedor Vaerin", "elemento": "Vento",
 		"pv": 55, "pm": 0, "forca": 8, "magia": 5, "defesa": 6, "resistencia": 6,
 		"velocidade": 13, "sorte": 6, "arma": 4, "precisao": 94, "evasao": 10,
-		"xp": 14, "ouro": 14, "pt": 2, "truque": "recua",
+		"xp": 14, "ouro": 14, "pt": 2, "itens": {"tonico": 0.25}, "truque": "recua",
 		"folha": "res://assets/monstros/vaerin_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -176,7 +179,7 @@ const INIMIGOS := {
 		"nome": "Cavaleiro Oco", "elemento": "Terra",
 		"pv": 90, "pm": 0, "forca": 10, "magia": 2, "defesa": 24, "resistencia": 8,
 		"velocidade": 7, "sorte": 3, "arma": 6, "precisao": 90, "evasao": 0,
-		"xp": 22, "ouro": 20, "pt": 3, "truque": "armadura",
+		"xp": 22, "ouro": 20, "pt": 3, "itens": {"eter": 0.2, "tonico": 0.2}, "truque": "armadura",
 		"folha": "res://assets/monstros/oco_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -184,15 +187,16 @@ const INIMIGOS := {
 		"nome": "Morcego-Pêndulo", "elemento": "Sombra",
 		"pv": 35, "pm": 0, "forca": 8, "magia": 3, "defesa": 4, "resistencia": 5,
 		"velocidade": 12, "sorte": 5, "arma": 4, "precisao": 95, "evasao": 8,
-		"xp": 9, "ouro": 8, "pt": 1, "truque": "balanco",
-		"folha": "res://assets/monstros/morcego_batalha.png", "quadros": 3,
-		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6, "voa": true,
+		"xp": 9, "ouro": 8, "pt": 1, "itens": {"tonico": 0.2}, "truque": "balanco",
+		"folha": "res://assets/monstros/morcego_batalha.png", "quadros": 6,
+		"q_parado": 0, "q_ataque": 4, "q_dano": 5, "escala": 1.6, "voa": true,
+		"q_voo": [0, 1, 2, 3],  # bate as asas parado no ar
 	},
 	"gargula": {
 		"nome": "Gárgula de Vitral", "elemento": "Luz",
 		"pv": 70, "pm": 0, "forca": 9, "magia": 6, "defesa": 40, "resistencia": 12,
 		"velocidade": 8, "sorte": 3, "arma": 4, "precisao": 92, "evasao": 0,
-		"xp": 16, "ouro": 18, "pt": 2, "truque": "vidro",
+		"xp": 16, "ouro": 18, "pt": 2, "itens": {"eter": 0.2}, "truque": "vidro",
 		"folha": "res://assets/monstros/gargula_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -200,7 +204,7 @@ const INIMIGOS := {
 		"nome": "Pêndulo Colossal", "elemento": "Terra", "chefe": true,
 		"pv": 220, "pm": 0, "forca": 8, "magia": 4, "defesa": 14, "resistencia": 10,
 		"velocidade": 7, "sorte": 3, "arma": 5, "precisao": 95, "evasao": 0,
-		"xp": 60, "ouro": 40, "pt": 6, "truque": "varredura",
+		"xp": 60, "ouro": 40, "pt": 6, "itens": {"tonico": 1.0}, "truque": "varredura",
 		"folha": "res://assets/monstros/pendulo_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_destruido": 3, "escala": 1.5,
 	},
@@ -208,7 +212,7 @@ const INIMIGOS := {
 		"nome": "Abade Morrow", "elemento": "Sombra", "chefe": true,
 		"pv": 190, "pm": 0, "forca": 7, "magia": 11, "defesa": 9, "resistencia": 12,
 		"velocidade": 10, "sorte": 5, "arma": 4, "precisao": 95, "evasao": 4,
-		"xp": 150, "ouro": 120, "pt": 12, "truque": "hora_marcada",
+		"xp": 150, "ouro": 120, "pt": 12, "itens": {"eter": 1.0, "tonico": 1.0}, "truque": "hora_marcada",
 		"folha": "res://assets/monstros/abade_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -223,6 +227,20 @@ const ITENS := {
 const ITENS_CHAVE := {
 	"engrenagem_partida": {"nome": "Engrenagem Partida",
 		"descricao": "Engrenagem do Pêndulo Colossal. Libera Areia > Atrasar."},
+}
+
+# ------------------------------------------------------------------ tela de vitória
+## "Curar sem consumíveis": quanto do PV que falta volta de graça (1.0 = tudo).
+## O PM não volta assim; para o PM, use Éter.
+const CURA_SEM_CONSUMIVEIS := 1.0
+## "Usar consumíveis": só usa um Tônico em quem perdeu pelo menos isto de PV,
+## e um Éter em quem gastou pelo menos isto de PM.
+const MINIMO_PARA_TONICO := 25
+const MINIMO_PARA_ETER := 10
+## Nomes curtos dos atributos na tela de vitória (na ordem em que aparecem).
+const NOME_ATRIBUTO := {
+	"pv": "PV", "pm": "PM", "forca": "Força", "magia": "Magia", "defesa": "Defesa",
+	"resistencia": "Resist.", "velocidade": "Veloc.", "sorte": "Sorte",
 }
 
 # ------------------------------------------------------------------ Barra de Areia

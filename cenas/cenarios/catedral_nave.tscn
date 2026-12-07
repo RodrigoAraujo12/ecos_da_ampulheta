@@ -15,6 +15,7 @@ size = Vector2(42.3, 21.2)
 script = ExtResource("1_cenario")
 nome_cenario = "Catedral"
 zoom_camera = 1.99
+escala_personagens = 0.74
 
 [node name="Fundo" type="Sprite2D" parent="."]
 texture_filter = 2

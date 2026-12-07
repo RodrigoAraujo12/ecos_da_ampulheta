@@ -3,17 +3,26 @@ extends Node2D
 ## itens: ex.: {"tonico": 2}
 
 const Npc := preload("res://scripts/npc.gd")
+## 2 quadros: fechado e aberto. O ponto do nó é o meio da base do baú.
+const FOLHA := preload("res://assets/objetos/bau.png")
 
 @export var id_flag := ""
 @export var itens := {"tonico": 1}
 @export var distancia := 80.0
 
 var _balao: Node2D
+var _sprite: Sprite2D
 
 
 func _ready() -> void:
+	_sprite = Sprite2D.new()
+	_sprite.texture = FOLHA
+	_sprite.hframes = 2
+	_sprite.offset = Vector2(0, -FOLHA.get_height() / 2.0 + 2.0)
+	_sprite.frame = 1 if _aberto() else 0
+	add_child(_sprite)
 	_balao = Npc.BalaoFala.new()
-	_balao.position = Vector2(0, -50)
+	_balao.position = Vector2(0, -FOLHA.get_height() - 8.0)
 	_balao.visible = false
 	add_child(_balao)
 	queue_redraw()
@@ -41,20 +50,12 @@ func _abrir() -> void:
 	for id in itens:
 		Jogo.itens[id] = int(Jogo.itens.get(id, 0)) + int(itens[id])
 		nomes.append("%d %s" % [itens[id], DadosBatalha.ITENS[id]["nome"] + ("s" if int(itens[id]) > 1 else "")])
+	_sprite.frame = 1
 	queue_redraw()
 	await Dialogo.falar([{"texto": "Ren abriu o baú: " + ", ".join(nomes) + "!"}])
 
 
 func _draw() -> void:
-	# baú desenhado por código (madeira e ferro)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.4))
-	draw_circle(Vector2(0, 4), 26.0, Color(0, 0, 0, 0.35))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_rect(Rect2(-22, -26, 44, 26), Color("6b3e1f"))
-	draw_rect(Rect2(-22, -26, 44, 26), Color("2a1a10"), false, 2.0)
-	if _aberto():
-		draw_rect(Rect2(-22, -40, 44, 10), Color("4a2a14"))
-	else:
-		draw_rect(Rect2(-22, -36, 44, 12), Color("8a5228"))
-		draw_rect(Rect2(-22, -36, 44, 12), Color("2a1a10"), false, 2.0)
-	draw_rect(Rect2(-3, -30, 6, 8), Color("e0c060"))
+	# sombra no chão
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.35))
+	draw_circle(Vector2(0, 2), 32.0, Color(0, 0, 0, 0.3))

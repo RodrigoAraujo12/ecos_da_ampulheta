@@ -26,7 +26,7 @@ Abade Morrow: Fala como alguém que tem muito tempo pela frente. Vamos ver.
 """
 
 const FASE_2 := """
-* O Pêndulo Colossal racha e despenca. O Abade salta para o chão, furioso.
+* O Pêndulo Colossal racha e despenca. O Abade avança, furioso.
 Abade Morrow: Meu pêndulo! Insolentes... então eu mesmo marco a hora de vocês!
 """
 
