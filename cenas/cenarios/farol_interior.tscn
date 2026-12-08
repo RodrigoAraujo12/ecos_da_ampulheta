@@ -43,6 +43,8 @@ position = Vector2(627.6, 276.4)
 [node name="Crianca" parent="Mundo" unique_id=1336226958 instance=ExtResource("5_crianca")]
 position = Vector2(451.3, 373.7)
 some_com_flag = "prologo_luta_praca"
+passeio = 110.0
+velocidade_passeio = 36.0
 roteiro = "Criança: Corre, Ren! A moça está cercada lá na praça!
 Criança: É só sair do farol e seguir pelo píer, pro oeste!"
 
