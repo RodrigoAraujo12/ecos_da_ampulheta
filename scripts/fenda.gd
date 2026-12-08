@@ -57,7 +57,13 @@ var tamanho := Vector2(150, 230)
 var _halo: ColorRect
 var _chao: ColorRect
 var _graos: CPUParticles2D
-var _rasgo: ColorRect
+const ARTE := "res://assets/efeitos/fenda.png"   # 8 quadros (Gemini); sem ela, usa o shader
+const QUADROS_ARTE := 8
+const ALTURA_PORTAL_ARTE := 230.0   # altura do oval dentro de cada quadro, em pixels
+
+var _rasgo   # ColorRect (shader) ou Node2D com a arte animada; os tweens mexem no scale dele
+var _arte: Sprite2D
+var _tempo_arte := 0.0
 var _areia: CPUParticles2D
 var _faiscas: CPUParticles2D
 
@@ -99,18 +105,30 @@ func _ready() -> void:
 	_halo = _criar_halo(tamanho * Vector2(2.6, 1.9), Color(0.62, 0.35, 1.0))
 	_chao = _criar_halo(Vector2(tamanho.x * 2.4, tamanho.x * 0.8), Color(1.0, 0.75, 0.35))
 	_chao.position.y += tamanho.y * 0.62
-	_rasgo = ColorRect.new()
-	var mat := ShaderMaterial.new()
-	var sh := Shader.new()
-	sh.code = SHADER
-	mat.shader = sh
-	_rasgo.material = mat
-	_rasgo.size = tamanho
-	_rasgo.position = -tamanho / 2.0
-	_rasgo.pivot_offset = tamanho / 2.0
-	_rasgo.scale = Vector2(0.05, 0.05)
-	_rasgo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_rasgo)
+	if ResourceLoader.exists(ARTE):
+		_rasgo = Node2D.new()
+		_arte = Sprite2D.new()
+		_arte.texture = load(ARTE)
+		_arte.hframes = QUADROS_ARTE
+		_arte.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var esc := tamanho.y / ALTURA_PORTAL_ARTE
+		_arte.scale = Vector2(esc, esc)
+		_rasgo.add_child(_arte)
+		_rasgo.scale = Vector2(0.05, 0.05)
+		add_child(_rasgo)
+	else:
+		_rasgo = ColorRect.new()
+		var mat := ShaderMaterial.new()
+		var sh := Shader.new()
+		sh.code = SHADER
+		mat.shader = sh
+		_rasgo.material = mat
+		_rasgo.size = tamanho
+		_rasgo.position = -tamanho / 2.0
+		_rasgo.pivot_offset = tamanho / 2.0
+		_rasgo.scale = Vector2(0.05, 0.05)
+		_rasgo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_rasgo)
 
 	# areia subindo em volta e sendo sugada em espiral
 	_areia = CPUParticles2D.new()
@@ -174,6 +192,12 @@ func _ready() -> void:
 	_faiscas.material = _mat_somar()
 	_faiscas.emitting = false
 	add_child(_faiscas)
+
+
+func _process(delta: float) -> void:
+	if _arte:
+		_tempo_arte += delta
+		_arte.frame = int(_tempo_arte * 10.0) % QUADROS_ARTE
 
 
 ## O rasgo cresce e a areia começa a subir.

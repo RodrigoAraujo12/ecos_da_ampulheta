@@ -20,8 +20,8 @@ convertidas para OGG e com introdução + loop unidos).
 
 ## Efeitos visuais
 **Free Pixel Effects**, de **cs5475** (feitos com o gerador Puff, https://cs5475.itch.io/puff).
-Licença CC0 1.0 (domínio público). Arquivos em `assets/efeitos/` (os que não começam com `fx_`).
-As folhas `fx_*.png` (magias, golpe, crítico, cura e areia) foram geradas com o Gemini.
+Licença CC0 1.0 (domínio público). Arquivos em `assets/efeitos/` (os que não começam com `fx_` e a `fenda.png`).
+As folhas `fx_*.png` (magias, golpe, crítico, cura e areia) e a `fenda.png` (rasgo animado da Fenda) foram geradas com o Gemini.
 
 ## Arte
 Cenários e personagens gerados com auxílio de IA (ChatGPT e Gemini) e ajustados para o jogo.
