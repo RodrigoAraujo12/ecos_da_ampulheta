@@ -89,7 +89,8 @@ func _passear(delta: float) -> void:
 		_pausa = randf_range(1.0, 3.0)
 	sprite.flip_h = _sentido > 0.0
 	_tempo_passo += delta
-	sprite.frame = 1 * sprite.hframes + int(_tempo_passo * 7.0) % 4
+	# passos no ritmo da velocidade (uns 28 px por passo), para as pernas não "patinarem"
+	sprite.frame = 1 * sprite.hframes + int(_tempo_passo * clampf(velocidade_passeio / 14.0, 3.0, 8.0)) % 4
 
 
 func conversar() -> void:

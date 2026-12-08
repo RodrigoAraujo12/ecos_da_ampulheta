@@ -50,7 +50,8 @@ position = Vector2(1405, 950)
 
 [node name="Soldado" parent="Mundo" unique_id=1518970489 instance=ExtResource("5_soldado")]
 position = Vector2(1300, 1140)
-passeio = 80.0
+passeio = 120.0
+velocidade_passeio = 56.0
 roteiro = "Soldado: Alto! Vocês não são daqui. Roupas estranhas... espiões dos corujas?
 Ren: Somos só viajantes. Vimos um homem de capuz vermelho passar correndo.
 Soldado: Capuz vermelho? Um monge da Ordem do Ponteiro. Eles vão e vêm da Catedral, no norte, depois da ponte.
@@ -58,8 +59,8 @@ Soldado: Se vão para lá, cuidado. A Ponte de Brann virou campo de batalha."
 
 [node name="Camponesa" parent="Mundo" unique_id=567117818 instance=ExtResource("6_camponesa")]
 position = Vector2(1110, 960)
-passeio = 120.0
-velocidade_passeio = 24.0
+passeio = 140.0
+velocidade_passeio = 44.0
 roteiro = "Camponesa: Três semanas de guerra com os Vaerin. Meu marido foi para a ponte e não voltou.
 Camponesa: Dizem que lá aparecem cavaleiros de armadura vazia. Que andam sozinhos, sem ninguém dentro."
 
