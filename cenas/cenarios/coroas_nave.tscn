@@ -104,6 +104,7 @@ position = Vector2(560, 290)
 script = ExtResource("11_bau")
 id_flag = "ato1_bau_nave"
 itens = {
+"cristal_mare": 1,
 "tonico": 2
 }
 

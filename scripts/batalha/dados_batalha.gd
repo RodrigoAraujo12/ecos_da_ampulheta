@@ -118,6 +118,25 @@ const TECNICAS := {
 	"muralha_de_musgo": {"nome": "Muralha de Musgo", "pm": 5, "tipo": "suporte", "efeito": "muralha",
 		"turnos": 3, "nivel": 6,
 		"descricao": "+30% de Defesa no grupo por 3 turnos."},
+	# Técnicas de cristal (qualquer herói usa, se tiver o cristal equipado; ver CRISTAIS)
+	"brasa": {"nome": "Brasa", "pm": 3, "tipo": "magico", "poder": 11, "cristal": true,
+		"area": "unico", "elemento": "Fogo", "visual": "projetil",
+		"descricao": "Uma bola de fogo no alvo."},
+	"mare": {"nome": "Maré", "pm": 3, "tipo": "magico", "poder": 10, "cristal": true,
+		"area": "unico", "elemento": "Água", "atrasa": 10,
+		"descricao": "Onda de água que atrasa um pouco o alvo."},
+	"brisa": {"nome": "Brisa Cortante", "pm": 3, "tipo": "magico", "poder": 9, "cristal": true,
+		"area": "linha", "elemento": "Vento",
+		"descricao": "Vento no alvo e em quem estiver atrás dele."},
+	"estilhaco": {"nome": "Estilhaço", "pm": 3, "tipo": "fisico", "mult": 1.25, "cristal": true,
+		"area": "unico", "elemento": "Terra",
+		"descricao": "Golpe que arremessa lascas de pedra."},
+	"centelha": {"nome": "Centelha", "pm": 3, "tipo": "magico", "poder": 10, "cristal": true,
+		"area": "unico", "elemento": "Luz", "visual": "raio",
+		"descricao": "Um fio de luz cai sobre o alvo."},
+	"penumbra": {"nome": "Penumbra", "pm": 3, "tipo": "magico", "poder": 11, "cristal": true,
+		"area": "unico", "elemento": "Sombra",
+		"descricao": "Sombra fria que envolve o alvo."},
 	# Ecos (custam 0 PM, só aparecem com o campo todo do elemento do herói)
 	"meio_dia_eterno": {"nome": "ECO: Meio-dia Eterno", "pm": 0, "tipo": "magico", "poder": 26,
 		"area": "todos", "elemento": "Luz", "areia": 100, "eco": true,
@@ -140,7 +159,7 @@ const INIMIGOS := {
 		"nome": "Encapuzado", "elemento": "Sombra",
 		"pv": 60, "pm": 0, "forca": 6, "magia": 4, "defesa": 6, "resistencia": 5,
 		"velocidade": 9, "sorte": 3, "arma": 3, "precisao": 90, "evasao": 5,
-		"xp": 12, "ouro": 15, "pt": 2, "itens": {"tonico": 0.3, "retalho_sombrio": 0.6},
+		"xp": 12, "ouro": 15, "pt": 2, "itens": {"tonico": 0.3, "retalho_sombrio": 0.6, "cristal_penumbra": 0.2},
 		"folha": "res://assets/monstros/encapuzado_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
 	},
@@ -148,7 +167,7 @@ const INIMIGOS := {
 		"nome": "Gaivota-Ladra", "elemento": "Vento",
 		"pv": 40, "pm": 0, "forca": 5, "magia": 2, "defesa": 3, "resistencia": 4,
 		"velocidade": 14, "sorte": 6, "arma": 2, "precisao": 92, "evasao": 12,
-		"xp": 8, "ouro": 10, "pt": 1, "itens": {"tonico": 0.2, "pena_de_gaivota": 0.7}, "truque": "ladra",
+		"xp": 8, "ouro": 10, "pt": 1, "itens": {"tonico": 0.2, "pena_de_gaivota": 0.7, "cristal_brisa": 0.15}, "truque": "ladra",
 		"folha": "res://assets/monstros/gaivota_ladra_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_parado2": 1, "q_ataque": 2, "q_dano": 3, "escala": 1.6,
 		"voa": true,
@@ -157,7 +176,7 @@ const INIMIGOS := {
 		"nome": "Caranguejo-Relógio", "elemento": "Água",
 		"pv": 55, "pm": 0, "forca": 7, "magia": 2, "defesa": 14, "resistencia": 6,
 		"velocidade": 7, "sorte": 3, "arma": 3, "precisao": 90, "evasao": 3,
-		"xp": 10, "ouro": 12, "pt": 2, "itens": {"eter": 0.15, "tonico": 0.2, "engrenagem_miuda": 0.5, "casca_de_caranguejo": 0.4}, "truque": "carapaca",
+		"xp": 10, "ouro": 12, "pt": 2, "itens": {"eter": 0.15, "tonico": 0.2, "engrenagem_miuda": 0.5, "casca_de_caranguejo": 0.4, "cristal_mare": 0.15}, "truque": "carapaca",
 		"folha": "res://assets/monstros/caranguejo_relogio_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -165,7 +184,7 @@ const INIMIGOS := {
 		"nome": "Sentinela da Torre", "elemento": "Luz", "chefe": true,
 		"pv": 320, "pm": 0, "forca": 7, "magia": 6, "defesa": 12, "resistencia": 10,
 		"velocidade": 8, "sorte": 4, "arma": 4, "precisao": 95, "evasao": 0,
-		"xp": 80, "ouro": 100, "pt": 10, "itens": {"tonico": 1.0, "eter": 1.0, "oculos_de_aviador": 1.0, "nucleo_de_bronze": 1.0}, "truque": "badalada",
+		"xp": 80, "ouro": 100, "pt": 10, "itens": {"tonico": 1.0, "eter": 1.0, "oculos_de_aviador": 1.0, "nucleo_de_bronze": 1.0, "cristal_centelha": 1.0}, "truque": "badalada",
 		"folha": "res://assets/monstros/sentinela_torre_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_badalada": 2, "q_dano": 3, "escala": 1.5,
 		"pendurado": true,
@@ -175,7 +194,7 @@ const INIMIGOS := {
 		"nome": "Batedor Vaerin", "elemento": "Vento",
 		"pv": 55, "pm": 0, "forca": 8, "magia": 5, "defesa": 6, "resistencia": 6,
 		"velocidade": 13, "sorte": 6, "arma": 4, "precisao": 94, "evasao": 10,
-		"xp": 14, "ouro": 14, "pt": 2, "itens": {"tonico": 0.25, "pena_de_coruja": 0.6}, "truque": "recua",
+		"xp": 14, "ouro": 14, "pt": 2, "itens": {"tonico": 0.25, "pena_de_coruja": 0.6, "cristal_brisa": 0.12}, "truque": "recua",
 		"folha": "res://assets/monstros/vaerin_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -183,7 +202,7 @@ const INIMIGOS := {
 		"nome": "Cavaleiro Oco", "elemento": "Terra",
 		"pv": 90, "pm": 0, "forca": 10, "magia": 2, "defesa": 24, "resistencia": 8,
 		"velocidade": 7, "sorte": 3, "arma": 6, "precisao": 90, "evasao": 0,
-		"xp": 22, "ouro": 20, "pt": 3, "itens": {"eter": 0.2, "tonico": 0.2, "luvas_de_couro": 0.15, "placa_enferrujada": 0.5}, "truque": "armadura",
+		"xp": 22, "ouro": 20, "pt": 3, "itens": {"eter": 0.2, "tonico": 0.2, "luvas_de_couro": 0.15, "placa_enferrujada": 0.5, "cristal_estilhaco": 0.15}, "truque": "armadura",
 		"folha": "res://assets/monstros/oco_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -191,7 +210,7 @@ const INIMIGOS := {
 		"nome": "Morcego-Pêndulo", "elemento": "Sombra",
 		"pv": 35, "pm": 0, "forca": 8, "magia": 3, "defesa": 4, "resistencia": 5,
 		"velocidade": 12, "sorte": 5, "arma": 4, "precisao": 95, "evasao": 8,
-		"xp": 9, "ouro": 8, "pt": 1, "itens": {"tonico": 0.2, "asa_de_morcego": 0.5, "osso_pequeno": 0.4}, "truque": "balanco",
+		"xp": 9, "ouro": 8, "pt": 1, "itens": {"tonico": 0.2, "asa_de_morcego": 0.5, "osso_pequeno": 0.4, "cristal_penumbra": 0.1}, "truque": "balanco",
 		"folha": "res://assets/monstros/morcego_batalha.png", "quadros": 6,
 		"q_parado": 0, "q_ataque": 4, "q_dano": 5, "escala": 1.6, "voa": true,
 		"q_voo": [0, 1, 2, 3],  # bate as asas parado no ar
@@ -200,7 +219,7 @@ const INIMIGOS := {
 		"nome": "Gárgula de Vitral", "elemento": "Luz",
 		"pv": 70, "pm": 0, "forca": 9, "magia": 6, "defesa": 40, "resistencia": 12,
 		"velocidade": 8, "sorte": 3, "arma": 4, "precisao": 92, "evasao": 0,
-		"xp": 16, "ouro": 18, "pt": 2, "itens": {"eter": 0.2, "caco_de_vitral": 0.5, "lasca_de_pedra": 0.4}, "truque": "vidro",
+		"xp": 16, "ouro": 18, "pt": 2, "itens": {"eter": 0.2, "caco_de_vitral": 0.5, "lasca_de_pedra": 0.4, "cristal_centelha": 0.12}, "truque": "vidro",
 		"folha": "res://assets/monstros/gargula_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -208,7 +227,7 @@ const INIMIGOS := {
 		"nome": "Pêndulo Colossal", "elemento": "Terra", "chefe": true,
 		"pv": 220, "pm": 0, "forca": 8, "magia": 4, "defesa": 14, "resistencia": 10,
 		"velocidade": 7, "sorte": 3, "arma": 5, "precisao": 95, "evasao": 0,
-		"xp": 60, "ouro": 40, "pt": 6, "itens": {"tonico": 1.0, "pingente_de_areia": 1.0, "peso_de_chumbo": 1.0}, "truque": "varredura",
+		"xp": 60, "ouro": 40, "pt": 6, "itens": {"tonico": 1.0, "pingente_de_areia": 1.0, "peso_de_chumbo": 1.0, "cristal_estilhaco": 1.0}, "truque": "varredura",
 		"folha": "res://assets/monstros/pendulo_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_destruido": 3, "escala": 1.5,
 	},
@@ -216,7 +235,7 @@ const INIMIGOS := {
 		"nome": "Abade Morrow", "elemento": "Sombra", "chefe": true,
 		"pv": 190, "pm": 0, "forca": 7, "magia": 11, "defesa": 9, "resistencia": 12,
 		"velocidade": 10, "sorte": 5, "arma": 4, "precisao": 95, "evasao": 4,
-		"xp": 150, "ouro": 120, "pt": 12, "itens": {"eter": 1.0, "tonico": 1.0, "elmo_de_bronze": 1.0, "rosario_de_engrenagens": 1.0}, "truque": "hora_marcada",
+		"xp": 150, "ouro": 120, "pt": 12, "itens": {"eter": 1.0, "tonico": 1.0, "elmo_de_bronze": 1.0, "rosario_de_engrenagens": 1.0, "cristal_brasa": 1.0}, "truque": "hora_marcada",
 		"folha": "res://assets/monstros/abade_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
 	},
@@ -268,6 +287,33 @@ const EQUIPAMENTOS := {
 		"bonus": {"velocidade": 1, "sorte": 3}, "descricao": "Uma ampulheta minúscula. Veloc. +1, Sorte +3."},
 }
 
+# ------------------------------------------------------------------ cristais
+## Cristais de técnica (pedido do usuário, 08/12): cada um ensina uma técnica de um elemento
+## a quem o equipar (menu da tecla I > Cristais). Caem de monstros e de baús (depois, lojas).
+## Ficam na bolsa como os outros itens; equipado, sai da bolsa (como o equipamento).
+## O nível do herói define quantos ele pode equipar: ver vagas_cristal().
+const CRISTAIS := {
+	"cristal_brasa": {"nome": "Cristal de Brasa", "tecnica": "brasa"},
+	"cristal_mare": {"nome": "Cristal de Maré", "tecnica": "mare"},
+	"cristal_brisa": {"nome": "Cristal de Brisa", "tecnica": "brisa"},
+	"cristal_estilhaco": {"nome": "Cristal de Estilhaço", "tecnica": "estilhaco"},
+	"cristal_centelha": {"nome": "Cristal de Centelha", "tecnica": "centelha"},
+	"cristal_penumbra": {"nome": "Cristal de Penumbra", "tecnica": "penumbra"},
+}
+## Bônus de combo: técnica do mesmo elemento da última técnica de OUTRO aliado.
+const BONUS_COMBO := 0.15
+
+
+## Quantos cristais o herói pode equipar: 1 no nível 1, +1 nos níveis 3, 6 e 9 (máx. 4).
+static func vagas_cristal(nivel: int) -> int:
+	return mini(1 + nivel / 3, 4)
+
+
+static func descricao_cristal(id: String) -> String:
+	var tec: Dictionary = TECNICAS[CRISTAIS[id]["tecnica"]]
+	return "%s (%s, %d PM): %s" % [tec["nome"], tec.get("elemento", ""), int(tec["pm"]), tec["descricao"]]
+
+
 # ------------------------------------------------------------------ materiais
 ## O que os monstros deixam ao cair (pena, osso, casca...). Ainda não têm uso:
 ## ficam guardados na bolsa (menu da tecla I > Itens > Materiais) para lojas,
@@ -290,7 +336,7 @@ const MATERIAIS := {
 
 ## Nome de qualquer coisa do inventário (consumível, equipamento, material ou item-chave).
 static func nome_item(id: String) -> String:
-	for tabela in [ITENS, EQUIPAMENTOS, MATERIAIS, ITENS_CHAVE]:
+	for tabela in [ITENS, EQUIPAMENTOS, CRISTAIS, MATERIAIS, ITENS_CHAVE]:
 		if tabela.has(id):
 			return tabela[id]["nome"]
 	return id
@@ -338,4 +384,9 @@ static func ficha_heroi(id: String, nivel: int, equip = null) -> Dictionary:
 			base[chave] = int(base.get(chave, 0)) + int(bonus[chave])
 	base["velocidade"] = mini(int(base["velocidade"]), 16)
 	base["nivel"] = nivel
+	# técnicas dos cristais equipados vêm depois das próprias
+	var tecs: Array = base["tecnicas"]
+	for cid in Jogo.cristais_de(id, nivel):
+		if cid != "" and CRISTAIS.has(cid) and not tecs.has(CRISTAIS[cid]["tecnica"]):
+			tecs.append(CRISTAIS[cid]["tecnica"])
 	return base

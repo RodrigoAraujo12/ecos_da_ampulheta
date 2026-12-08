@@ -32,6 +32,7 @@ var grupo := GRUPO_INICIAL.duplicate(true)
 var itens := ITENS_INICIAIS.duplicate(true)
 var ouro := 0
 var equipamento := EQUIP_INICIAL.duplicate(true)   # {heroi: {parte: id do equipamento}}
+var cristais_equipados := {}                       # {heroi: [id do cristal ou ""]} (ver DadosBatalha.CRISTAIS)
 var tempo_jogo := 0.0                              # segundos jogados (aparece no menu da tecla I)
 var menu_aberto := false
 var _sem_encontros_ate := 0
@@ -120,6 +121,34 @@ func equipar(id: String, parte: String, novo: String) -> void:
 		d["pv"] = -1
 	if int(d.get("pm", -1)) > int(ficha["pm"]):
 		d["pm"] = -1
+
+
+## Cristais equipados do herói, com uma vaga por posição (o nível define quantas; "" = vazia).
+func cristais_de(id: String, nivel := -1) -> Array:
+	if nivel < 0:
+		nivel = int(dados_heroi(id).get("nivel", 1))
+	var lista: Array = cristais_equipados.get(id, [])
+	while lista.size() < DadosBatalha.vagas_cristal(nivel):
+		lista.append("")
+	cristais_equipados[id] = lista
+	return lista
+
+
+## Põe um cristal numa vaga: o que estava lá volta para a bolsa e o novo sai dela. "" esvazia.
+func equipar_cristal(id: String, vaga: int, novo: String) -> void:
+	var lista := cristais_de(id)
+	if vaga < 0 or vaga >= lista.size():
+		return
+	var antigo: String = lista[vaga]
+	if antigo == novo:
+		return
+	if antigo != "":
+		itens[antigo] = int(itens.get(antigo, 0)) + 1
+	if novo != "":
+		itens[novo] = int(itens.get(novo, 0)) - 1
+		if int(itens[novo]) <= 0:
+			itens.erase(novo)
+	lista[vaga] = novo
 
 
 func _input(event: InputEvent) -> void:
@@ -229,6 +258,7 @@ func novo_jogo() -> void:
 	itens = ITENS_INICIAIS.duplicate(true)
 	ouro = 0
 	equipamento = EQUIP_INICIAL.duplicate(true)
+	cristais_equipados = {}
 	tempo_jogo = 0.0
 	posicao_ao_carregar = Vector2.INF
 	trocar_cenario(CENA_INICIAL, "inicio")
@@ -257,6 +287,7 @@ func salvar() -> bool:
 		"itens": itens,
 		"ouro": ouro,
 		"equipamento": equipamento,
+		"cristais": cristais_equipados,
 		"tempo": int(tempo_jogo),
 		"quando": Time.get_datetime_string_from_system(false, true),
 	}
@@ -301,6 +332,13 @@ func carregar() -> bool:
 			equipamento[id] = {}
 			for parte in equip_salvo[id]:
 				equipamento[id][parte] = str(equip_salvo[id][parte])
+	cristais_equipados = {}
+	var cristais_salvos = dados.get("cristais", {})
+	if cristais_salvos is Dictionary:
+		for id in cristais_salvos:
+			cristais_equipados[id] = []
+			for c in cristais_salvos[id]:
+				cristais_equipados[id].append(str(c))
 	tempo_jogo = float(dados.get("tempo", 0))
 	var p = dados.get("posicao", [])
 	posicao_ao_carregar = Vector2(p[0], p[1]) if p is Array and p.size() == 2 else Vector2.INF

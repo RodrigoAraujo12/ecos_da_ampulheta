@@ -64,6 +64,8 @@ var _linhas_status: Dictionary = {}
 var _fila: HBoxContainer
 var _areia_barras: Array = []
 var _campo_relogio: CampoElementos
+var _ultima_tecnica := {"heroi": null, "elemento": ""}   # para o bônus de combo
+var _mult_combo := 1.0
 var _etiquetas := {}   # Combatente -> EtiquetaElemento embaixo dos pés
 var _mensagem: Label
 var _cursor: Label
@@ -367,7 +369,8 @@ func _menu_tecnicas(c: Combatente) -> bool:
 		var t: Dictionary = DadosBatalha.TECNICAS[tid]
 		if int(c.ficha.get("nivel", 1)) < int(t.get("nivel", 1)):
 			continue
-		itens.append({"texto": "%s  (%d PM)" % [t["nome"], t["pm"]], "id": tid,
+		# ◆ = técnica de cristal equipado
+		itens.append({"texto": "%s%s  (%d PM)" % ["◆ " if t.get("cristal", false) else "", t["nome"], t["pm"]], "id": tid,
 			"ok": c.pm >= int(t["pm"]), "dica": t.get("descricao", "")})
 	var escolha = await _escolher_na_lista("Técnicas", itens, true)
 	if escolha == null:
@@ -555,6 +558,14 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 	var cor: Color = DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE)
 	await _avisar("%s usa %s!" % [at.nome, t["nome"]], 0.6)
 	var alvos := _alvos_da_area(alvo, t["area"])
+	# combo: mesmo elemento da última técnica de OUTRO herói = +15% de dano
+	_mult_combo = 1.0
+	if not at.e_inimigo and elemento != "" and not t.get("eco", false):
+		var antes = _ultima_tecnica["heroi"]
+		if antes != null and antes != at and _ultima_tecnica["elemento"] == elemento:
+			_mult_combo = 1.0 + DadosBatalha.BONUS_COMBO
+			at.numero("Combo!", COR_DESTAQUE, true)
+		_ultima_tecnica = {"heroi": at, "elemento": elemento}
 	if t["tipo"] == "fisico" and alvo.extra.get("recuado", false):
 		alvo.numero("Longe demais", Color("cccccc"))
 		await _avisar("%s recuou: golpes físicos não alcançam." % alvo.nome, 1.0)
@@ -599,6 +610,7 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 			h.numero("+%d" % v, Color("9fffb0"))
 			EfeitoVisual.tocar_ou(_mundo, "fx_cura", "magic-holy-48", h.ponto_mira(), 120.0)
 		Som.efeito("cura")
+	_mult_combo = 1.0
 	if t.get("eco", false):
 		campo.clear()
 	else:
@@ -984,7 +996,7 @@ func _pintar_campo(elemento: String) -> void:
 
 
 func _mult_campo(elemento: String) -> float:
-	var m := 1.0
+	var m := _mult_combo
 	for casa in campo:
 		if casa == elemento:
 			m += 0.1

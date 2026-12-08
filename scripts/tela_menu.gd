@@ -27,6 +27,7 @@ const MAX_LINHAS := 10                     # linhas de itens que cabem na janela
 const COMANDOS := [
 	{"id": "itens", "texto": "Itens", "dica": "Usar consumíveis fora da luta e ver a bolsa."},
 	{"id": "equip", "texto": "Equipamento", "dica": "Trocar arma, armadura, capacete e acessório."},
+	{"id": "cristais", "texto": "Cristais", "dica": "Equipar cristais de técnica. O nível define quantos cabem."},
 	{"id": "status", "texto": "Status", "dica": "Atributos, experiência e técnicas."},
 	{"id": "chave", "texto": "Itens-chave", "dica": "Objetos importantes da história."},
 	{"id": "config", "texto": "Configurações", "dica": "Volume, brilho, tela cheia e teclas (F1)."},
@@ -41,10 +42,11 @@ const ATRIBUTOS := [
 
 var _equipe: Array = []          # ids dos heróis ("ren", "lara", "tobias")
 var _heroi := 0                  # índice do herói escolhido
-var _modo := "comandos"          # comandos, itens, alvo, chave, equip, equip_lista, status
+var _modo := "comandos"          # comandos, itens, alvo, chave, equip, equip_lista, cristais, cristal_lista, status
 var _cursor := 0                 # posição na lista do modo atual
 var _cursor_comando := 0
 var _cursor_parte := 0
+var _cursor_vaga := 0
 var _lista: Array = []           # linhas da lista do modo atual
 var _item_escolhido := ""
 var _quadro := 0
@@ -89,7 +91,7 @@ func _process(_delta: float) -> void:
 	if menu:
 		_fechar()
 		return
-	if (esq or dir) and _modo in ["comandos", "equip", "status", "itens", "chave"]:
+	if (esq or dir) and _modo in ["comandos", "equip", "cristais", "status", "itens", "chave"]:
 		_trocar_heroi(-1 if esq else 1)
 		return
 	if cima or baixo:
@@ -117,6 +119,8 @@ func _mover(passo: int) -> void:
 			total = _equipe.size()
 		"equip":
 			total = DadosBatalha.PARTES_EQUIP.size()
+		"cristais":
+			total = Jogo.cristais_de(_equipe[_heroi]).size()
 		_:
 			total = _lista.size()
 	if total == 0:
@@ -141,6 +145,8 @@ func _confirmar() -> void:
 					await Jogo.abrir_configuracoes()
 				"equip":
 					_ir("equip", 0)
+				"cristais":
+					_ir("cristais", 0)
 				_:
 					_ir(id, 0)
 		"itens":
@@ -167,6 +173,16 @@ func _confirmar() -> void:
 			_avisar("%s: %s" % [DadosBatalha.NOME_PARTE[parte], linha["texto"]] if linha["id"] != "" \
 				else "%s: nada" % DadosBatalha.NOME_PARTE[parte])
 			_ir("equip", _cursor_parte)
+		"cristais":
+			Som.efeito("confirmar", -6.0, 0.0)
+			_cursor_vaga = _cursor
+			_ir("cristal_lista", 0)
+		"cristal_lista":
+			var linha: Dictionary = _lista[_cursor]
+			Jogo.equipar_cristal(_equipe[_heroi], _cursor_vaga, linha["id"])
+			Som.efeito("confirmar", -4.0, 0.0)
+			_avisar("Vaga %d: %s" % [_cursor_vaga + 1, DadosBatalha.nome_item(linha["id"]) if linha["id"] != "" else "vazia"])
+			_ir("cristais", _cursor_vaga)
 
 
 func _voltar() -> void:
@@ -178,6 +194,8 @@ func _voltar() -> void:
 			_ir("itens", _indice_do_item(_item_escolhido))
 		"equip_lista":
 			_ir("equip", _cursor_parte)
+		"cristal_lista":
+			_ir("cristais", _cursor_vaga)
 		_:
 			_ir("comandos", _cursor_comando)
 
@@ -263,6 +281,16 @@ func _opcoes_equip(id_heroi: String, parte: String) -> Array:
 			continue
 		linhas.append({"id": iid, "texto": "%s  x%d" % [peca["nome"], int(Jogo.itens[iid])],
 			"dica": peca["descricao"]})
+	return linhas
+
+
+func _opcoes_cristal() -> Array:
+	var linhas := [{"id": "", "texto": "— Vazia —", "dica": "Deixa essa vaga sem cristal."}]
+	for cid in DadosBatalha.CRISTAIS:
+		if int(Jogo.itens.get(cid, 0)) <= 0:
+			continue
+		linhas.append({"id": cid, "texto": "%s  x%d" % [DadosBatalha.CRISTAIS[cid]["nome"], int(Jogo.itens[cid])],
+			"dica": DadosBatalha.descricao_cristal(cid)})
 	return linhas
 
 
@@ -420,6 +448,8 @@ func _desenhar_tudo() -> void:
 			_desenhar_chave()
 		"equip", "equip_lista":
 			_desenhar_equip()
+		"cristais", "cristal_lista":
+			_desenhar_cristais()
 		"status":
 			_desenhar_status()
 
@@ -466,6 +496,11 @@ func _desenhar_itens() -> void:
 			_lista.append({"id": iid, "texto": eq["nome"], "qtd": int(Jogo.itens[iid]),
 				"dica": "%s. %s" % [DadosBatalha.NOME_PARTE[eq["parte"]], eq["descricao"]],
 				"usavel": false, "porque": "Equipamento: use em Equipamento.", "equip": true})
+	for iid in DadosBatalha.CRISTAIS:
+		if int(Jogo.itens.get(iid, 0)) > 0:
+			_lista.append({"id": iid, "texto": DadosBatalha.CRISTAIS[iid]["nome"], "qtd": int(Jogo.itens[iid]),
+				"dica": "Cristal. " + DadosBatalha.descricao_cristal(iid),
+				"usavel": false, "porque": "Cristal: equipe em Cristais.", "cristal": true})
 	if _lista.is_empty():
 		_direita.add_child(_texto("A bolsa está vazia.", 22, COR_FRACO))
 		_dica.text = "X voltar"
@@ -479,7 +514,7 @@ func _desenhar_itens() -> void:
 	var grupo_antes := ""
 	for i in range(ini, fim):
 		var linha: Dictionary = _lista[i]
-		var grupo := "Materiais" if linha.get("material", false) else ("Equipamentos na bolsa" if linha.get("equip", false) else "Consumíveis")
+		var grupo := "Materiais" if linha.get("material", false) else ("Equipamentos na bolsa" if linha.get("equip", false) else ("Cristais na bolsa" if linha.get("cristal", false) else "Consumíveis"))
 		if grupo != grupo_antes:
 			grupo_antes = grupo
 			_direita.add_child(_texto(grupo, 19, COR_SECAO))
@@ -558,6 +593,40 @@ func _desenhar_equip() -> void:
 		var atual: String = pecas.get(parte_marcada, "")
 		var desc := String(DadosBatalha.EQUIPAMENTOS[atual]["descricao"]) if DadosBatalha.EQUIPAMENTOS.has(atual) else "Nada nessa parte."
 		_dica.text = desc + "\n↑ ↓ parte   Z trocar   ← → trocar personagem   X voltar"
+
+
+func _desenhar_cristais() -> void:
+	var id: String = _equipe[_heroi]
+	var vagas := Jogo.cristais_de(id)
+	_titulo("Cristais")
+	var nivel := int(_dados(id).get("nivel", 1))
+	var prox := ""
+	for n in [3, 6, 9]:
+		if nivel < n:
+			prox = "  (mais uma no nível %d)" % n
+			break
+	_direita.add_child(_texto("%d vaga%s%s" % [vagas.size(), "s" if vagas.size() > 1 else "", prox], 18, COR_FRACO))
+	for i in vagas.size():
+		var marcado := (_modo == "cristais" and i == _cursor) or (_modo == "cristal_lista" and i == _cursor_vaga)
+		var cid: String = vagas[i]
+		var cor := COR_DESTAQUE if marcado else Color.WHITE
+		if cid != "":
+			var el: String = DadosBatalha.TECNICAS[DadosBatalha.CRISTAIS[cid]["tecnica"]].get("elemento", "")
+			cor = COR_DESTAQUE if marcado else DadosBatalha.COR_ELEMENTO.get(el, Color.WHITE).lightened(0.3)
+		_direita.add_child(_linha_qtd(("▶ " if marcado else "   ") + "◆ Vaga %d" % (i + 1),
+			DadosBatalha.nome_item(cid) if cid != "" else "—", cor))
+	if _modo == "cristal_lista":
+		_lista = _opcoes_cristal()
+		_direita.add_child(_texto("Colocar:", 19, COR_SECAO))
+		for i in _lista.size():
+			var marcado := i == _cursor
+			_direita.add_child(_texto(("▶ " if marcado else "   ") + String(_lista[i]["texto"]), 20,
+				COR_DESTAQUE if marcado else Color.WHITE))
+		_dica.text = String(_lista[_cursor]["dica"]) + "\n↑ ↓ escolher   Z colocar   X voltar"
+	else:
+		var cid: String = vagas[_cursor] if _cursor < vagas.size() else ""
+		var desc := DadosBatalha.descricao_cristal(cid) if cid != "" else "Vaga vazia. Cristais caem de monstros e de baús."
+		_dica.text = desc + "\n↑ ↓ vaga   Z trocar   ← → trocar personagem   X voltar"
 
 
 func _desenhar_status() -> void:
