@@ -169,6 +169,19 @@ func efeito(nome: String, volume := 0.0, variar := 0.08) -> void:
 	p.play()
 
 
+## Som do impacto de uma magia de cada elemento (magia_fogo1, magia_agua2...).
+## Sem elemento (ou sem som para ele), não toca nada.
+const SOM_ELEMENTO := {
+	"Fogo": "magia_fogo", "Água": "magia_agua", "Vento": "magia_vento",
+	"Terra": "magia_terra", "Luz": "magia_luz", "Sombra": "magia_sombra",
+}
+
+
+func efeito_elemento(elemento: String, volume := -2.0) -> void:
+	if SOM_ELEMENTO.has(elemento):
+		efeito(SOM_ELEMENTO[elemento], volume)
+
+
 func _carregar_musica(nome: String) -> AudioStream:
 	var dados: Array = MUSICAS[nome]
 	var stream := load(PASTA_MUSICA + String(dados[0])) as AudioStreamOggVorbis

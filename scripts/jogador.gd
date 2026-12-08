@@ -20,6 +20,7 @@ var _anim := AnimacaoAndar.new()
 
 func _ready() -> void:
 	_anim.quadros_por_segundo = quadros_por_segundo
+	_anim.som_passos = true
 	_anim.atualizar(sprite, Vector2.ZERO, 0.0)
 
 

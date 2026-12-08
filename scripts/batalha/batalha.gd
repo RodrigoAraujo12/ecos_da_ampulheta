@@ -579,8 +579,6 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 				await get_tree().create_timer(0.15).timeout
 			elif visual == "projetil" or visual == "arco":
 				await at.lancar(alvo.ponto_mira(), elemento, visual == "arco")
-			if elemento == "Fogo":
-				Som.efeito("explosao", -4.0)
 			for a in alvos:
 				at.efeito_em(a.ponto_mira(), cor, elemento)
 		await get_tree().create_timer(0.25).timeout

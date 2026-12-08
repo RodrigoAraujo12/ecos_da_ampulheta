@@ -295,6 +295,7 @@ func faisca(elemento := "", critico := false) -> void:
 ## sem ele, a bola de energia da cor.
 func efeito_em(pos: Vector2, cor: Color, elemento := "") -> void:
 	if EFEITO_MAGIA.has(elemento):
+		Som.efeito_elemento(elemento)
 		var nome: String = EFEITO_MAGIA[elemento]
 		if EfeitoVisual.lado(nome) <= 0.0:
 			nome = EFEITO_MAGIA_ANTIGO[elemento]

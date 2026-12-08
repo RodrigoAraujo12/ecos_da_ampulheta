@@ -141,8 +141,8 @@ const INIMIGOS := {
 		"pv": 60, "pm": 0, "forca": 6, "magia": 4, "defesa": 6, "resistencia": 5,
 		"velocidade": 9, "sorte": 3, "arma": 3, "precisao": 90, "evasao": 5,
 		"xp": 12, "ouro": 15, "pt": 2, "itens": {"tonico": 0.3, "retalho_sombrio": 0.6},
-		"folha": "res://assets/monstros/encapuzado_batalha.png", "quadros": 3,
-		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
+		"folha": "res://assets/monstros/encapuzado_batalha.png", "quadros": 4,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
 	},
 	"gaivota": {
 		"nome": "Gaivota-Ladra", "elemento": "Vento",
@@ -217,8 +217,8 @@ const INIMIGOS := {
 		"pv": 190, "pm": 0, "forca": 7, "magia": 11, "defesa": 9, "resistencia": 12,
 		"velocidade": 10, "sorte": 5, "arma": 4, "precisao": 95, "evasao": 4,
 		"xp": 150, "ouro": 120, "pt": 12, "itens": {"eter": 1.0, "tonico": 1.0, "elmo_de_bronze": 1.0, "rosario_de_engrenagens": 1.0}, "truque": "hora_marcada",
-		"folha": "res://assets/monstros/abade_batalha.png", "quadros": 3,
-		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
+		"folha": "res://assets/monstros/abade_batalha.png", "quadros": 4,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
 	},
 }
 
