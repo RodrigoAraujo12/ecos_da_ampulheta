@@ -37,6 +37,30 @@ static func tocar(pai: Node, nome: String, pos: Vector2, escala := 2.0, cor := C
 	return e
 
 
+## Lado do quadro (em pixels) de uma folha de efeito; 0 se não existir.
+static func lado(nome: String) -> float:
+	var caminho := PASTA + nome + ".png"
+	if not ResourceLoader.exists(caminho):
+		return 0.0
+	return float((load(caminho) as Texture2D).get_height())
+
+
+## Tamanho na tela de um efeito: as folhas novas (fx_*, 208 px, desenhadas com
+## folga em volta) ficam maiores que as antigas, que ocupam o quadro todo.
+static func escala_para(nome: String, tamanho_tela: float) -> float:
+	var px := maxf(lado(nome), 1.0)
+	if nome.begins_with("fx_"):
+		tamanho_tela *= 1.3
+	return tamanho_tela / px
+
+
+## Toca a folha nova (`novo`) se ela existir; senão, a antiga. `tamanho_tela` é o
+## tamanho aproximado em pixels na tela.
+static func tocar_ou(pai: Node, novo: String, antigo: String, pos: Vector2, tamanho_tela: float, cor := Color.WHITE) -> EfeitoVisual:
+	var nome := novo if lado(novo) > 0.0 else antigo
+	return tocar(pai, nome, pos, escala_para(nome, tamanho_tela), cor)
+
+
 func _process(delta: float) -> void:
 	_tempo += delta
 	var q := int(_tempo * _fps)

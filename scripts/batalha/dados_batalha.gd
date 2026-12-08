@@ -51,6 +51,8 @@ const HEROIS := {
 		"cresce": {"pv": 9, "pm": 2, "forca": 1.2, "magia": 0.8, "defesa": 1.0, "resistencia": 0.8, "velocidade": 0.15, "sorte": 0.3},
 		"tecnicas": ["corte_de_corda", "lampejo"],
 		"folha": "res://assets/personagens/ren_pose_batalha.png",
+		# quadro mais alto que o padrão: a chave erguida da pose de técnica passa da cabeça
+		"quadro": Vector2(180, 140), "pes": Vector2(96, 140), "altura": 116,
 	},
 	"lara": {
 		"nome": "Iara", "elemento": "Fogo",
@@ -67,14 +69,16 @@ const HEROIS := {
 		"cresce": {"pv": 12, "pm": 1, "forca": 1.0, "magia": 0.4, "defesa": 1.4, "resistencia": 0.8, "velocidade": 0.1, "sorte": 0.3},
 		"tecnicas": ["golpe_de_raiz", "juramento", "muralha_de_musgo"],
 		"folha": "res://assets/personagens/tobias_pose_batalha.png",
-		# quadro maior que o dos outros (guarda, ataque, dano); arte chibi de 07/12
-		"quadro": Vector2(317, 158), "pes": Vector2(158.5, 158),
+		# quadro maior que o dos outros (guarda, ataque, dano, defesa, técnica);
+		# 200 de altura por causa da espada erguida na pose de técnica
+		"quadro": Vector2(317, 200), "pes": Vector2(158.5, 200), "altura": 158,
 		# a espada é longa: para o golpe mais longe do alvo
 		"alcance": 200.0,
 	},
 }
 
-## Folha de batalha dos heróis: 3 quadros de 180 x 116 (parado, ataque, dano),
+## Folha de batalha dos heróis: quadros de 180 x 116 (parado, ataque, dano e, se
+## houver, defesa e técnica; o número de quadros sai da largura da folha),
 ## olhando para a ESQUERDA, com os pés no ponto (96, 116) de cada quadro.
 ## Um herói com quadro de outro tamanho diz isso na ficha ("quadro" e "pes"), como o Tobias.
 const QUADRO_HEROI := Vector2(180, 116)

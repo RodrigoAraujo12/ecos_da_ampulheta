@@ -20,6 +20,15 @@ const RETRATOS := {
 	"Abade Morrow": "res://assets/retratos/abade.png",
 	"Criança": "res://assets/retratos/crianca.png",
 	"Pescador": "res://assets/retratos/pescador.png",
+	"Encapuzado": "res://assets/retratos/encapuzado.png",
+	"Vaerin": "res://assets/retratos/vaerin.png",
+	"Capitão": "res://assets/retratos/capitao.png",
+	"Soldado ferido": "res://assets/retratos/soldado_ferido.png",
+	"Soldado": "res://assets/retratos/soldado.png",
+	"Guarda": "res://assets/retratos/soldado.png",
+	"Camponesa": "res://assets/retratos/camponesa.png",
+	"Ferreiro": "res://assets/retratos/ferreiro.png",
+	"Monge da Ordem": "res://assets/retratos/monge.png",
 }
 const LETRAS_POR_SEGUNDO := 45.0
 

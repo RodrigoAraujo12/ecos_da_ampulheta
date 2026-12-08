@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/caranguejo_relogio.gd" id="1_car"]
-[ext_resource type="Texture2D" path="res://assets/monstros/caranguejo_relogio_mapa.png" id="2_car"]
+[ext_resource type="Texture2D" path="res://assets/monstros/caranguejo_relogio_andar.png" id="2_car"]
 
 [node name="CaranguejoRelogio" type="Node2D"]
 script = ExtResource("1_car")
@@ -9,3 +9,4 @@ script = ExtResource("1_car")
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_car")
 offset = Vector2(0, -22)
+hframes = 4

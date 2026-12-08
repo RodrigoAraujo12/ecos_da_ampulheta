@@ -42,8 +42,10 @@ func _process(delta: float) -> void:
 			await get_tree().create_timer(randf_range(0.4, 1.2)).timeout
 			_ocupado = false
 		position = _inicio + patrulha * _progresso
-	# perninhas: tremidinha de lado a lado enquanto anda
-	sprite.position = Vector2(sin(_tempo * 22.0) * 1.5, -abs(sin(_tempo * 11.0)) * 2.0)
+	# andando de lado: troca os 4 quadros das patas e balança um pouquinho
+	if sprite.hframes > 1:
+		sprite.frame = int(_tempo * 10.0) % sprite.hframes
+	sprite.position = Vector2(sin(_tempo * 22.0) * 1.0, -abs(sin(_tempo * 11.0)) * 1.5)
 
 	var jogador := get_tree().get_first_node_in_group("jogador") as Node2D
 	if jogador and Jogo.pode_encontrar() \

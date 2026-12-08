@@ -388,7 +388,7 @@ func _usar_suporte(at: Combatente, tid: String) -> void:
 	at.pm -= int(t["pm"])
 	await _avisar("%s usa %s!" % [at.nome, t["nome"]], 0.6)
 	Som.efeito("cura")
-	EfeitoVisual.tocar(_mundo, "magic-holy-48", at.ponto_mira(), 2.5, Color("c8ffb0"))
+	EfeitoVisual.tocar_ou(_mundo, "fx_cura", "magic-holy-48", at.ponto_mira(), 120.0, Color("c8ffb0"))
 	await at.animar_tecnica(DadosBatalha.COR_ELEMENTO.get(at.ficha.get("elemento", ""), Color.WHITE))
 	match t.get("efeito", ""):
 		"juramento":
@@ -427,7 +427,7 @@ func _menu_areia(c: Combatente) -> void:
 		var h: Combatente = alvo[0]
 		h.barra = minf(100.0, h.barra + 50.0)
 		Som.efeito("areia")
-		EfeitoVisual.tocar(_mundo, "explosion-gold-48", h.ponto_mira(), 3.0)
+		EfeitoVisual.tocar_ou(_mundo, "fx_areia", "explosion-gold-48", h.ponto_mira(), 144.0)
 		h.numero("+50 tempo", COR_DESTAQUE)
 		await _avisar("Areia: %s foi adiantado!" % h.nome, 0.8)
 		if h.estados.has("marcado"):
@@ -447,7 +447,7 @@ func _menu_areia(c: Combatente) -> void:
 		var tira := 25.0 if e.ficha.get("chefe", false) else 50.0
 		e.barra = maxf(0.0, e.barra - tira)
 		Som.efeito("areia")
-		EfeitoVisual.tocar(_mundo, "explosion-gold-48", e.ponto_mira(), 3.0, Color("9ad0ff"))
+		EfeitoVisual.tocar_ou(_mundo, "fx_areia", "explosion-gold-48", e.ponto_mira(), 144.0, Color("9ad0ff"))
 		e.numero("-%d tempo" % int(tira), Color("9ad0ff"))
 		await _avisar("Areia: %s foi atrasado!" % e.nome, 0.8)
 
@@ -476,7 +476,7 @@ func _menu_itens(c: Combatente) -> bool:
 		Jogo.itens[escolha] = int(Jogo.itens[escolha]) - 1
 	await _avisar("%s usa %s." % [c.nome, d["nome"]], 0.6)
 	Som.efeito("cura")
-	EfeitoVisual.tocar(_mundo, "magic-holy-48", h.ponto_mira(), 2.5)
+	EfeitoVisual.tocar_ou(_mundo, "fx_cura", "magic-holy-48", h.ponto_mira(), 120.0)
 	if d.has("cura_pv"):
 		var v := mini(int(d["cura_pv"]), h.pv_max - h.pv)
 		h.pv += v
@@ -597,7 +597,7 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 			var v := mini(int(h.pv_max * float(t["cura_grupo"])), h.pv_max - h.pv)
 			h.pv += v
 			h.numero("+%d" % v, Color("9fffb0"))
-			EfeitoVisual.tocar(_mundo, "magic-holy-48", h.ponto_mira(), 2.5)
+			EfeitoVisual.tocar_ou(_mundo, "fx_cura", "magic-holy-48", h.ponto_mira(), 120.0)
 		Som.efeito("cura")
 	if t.get("eco", false):
 		campo.clear()

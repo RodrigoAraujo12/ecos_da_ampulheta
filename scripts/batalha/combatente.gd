@@ -17,7 +17,12 @@ var pm_max := 0
 var barra := 0.0             # 0 a 100
 var vivo := true
 var fugiu := false
-var defendendo := false
+var defendendo := false:
+	set(v):
+		defendendo = v
+		# pose de defesa (se a folha tiver) enquanto estiver defendendo
+		if sprite and vivo and ficha.has("q_defesa"):
+			sprite.frame = quadro_descanso()
 var estados: Dictionary = {} # "queimadura": turnos restantes
 var extra: Dictionary = {}   # dados de truques (contagem da Badalada etc.)
 
@@ -52,14 +57,20 @@ func preparar(p_id: String, p_ficha: Dictionary, inimigo: bool) -> void:
 		else:
 			sprite.offset = Vector2(0, -altura / 2.0)
 	else:
-		# herói: folha de batalha com 3 quadros (parado, ataque, dano), olhando para a esquerda
+		# herói: folha de batalha olhando para a esquerda, quadros
+		# parado, ataque, dano e, se a folha tiver, defesa e técnica
+		var q: Vector2 = ficha.get("quadro", DadosBatalha.QUADRO_HEROI)
+		var n := maxi(3, roundi(tex.get_width() / q.x))
 		ficha["q_parado"] = 0
 		ficha["q_ataque"] = 1
 		ficha["q_dano"] = 2
-		sprite.hframes = 3
+		if n >= 4:
+			ficha["q_defesa"] = 3
+		if n >= 5:
+			ficha["q_magia"] = 4
+		sprite.hframes = n
 		sprite.frame = 0
 		sprite.scale = Vector2.ONE * 1.6
-		var q: Vector2 = ficha.get("quadro", DadosBatalha.QUADRO_HEROI)
 		var pes: Vector2 = ficha.get("pes", DadosBatalha.PES_HEROI)
 		sprite.offset = Vector2(q.x / 2.0 - pes.x, -q.y / 2.0)
 
@@ -101,7 +112,7 @@ func ponto_mira() -> Vector2:
 		# meio do corpo, conforme a altura do sprite
 		var altura := float(sprite.texture.get_height()) / float(sprite.vframes) * sprite.scale.y
 		if not e_inimigo:
-			altura = float(ficha.get("quadro", DadosBatalha.QUADRO_HEROI).y) * sprite.scale.y * 0.75
+			altura = float(ficha.get("altura", ficha.get("quadro", DadosBatalha.QUADRO_HEROI).y)) * sprite.scale.y * 0.75
 		return global_position + Vector2(0, -clampf(altura * 0.5, 50.0, 170.0))
 	return global_position + Vector2(0, -60)
 
@@ -153,23 +164,41 @@ func voltar() -> void:
 	volta.tween_property(self, "global_position", _base, 0.25).set_trans(Tween.TRANS_QUAD)
 	await volta.finished
 	if vivo:
-		sprite.frame = int(ficha.get("q_parado", 0))
+		sprite.frame = quadro_descanso()
+
+
+## Quadro de quando não está fazendo nada: parado, ou de guarda se defendendo.
+func quadro_descanso() -> int:
+	if defendendo and ficha.has("q_defesa"):
+		return int(ficha["q_defesa"])
+	return int(ficha.get("q_parado", 0))
 
 
 ## Pose de "lançar" uma técnica (sem sair do lugar).
 func animar_tecnica(cor: Color) -> void:
 	extra["piscando"] = true
+	if ficha.has("q_magia"):
+		sprite.frame = int(ficha["q_magia"])
 	var t := create_tween()
 	t.tween_property(sprite, "modulate", cor.lightened(0.3), 0.15)
 	t.tween_property(sprite, "position:y", -14.0, 0.15)
 	t.tween_property(sprite, "position:y", 0.0, 0.12)
 	t.tween_property(sprite, "modulate", Color.WHITE, 0.15)
 	await t.finished
+	if ficha.has("q_magia"):
+		await get_tree().create_timer(0.15).timeout
+		if vivo:
+			sprite.frame = quadro_descanso()
 	extra["piscando"] = false
 
 
 ## Efeito visual de cada elemento (folhas de assets/efeitos/, Free Pixel Effects, CC0).
 const EFEITO_MAGIA := {
+	"Fogo": "fx_fogo", "Luz": "fx_luz", "Terra": "fx_terra",
+	"Sombra": "fx_sombra", "Água": "fx_agua", "Vento": "fx_vento",
+}
+## Folhas antigas (Free Pixel Effects), usadas se a nova não existir.
+const EFEITO_MAGIA_ANTIGO := {
 	"Fogo": "explosion-fire-64-a", "Luz": "magic-holy-48", "Terra": "explosion-gold-48",
 	"Sombra": "magic-arcane-64", "Água": "explosion-frost-64", "Vento": "magic-ice-48",
 }
@@ -247,15 +276,19 @@ func raio_de_luz(destino: Vector2, largura := 34.0) -> void:
 	t.parallel().tween_property(miolo, "width", 0.0, 0.25)
 	t.chain().tween_callback(feixe.queue_free)
 	t.chain().tween_callback(miolo.queue_free)
-	EfeitoVisual.tocar(get_parent(), "magic-holy-48", destino, 3.0)
+	EfeitoVisual.tocar(get_parent(), "fx_luz", destino, EfeitoVisual.escala_para("fx_luz", 150.0), Color.WHITE, 18.0)
 	await get_tree().create_timer(0.3).timeout
 
 
 ## Faísca de golpe físico no ponto de mira.
 func faisca(elemento := "", critico := false) -> void:
 	var nome: String = FAISCA.get(elemento, "hit-spark-48")
-	var px := float(nome.right(2).to_int())
-	EfeitoVisual.tocar(get_parent(), nome, ponto_mira(), (150.0 if critico else 110.0) / px)
+	if critico:
+		EfeitoVisual.tocar_ou(get_parent(), "fx_critico", nome, ponto_mira(), 150.0)
+	elif elemento == "" or not FAISCA.has(elemento):
+		EfeitoVisual.tocar_ou(get_parent(), "fx_golpe", nome, ponto_mira(), 110.0)
+	else:
+		EfeitoVisual.tocar(get_parent(), nome, ponto_mira(), EfeitoVisual.escala_para(nome, 110.0))
 
 
 ## Efeito de um golpe de técnica no alvo. Com `elemento`, usa a animação do elemento;
@@ -263,8 +296,9 @@ func faisca(elemento := "", critico := false) -> void:
 func efeito_em(pos: Vector2, cor: Color, elemento := "") -> void:
 	if EFEITO_MAGIA.has(elemento):
 		var nome: String = EFEITO_MAGIA[elemento]
-		var px := float(nome.right(2).to_int())
-		EfeitoVisual.tocar(get_parent(), nome, pos, 230.0 / px)
+		if EfeitoVisual.lado(nome) <= 0.0:
+			nome = EFEITO_MAGIA_ANTIGO[elemento]
+		EfeitoVisual.tocar(get_parent(), nome, pos, EfeitoVisual.escala_para(nome, 230.0))
 		await get_tree().create_timer(0.35).timeout
 		return
 	var bola := Polygon2D.new()
@@ -286,7 +320,7 @@ func efeito_em(pos: Vector2, cor: Color, elemento := "") -> void:
 
 func animar_dano(valor: int, critico := false, cor := Color.WHITE) -> void:
 	numero(str(valor) + ("!" if critico else ""), cor if valor > 0 else Color("9fffb0"), critico)
-	if ficha.has("q_dano"):
+	if ficha.has("q_dano") and not (defendendo and ficha.has("q_defesa")):
 		sprite.frame = int(ficha["q_dano"])
 	extra["piscando"] = true
 	sprite.modulate = Color(1.6, 0.5, 0.5)
@@ -299,7 +333,7 @@ func animar_dano(valor: int, critico := false, cor := Color.WHITE) -> void:
 	sprite.modulate = Color.WHITE
 	extra["piscando"] = false
 	if vivo:
-		sprite.frame = int(ficha.get("q_parado", 0))
+		sprite.frame = quadro_descanso()
 
 
 func animar_queda() -> void:
