@@ -15,7 +15,7 @@ const SHADER := """
 shader_type canvas_item;
 uniform vec4 cor_clara : source_color = vec4(0.70, 0.40, 1.0, 1.0);
 uniform vec4 cor_escura : source_color = vec4(0.12, 0.02, 0.30, 1.0);
-uniform float pixels = 40.0;
+uniform float pixels = 56.0;
 uniform float giro = 1.0;
 void fragment() {
 	vec2 uv = floor(UV * pixels) / pixels - 0.5;
@@ -23,7 +23,11 @@ void fragment() {
 	float a = atan(uv.y, uv.x);
 	float espiral = sin(a * 3.0 + r * 11.0 - TIME * 5.0 * giro);
 	vec3 c = mix(cor_escura.rgb, cor_clara.rgb, clamp(espiral * 0.5 + 0.5, 0.0, 1.0));
+	float fio = smoothstep(0.86, 0.98, sin(a * 2.0 + r * 16.0 - TIME * 7.0 * giro)) * smoothstep(0.15, 0.5, r);
+	c = mix(c, vec3(1.0, 0.82, 0.38), fio * 0.85);
 	c = mix(c, vec3(0.02, 0.0, 0.06), smoothstep(0.28, 0.0, r));
+	float estrela = step(0.985, fract(sin(dot(floor(UV * pixels), vec2(12.9898, 78.233))) * 43758.5453));
+	c += estrela * vec3(0.8, 0.7, 1.0) * smoothstep(0.6, 0.1, r) * (0.5 + 0.5 * sin(TIME * 6.0 + a * 5.0));
 	float borda_r = 0.92 + 0.06 * sin(a * 7.0 + TIME * 4.0) + 0.04 * sin(a * 13.0 - TIME * 6.0);
 	float brilho = smoothstep(borda_r - 0.12, borda_r - 0.02, r) * (1.0 - smoothstep(borda_r - 0.02, borda_r, r));
 	c = mix(c, vec3(1.0, 0.85, 1.0), brilho);
@@ -33,7 +37,26 @@ void fragment() {
 }
 """
 
+const SHADER_HALO := """
+shader_type canvas_item;
+render_mode blend_add;
+uniform vec4 cor : source_color = vec4(0.62, 0.35, 1.0, 1.0);
+uniform float forca = 1.7;
+void fragment() {
+	vec2 uv = UV - 0.5;
+	float r = length(uv) * 2.0;
+	float a = atan(uv.y, uv.x);
+	float pulso = 0.85 + 0.15 * sin(TIME * 5.0);
+	float raios = 0.75 + 0.25 * sin(a * 9.0 + TIME * 2.0) * sin(a * 5.0 - TIME * 3.0);
+	float g = pow(clamp(1.0 - r, 0.0, 1.0), 2.2) * pulso * mix(1.0, raios, smoothstep(0.3, 0.9, r));
+	COLOR = vec4(cor.rgb * g * forca, 1.0);
+}
+"""
+
 var tamanho := Vector2(150, 230)
+var _halo: ColorRect
+var _chao: ColorRect
+var _graos: CPUParticles2D
 var _rasgo: ColorRect
 var _areia: CPUParticles2D
 var _faiscas: CPUParticles2D
@@ -72,6 +95,10 @@ static func areia_subindo(pai: Node, pos: Vector2, largura := 300.0) -> CPUParti
 
 
 func _ready() -> void:
+	# brilho roxo em volta do rasgo (soma luz no cenário) e uma mancha de luz no chão
+	_halo = _criar_halo(tamanho * Vector2(2.6, 1.9), Color(0.62, 0.35, 1.0))
+	_chao = _criar_halo(Vector2(tamanho.x * 2.4, tamanho.x * 0.8), Color(1.0, 0.75, 0.35))
+	_chao.position.y += tamanho.y * 0.62
 	_rasgo = ColorRect.new()
 	var mat := ShaderMaterial.new()
 	var sh := Shader.new()
@@ -87,7 +114,7 @@ func _ready() -> void:
 
 	# areia subindo em volta e sendo sugada em espiral
 	_areia = CPUParticles2D.new()
-	_areia.amount = 200
+	_areia.amount = 260
 	_areia.lifetime = 1.8
 	_areia.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE_SURFACE
 	_areia.emission_sphere_radius = tamanho.y * 1.1
@@ -96,11 +123,37 @@ func _ready() -> void:
 	_areia.radial_accel_max = -90.0
 	_areia.tangential_accel_min = 60.0
 	_areia.tangential_accel_max = 120.0
-	_areia.scale_amount_min = 4.0
-	_areia.scale_amount_max = 7.0
+	_areia.scale_amount_min = 0.5
+	_areia.scale_amount_max = 1.0
+	_areia.texture = _textura_grao()
 	_areia.color_ramp = _rampa_areia()
+	_areia.material = _mat_somar()
 	_areia.emitting = false
 	add_child(_areia)
+
+	# grãos maiores girando em volta, numa espiral que sobe do chão e entra no rasgo
+	_graos = CPUParticles2D.new()
+	_graos.amount = 180
+	_graos.lifetime = 2.4
+	_graos.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_graos.emission_rect_extents = Vector2(tamanho.x * 1.1, 10)
+	_graos.position.y = tamanho.y * 0.6
+	_graos.gravity = Vector2(0, -90)
+	_graos.radial_accel_min = -70.0
+	_graos.radial_accel_max = -30.0
+	_graos.tangential_accel_min = 90.0
+	_graos.tangential_accel_max = 160.0
+	_graos.initial_velocity_min = 10.0
+	_graos.initial_velocity_max = 40.0
+	_graos.direction = Vector2.UP
+	_graos.spread = 30.0
+	_graos.scale_amount_min = 0.45
+	_graos.scale_amount_max = 0.9
+	_graos.texture = _textura_grao()
+	_graos.color_ramp = _rampa_areia()
+	_graos.material = _mat_somar()
+	_graos.emitting = false
+	add_child(_graos)
 
 	# faíscas roxas saindo da borda
 	_faiscas = CPUParticles2D.new()
@@ -118,6 +171,7 @@ func _ready() -> void:
 	g.set_color(0, Color("f0d0ff"))
 	g.set_color(1, Color(0.55, 0.24, 1.0, 0.0))
 	_faiscas.color_ramp = g
+	_faiscas.material = _mat_somar()
 	_faiscas.emitting = false
 	add_child(_faiscas)
 
@@ -126,7 +180,13 @@ func _ready() -> void:
 func abrir(segundos := 1.4) -> void:
 	Som.efeito("fenda", 2.0, 0.0)
 	_areia.emitting = true
+	_graos.emitting = true
 	_faiscas.emitting = true
+	Jogo.piscar(Color(0.85, 0.7, 1.0, 0.55), 0.35)
+	var luz := create_tween().set_parallel()
+	luz.tween_property(_halo, "modulate:a", 1.0, segundos * 0.5).from(0.0)
+	luz.tween_property(_halo, "scale", Vector2.ONE, segundos).from(Vector2(0.2, 0.2)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	luz.tween_property(_chao, "modulate:a", 1.0, segundos).from(0.0)
 	var t := create_tween()
 	t.tween_property(_rasgo, "scale", Vector2(0.25, 1.0), segundos * 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(_rasgo, "scale", Vector2.ONE, segundos * 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
@@ -136,6 +196,10 @@ func abrir(segundos := 1.4) -> void:
 ## Puxa os personagens: andam até o centro girando, encolhem, ficam roxos e somem.
 func puxar(membros: Array, segundos := 1.6) -> void:
 	Som.efeito("areia", 3.0, 0.0)
+	_areia.amount = 320
+	var forte := create_tween()
+	forte.tween_property(_halo, "scale", Vector2(1.25, 1.25), segundos * 0.5).set_trans(Tween.TRANS_SINE)
+	forte.tween_property(_halo, "scale", Vector2.ONE, segundos * 0.5).set_trans(Tween.TRANS_SINE)
 	var t := create_tween().set_parallel()
 	var atraso := 0.0
 	for m in membros:
@@ -156,11 +220,16 @@ func puxar(membros: Array, segundos := 1.6) -> void:
 ## O rasgo se fecha e some.
 func fechar(segundos := 0.6) -> void:
 	_areia.emitting = false
+	_graos.emitting = false
 	_faiscas.emitting = false
+	var luz := create_tween().set_parallel()
+	luz.tween_property(_halo, "modulate:a", 0.0, segundos)
+	luz.tween_property(_chao, "modulate:a", 0.0, segundos)
 	var t := create_tween()
 	t.tween_property(_rasgo, "scale", Vector2(1.2, 0.05), segundos * 0.5).set_ease(Tween.EASE_IN)
 	t.tween_property(_rasgo, "scale", Vector2(0.0, 0.0), segundos * 0.5)
 	await t.finished
+	Jogo.piscar(Color(1.0, 0.92, 0.7, 0.45), 0.3)
 	await get_tree().create_timer(0.5).timeout
 	queue_free()
 
@@ -170,3 +239,42 @@ static func _rampa_areia() -> Gradient:
 	g.offsets = PackedFloat32Array([0.0, 0.15, 0.7, 1.0])
 	g.colors = PackedColorArray([Color(1.0, 0.86, 0.45, 0.0), Color("ffd66b"), Color("e0a040"), Color(0.9, 0.6, 0.25, 0.0)])
 	return g
+
+
+func _criar_halo(tam: Vector2, cor: Color) -> ColorRect:
+	var h := ColorRect.new()
+	var mat := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = SHADER_HALO
+	mat.shader = sh
+	mat.set_shader_parameter("cor", cor)
+	h.material = mat
+	h.size = tam
+	h.position = -tam / 2.0
+	h.pivot_offset = tam / 2.0
+	h.modulate.a = 0.0
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(h)
+	return h
+
+
+## Mistura que soma luz (os grãos brilham sobre o cenário).
+static func _mat_somar() -> CanvasItemMaterial:
+	var m := CanvasItemMaterial.new()
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return m
+
+
+## Grão de areia brilhante: miolo claro com brilho em volta (16 px).
+static func _textura_grao() -> Texture2D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 16
+	tex.height = 16
+	return tex
