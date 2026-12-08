@@ -8,7 +8,7 @@ extends CanvasLayer
 ##   cheia = é a vez dele. Modo Espera: o tempo para enquanto o menu está aberto.
 ## - Barra de Areia (só com o Ren): enche quando o grupo acerta ou apanha; gasta em
 ##   Adiantar (aliado +50 na barra), ação livre, uma vez por turno.
-## - Campo de elementos: as 3 últimas ações com elemento. Cada casa do mesmo elemento
+## - Campo de elementos: as 3 últimas TÉCNICAS com elemento (ataque básico não pinta, 08/12). Cada casa do mesmo elemento
 ##   dá +10%; cada casa do elemento que vence o seu, -10%. Campo todo da cor do herói
 ##   libera o Eco dele.
 ## Os números ficam em dados_batalha.gd.
@@ -518,7 +518,7 @@ func _ataque_fisico(at: Combatente, alvo: Combatente) -> void:
 	await at.avancar(alvo)
 	var r := _calcular_fisico(at, alvo, 1.0, at.ficha.get("elemento", ""))
 	await _aplicar_resultado(at, alvo, r)
-	_pintar_campo(at.ficha.get("elemento", ""))
+	# ataque básico não pinta o campo: só técnicas pintam (pedido do usuário, 08/12)
 	await at.voltar()
 
 
@@ -817,7 +817,6 @@ func _vez_do_inimigo(e: Combatente) -> void:
 					e.extra["turnos"] = 0
 					e.numero("Roubou um Tônico!", COR_DESTAQUE)
 					await _avisar("A gaivota roubou um Tônico! Derrote-a em 3 turnos dela ou ela foge.", 1.4)
-				_pintar_campo("Vento")
 				await e.voltar()
 		"carapaca":
 			if not e.extra.get("carapaca", false) and randf() < 0.4:
@@ -828,7 +827,6 @@ func _vez_do_inimigo(e: Combatente) -> void:
 				await _avisar("%s belisca com a garra!" % e.nome, 0.35)
 				await e.avancar(alvo)
 				await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Água"))
-				_pintar_campo("Água")
 				await e.voltar()
 		"badalada":
 			await _turno_sentinela(e, alvo)
@@ -851,7 +849,6 @@ func _vez_do_inimigo(e: Combatente) -> void:
 			await _avisar("%s ataca!" % e.nome, 0.35)
 			await e.avancar(alvo)
 			await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, e.ficha.get("elemento", "")))
-			_pintar_campo(e.ficha.get("elemento", ""))
 			await e.voltar()
 
 	if not acabou:
