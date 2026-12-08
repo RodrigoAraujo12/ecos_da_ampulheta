@@ -10,8 +10,9 @@ extends CanvasLayer
 
 signal fechou
 
-const COR_JANELA := Color("1b2a6b")
-const COR_BORDA := Color("e8e8f0")
+## Interface em "vidro escuro" (escolha do usuário, 08/12): janela preta transparente e borda dourada fina.
+const COR_JANELA := Color(0.02, 0.03, 0.06, 0.70)
+const COR_BORDA := Color(1.0, 0.85, 0.45, 0.55)
 const COR_DESTAQUE := Color("ffd85c")
 const COR_SECAO := Color("9ad0ff")
 const COR_FRACO := Color("a8b0d0")
@@ -269,7 +270,7 @@ func _opcoes_equip(id_heroi: String, parte: String) -> Array:
 
 func _montar() -> void:
 	var fundo := ColorRect.new()
-	fundo.color = Color(0.02, 0.03, 0.10, 0.82)
+	fundo.color = Color(0.0, 0.0, 0.0, 0.55)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fundo)
 
@@ -666,10 +667,10 @@ func _janela(pos: Vector2, tamanho: Vector2) -> PanelContainer:
 
 func _estilo(destaque: bool) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = COR_JANELA if not destaque else Color("26398a")
+	s.bg_color = COR_JANELA if not destaque else Color(0.16, 0.14, 0.08, 0.80)
 	s.border_color = COR_DESTAQUE if destaque else COR_BORDA
-	s.set_border_width_all(3)
-	s.set_corner_radius_all(8)
+	s.set_border_width_all(1 if not destaque else 2)
+	s.set_corner_radius_all(14)
 	s.content_margin_left = 18
 	s.content_margin_right = 18
 	s.content_margin_top = 12

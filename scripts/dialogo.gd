@@ -133,14 +133,12 @@ func _proxima() -> void:
 # ---------------------------------------------------------------- interface
 
 func _estilo_janela() -> StyleBoxFlat:
-	# janela azul com borda clara, como as do Chrono Trigger
+	# "vidro escuro" (escolha do usuário, 08/12): preto transparente com borda dourada fina
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color("1b2a6b")
-	s.border_color = Color("e8e8f0")
-	s.set_border_width_all(4)
-	s.set_corner_radius_all(10)
-	s.shadow_color = Color(0, 0, 0, 0.5)
-	s.shadow_size = 6
+	s.bg_color = Color(0.02, 0.03, 0.06, 0.74)
+	s.border_color = Color(1.0, 0.85, 0.45, 0.55)
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(14)
 	s.set_content_margin_all(18)
 	return s
 
@@ -162,8 +160,8 @@ func _montar_interface() -> void:
 
 	_moldura_retrato = PanelContainer.new()
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color("0e1640")
-	s.border_color = Color("c9a44a")
+	s.bg_color = Color(0.02, 0.03, 0.06, 0.85)
+	s.border_color = Color(1.0, 0.85, 0.45, 0.7)
 	s.set_border_width_all(3)
 	s.set_content_margin_all(3)
 	_moldura_retrato.add_theme_stylebox_override("panel", s)

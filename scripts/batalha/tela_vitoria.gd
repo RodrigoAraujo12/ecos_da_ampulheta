@@ -11,8 +11,9 @@ extends Control
 
 signal _apertou
 
-const COR_JANELA := Color("1b2a6b")
-const COR_BORDA := Color("e8e8f0")
+## Interface em "vidro escuro" (escolha do usuário, 08/12): janela preta transparente e borda dourada fina.
+const COR_JANELA := Color(0.02, 0.03, 0.06, 0.78)
+const COR_BORDA := Color(1.0, 0.85, 0.45, 0.55)
 const COR_DESTAQUE := Color("ffd85c")
 const COR_BOM := Color("9fffb0")
 const COR_FRACO := Color("a8b0d0")
@@ -397,8 +398,8 @@ func _estilo() -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = COR_JANELA
 	s.border_color = COR_BORDA
-	s.set_border_width_all(3)
-	s.set_corner_radius_all(8)
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(14)
 	s.content_margin_left = 18
 	s.content_margin_right = 18
 	s.content_margin_top = 12

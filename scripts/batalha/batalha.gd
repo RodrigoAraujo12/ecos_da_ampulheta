@@ -16,8 +16,9 @@ extends CanvasLayer
 signal terminou(resultado: String)   # "vitoria", "derrota" ou "fuga"
 signal _escolheu(valor)
 
-const COR_JANELA := Color("1b2a6b")
-const COR_BORDA := Color("e8e8f0")
+## Interface em "vidro escuro" (escolha do usuário, 08/12): janela preta transparente e borda dourada fina.
+const COR_JANELA := Color(0.02, 0.03, 0.06, 0.62)
+const COR_BORDA := Color(1.0, 0.85, 0.45, 0.55)
 const COR_DESTAQUE := Color("ffd85c")
 
 const POS_HEROIS := [Vector2(1010, 470), Vector2(1125, 355), Vector2(1170, 520)]
@@ -1179,8 +1180,8 @@ func _estilo(cor := COR_JANELA, borda := COR_BORDA) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = cor
 	s.border_color = borda
-	s.set_border_width_all(3)
-	s.set_corner_radius_all(8)
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(14)
 	s.set_content_margin_all(10)
 	return s
 
