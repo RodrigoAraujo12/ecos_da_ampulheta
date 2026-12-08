@@ -63,7 +63,8 @@ var _status: VBoxContainer
 var _linhas_status: Dictionary = {}
 var _fila: HBoxContainer
 var _areia_barras: Array = []
-var _campo_casas: Array = []
+var _campo_relogio: CampoElementos
+var _etiquetas := {}   # Combatente -> EtiquetaElemento embaixo dos pés
 var _mensagem: Label
 var _cursor: Label
 var _painel_fim: PanelContainer
@@ -1258,19 +1259,10 @@ func _montar_interface() -> void:
 	col.add_child(_menu_linhas)
 
 	# topo: campo de elementos, fila de turnos, Barra de Areia
-	var campo_caixa := PanelContainer.new()
-	campo_caixa.add_theme_stylebox_override("panel", _estilo())
-	campo_caixa.position = Vector2(20, 14)
-	raiz.add_child(campo_caixa)
-	var campo_linha := HBoxContainer.new()
-	campo_linha.add_theme_constant_override("separation", 8)
-	campo_caixa.add_child(campo_linha)
-	campo_linha.add_child(_texto("Campo", 20))
-	for i in 3:
-		var casa := ColorRect.new()
-		casa.custom_minimum_size = Vector2(34, 26)
-		campo_linha.add_child(casa)
-		_campo_casas.append(casa)
+	# campo de elementos: relógio com três gemas (ver campo_elementos.gd), sem caixa
+	_campo_relogio = CampoElementos.new()
+	_campo_relogio.position = Vector2(14, 8)
+	raiz.add_child(_campo_relogio)
 
 	var fila_caixa := PanelContainer.new()
 	fila_caixa.add_theme_stylebox_override("panel", _estilo())
@@ -1311,8 +1303,13 @@ func _montar_interface() -> void:
 func _adicionar_linha_status(h: Combatente) -> void:
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 18)
+	var gema_caixa := Control.new()
+	gema_caixa.custom_minimum_size = Vector2(16, 24)
+	gema_caixa.add_child(EtiquetaElemento.criar(h.ficha.get("elemento", ""), false))
+	gema_caixa.get_child(0).position = Vector2(8, 16)
+	linha.add_child(gema_caixa)
 	var nome := _texto(h.nome, 24)
-	nome.custom_minimum_size.x = 110
+	nome.custom_minimum_size.x = 100
 	var pv := _texto("", 22)
 	pv.custom_minimum_size.x = 170
 	var pm := _texto("", 22, Color("9ad0ff"))
@@ -1346,11 +1343,25 @@ func _atualizar_interface() -> void:
 		l["nome"].add_theme_color_override("font_color", Color("888888") if not h.vivo else Color.WHITE)
 	for i in _areia_barras.size():
 		_areia_barras[i].value = clampi(areia - i * 100, 0, 100)
-	for i in 3:
-		var el: String = campo[i] if i < campo.size() else ""
-		_campo_casas[i].color = DadosBatalha.COR_ELEMENTO[el] if el != "" else Color("2a2f4a")
-		_campo_casas[i].tooltip_text = el
+	_campo_relogio.atualizar(campo)
+	_atualizar_etiquetas()
 	_desenhar_fila()
+
+
+## Gema com o elemento embaixo dos pés de cada lutador (criada na primeira vez; some quando ele cai).
+func _atualizar_etiquetas() -> void:
+	for c in herois + inimigos:
+		if not is_instance_valid(c):
+			continue
+		var el: String = c.ficha.get("elemento", "")
+		if el == "":
+			continue
+		if not _etiquetas.has(c):
+			var e := EtiquetaElemento.criar(el)
+			c.add_child(e)
+			e.position = Vector2(-30, 16) if not c.ficha.get("pendurado", false) else c.to_local(c.ponto_mira()) + Vector2(-30, 110)
+			_etiquetas[c] = e
+		_etiquetas[c].visible = c.vivo
 
 
 ## Prevê os próximos 6 turnos simulando as barras de tempo.
