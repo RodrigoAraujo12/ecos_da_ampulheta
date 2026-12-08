@@ -250,9 +250,18 @@ func _montar() -> void:
 	var itens: Dictionary = _dados["itens"]
 	if itens.is_empty():
 		col.add_child(_texto("Nenhum item desta vez.", 21, COR_FRACO))
-	for iid in itens:
-		var nome: String = DadosBatalha.ITENS.get(iid, {}).get("nome", iid)
-		col.add_child(_texto("%s   x%d" % [nome, int(itens[iid])], 22, Color.WHITE))
+	if itens.size() <= 4:
+		for iid in itens:
+			col.add_child(_texto("%s   x%d" % [DadosBatalha.nome_item(iid), int(itens[iid])], 22, Color.WHITE))
+	else:
+		# muita coisa: vira um texto corrido, que quebra a linha sozinho
+		var partes := []
+		for iid in itens:
+			partes.append("%s x%d" % [DadosBatalha.nome_item(iid), int(itens[iid])])
+		var tudo := _texto(", ".join(partes), 19, Color.WHITE)
+		tudo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tudo.custom_minimum_size = Vector2(384, 0)
+		col.add_child(tudo)
 
 	# --- embaixo à direita: curar o grupo?
 	var caixa := _janela(Vector2(478, 502), Vector2(762, 196))

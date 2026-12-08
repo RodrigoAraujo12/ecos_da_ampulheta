@@ -49,7 +49,7 @@ func _abrir() -> void:
 	var nomes := []
 	for id in itens:
 		Jogo.itens[id] = int(Jogo.itens.get(id, 0)) + int(itens[id])
-		nomes.append("%d %s" % [itens[id], DadosBatalha.ITENS[id]["nome"] + ("s" if int(itens[id]) > 1 else "")])
+		nomes.append("%d %s" % [itens[id], DadosBatalha.nome_item(id) + ("s" if int(itens[id]) > 1 and DadosBatalha.ITENS.has(id) else "")])
 	_sprite.frame = 1
 	queue_redraw()
 	await Dialogo.falar([{"texto": "Ren abriu o baú: " + ", ".join(nomes) + "!"}])

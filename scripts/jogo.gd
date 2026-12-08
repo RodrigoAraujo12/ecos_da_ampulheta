@@ -12,7 +12,13 @@ const GRUPO_INICIAL := {
 	"lara": {"nivel": 1, "xp": 0, "pv": -1, "pm": -1},
 	"tobias": {"nivel": 4, "xp": 0, "pv": -1, "pm": -1},  # entra no Ato I já no nível 4
 }
-const ITENS_INICIAIS := {"tonico": 3, "eter": 1}
+const ITENS_INICIAIS := {"tonico": 3, "eter": 1, "luvas_de_couro": 1}
+## O que cada herói começa usando (partes: arma, armadura, capacete, acessorio; "" = nada).
+const EQUIP_INICIAL := {
+	"ren": {"arma": "chave_de_corda", "armadura": "colete_de_oficina", "capacete": "", "acessorio": ""},
+	"lara": {"arma": "arpao_mecanico", "armadura": "jaqueta_de_lona", "capacete": "", "acessorio": ""},
+	"tobias": {"arma": "montante_musgoso", "armadura": "armadura_de_musgo", "capacete": "", "acessorio": ""},
+}
 const ARQUIVO_CONFIG := "user://config.cfg"
 const CONFIG_PADRAO := {"musica": 80, "efeitos": 80, "brilho": 100, "tela_cheia": false}
 
@@ -25,6 +31,9 @@ var flags := {}              # marcos da história, ex.: flags["estrada_moinhos_
 var grupo := GRUPO_INICIAL.duplicate(true)
 var itens := ITENS_INICIAIS.duplicate(true)
 var ouro := 0
+var equipamento := EQUIP_INICIAL.duplicate(true)   # {heroi: {parte: id do equipamento}}
+var tempo_jogo := 0.0                              # segundos jogados (aparece no menu da tecla I)
+var menu_aberto := false
 var _sem_encontros_ate := 0
 
 ## TRAPAÇAS (atalhos de teste, valem só enquanto o jogo está aberto):
@@ -55,6 +64,62 @@ func _ready() -> void:
 	_criar_brilho()
 	_criar_indicador()
 	_carregar_config()
+
+
+func _process(delta: float) -> void:
+	# tempo de jogo: conta em tempo real (sem a trapaça 2x) enquanto há um jogador no mapa ou em luta
+	if get_tree().get_first_node_in_group("jogador"):
+		tempo_jogo += delta / maxf(Engine.time_scale, 0.01)
+	if Input.is_action_just_pressed("menu") and pode_abrir_menu():
+		abrir_menu()
+
+
+## O menu (tecla I) só abre andando no mapa: sem luta, diálogo, troca de tela ou outra janela.
+func pode_abrir_menu() -> bool:
+	return mapa_livre() and not menu_aberto and not get_tree().paused \
+		and get_tree().get_first_node_in_group("jogador") != null
+
+
+func abrir_menu() -> void:
+	menu_aberto = true
+	get_tree().paused = true
+	var tela := TelaMenu.new()
+	add_child(tela)
+	await tela.fechou
+	tela.queue_free()
+	get_tree().paused = false
+	await get_tree().process_frame
+	await get_tree().process_frame
+	menu_aberto = false
+
+
+## Peças que o herói está usando (cria com as iniciais se faltar, ex.: save antigo).
+func equipamento_de(id: String) -> Dictionary:
+	if not equipamento.has(id):
+		equipamento[id] = EQUIP_INICIAL.get(id, {"arma": "", "armadura": "", "capacete": "", "acessorio": ""}).duplicate()
+	return equipamento[id]
+
+
+## Troca a peça de uma parte: a antiga volta para a bolsa e a nova sai dela.
+## `novo` = "" tira a peça. Depois ajusta PV/PM se o máximo diminuiu.
+func equipar(id: String, parte: String, novo: String) -> void:
+	var pecas := equipamento_de(id)
+	var antigo: String = pecas.get(parte, "")
+	if antigo == novo:
+		return
+	if antigo != "":
+		itens[antigo] = int(itens.get(antigo, 0)) + 1
+	if novo != "":
+		itens[novo] = int(itens.get(novo, 0)) - 1
+		if int(itens[novo]) <= 0:
+			itens.erase(novo)
+	pecas[parte] = novo
+	var d := dados_heroi(id)
+	var ficha := DadosBatalha.ficha_heroi(id, int(d.get("nivel", 1)))
+	if int(d.get("pv", -1)) > int(ficha["pv"]):
+		d["pv"] = -1
+	if int(d.get("pm", -1)) > int(ficha["pm"]):
+		d["pm"] = -1
 
 
 func _input(event: InputEvent) -> void:
@@ -106,7 +171,7 @@ func _aplicar_trapacas() -> void:
 
 ## true se os monstros do mapa podem andar (não há tela trocando nem diálogo).
 func mapa_livre() -> bool:
-	return not em_transicao and not Dialogo.ocupado() and not config_aberta
+	return not em_transicao and not Dialogo.ocupado() and not config_aberta and not menu_aberto
 
 
 # ======================================================================= configurações
@@ -163,6 +228,8 @@ func novo_jogo() -> void:
 	grupo = GRUPO_INICIAL.duplicate(true)
 	itens = ITENS_INICIAIS.duplicate(true)
 	ouro = 0
+	equipamento = EQUIP_INICIAL.duplicate(true)
+	tempo_jogo = 0.0
 	posicao_ao_carregar = Vector2.INF
 	trocar_cenario(CENA_INICIAL, "inicio")
 
@@ -189,6 +256,8 @@ func salvar() -> bool:
 		"grupo": grupo,
 		"itens": itens,
 		"ouro": ouro,
+		"equipamento": equipamento,
+		"tempo": int(tempo_jogo),
 		"quando": Time.get_datetime_string_from_system(false, true),
 	}
 	var arquivo := FileAccess.open(ARQUIVO_SAVE, FileAccess.WRITE)
@@ -224,6 +293,15 @@ func carregar() -> bool:
 	for id in itens_salvos:
 		itens[id] = int(itens_salvos[id])
 	ouro = int(dados.get("ouro", 0))
+	# save antigo (antes do menu de 07/12) não tem equipamento: começa com o inicial
+	equipamento = EQUIP_INICIAL.duplicate(true)
+	var equip_salvo = dados.get("equipamento", {})
+	if equip_salvo is Dictionary:
+		for id in equip_salvo:
+			equipamento[id] = {}
+			for parte in equip_salvo[id]:
+				equipamento[id][parte] = str(equip_salvo[id][parte])
+	tempo_jogo = float(dados.get("tempo", 0))
 	var p = dados.get("posicao", [])
 	posicao_ao_carregar = Vector2(p[0], p[1]) if p is Array and p.size() == 2 else Vector2.INF
 	trocar_cenario(dados["cena"], "")
@@ -479,6 +557,7 @@ func _registrar_controles() -> void:
 		"mover_baixo": [KEY_S, KEY_DOWN],
 		"interagir": [KEY_Z, KEY_ENTER, KEY_SPACE],
 		"cancelar": [KEY_X, KEY_ESCAPE],
+		"menu": [KEY_I, KEY_TAB],
 	}
 	var botoes := {
 		"mover_esquerda": JOY_BUTTON_DPAD_LEFT,
@@ -487,6 +566,7 @@ func _registrar_controles() -> void:
 		"mover_baixo": JOY_BUTTON_DPAD_DOWN,
 		"interagir": JOY_BUTTON_A,
 		"cancelar": JOY_BUTTON_B,
+		"menu": JOY_BUTTON_Y,
 	}
 	var eixos := {
 		"mover_esquerda": [JOY_AXIS_LEFT_X, -1.0],

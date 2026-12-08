@@ -136,7 +136,7 @@ const INIMIGOS := {
 		"nome": "Encapuzado", "elemento": "Sombra",
 		"pv": 60, "pm": 0, "forca": 6, "magia": 4, "defesa": 6, "resistencia": 5,
 		"velocidade": 9, "sorte": 3, "arma": 3, "precisao": 90, "evasao": 5,
-		"xp": 12, "ouro": 15, "pt": 2, "itens": {"tonico": 0.3},
+		"xp": 12, "ouro": 15, "pt": 2, "itens": {"tonico": 0.3, "retalho_sombrio": 0.6},
 		"folha": "res://assets/monstros/encapuzado_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -144,7 +144,7 @@ const INIMIGOS := {
 		"nome": "Gaivota-Ladra", "elemento": "Vento",
 		"pv": 40, "pm": 0, "forca": 5, "magia": 2, "defesa": 3, "resistencia": 4,
 		"velocidade": 14, "sorte": 6, "arma": 2, "precisao": 92, "evasao": 12,
-		"xp": 8, "ouro": 10, "pt": 1, "itens": {"tonico": 0.2}, "truque": "ladra",
+		"xp": 8, "ouro": 10, "pt": 1, "itens": {"tonico": 0.2, "pena_de_gaivota": 0.7}, "truque": "ladra",
 		"folha": "res://assets/monstros/gaivota_ladra_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_parado2": 1, "q_ataque": 2, "q_dano": 3, "escala": 1.6,
 		"voa": true,
@@ -153,7 +153,7 @@ const INIMIGOS := {
 		"nome": "Caranguejo-Relógio", "elemento": "Água",
 		"pv": 55, "pm": 0, "forca": 7, "magia": 2, "defesa": 14, "resistencia": 6,
 		"velocidade": 7, "sorte": 3, "arma": 3, "precisao": 90, "evasao": 3,
-		"xp": 10, "ouro": 12, "pt": 2, "itens": {"eter": 0.15, "tonico": 0.2}, "truque": "carapaca",
+		"xp": 10, "ouro": 12, "pt": 2, "itens": {"eter": 0.15, "tonico": 0.2, "engrenagem_miuda": 0.5, "casca_de_caranguejo": 0.4}, "truque": "carapaca",
 		"folha": "res://assets/monstros/caranguejo_relogio_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -161,7 +161,7 @@ const INIMIGOS := {
 		"nome": "Sentinela da Torre", "elemento": "Luz", "chefe": true,
 		"pv": 320, "pm": 0, "forca": 7, "magia": 6, "defesa": 12, "resistencia": 10,
 		"velocidade": 8, "sorte": 4, "arma": 4, "precisao": 95, "evasao": 0,
-		"xp": 80, "ouro": 100, "pt": 10, "itens": {"tonico": 1.0, "eter": 1.0}, "truque": "badalada",
+		"xp": 80, "ouro": 100, "pt": 10, "itens": {"tonico": 1.0, "eter": 1.0, "oculos_de_aviador": 1.0, "nucleo_de_bronze": 1.0}, "truque": "badalada",
 		"folha": "res://assets/monstros/sentinela_torre_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_badalada": 2, "q_dano": 3, "escala": 1.5,
 		"pendurado": true,
@@ -171,7 +171,7 @@ const INIMIGOS := {
 		"nome": "Batedor Vaerin", "elemento": "Vento",
 		"pv": 55, "pm": 0, "forca": 8, "magia": 5, "defesa": 6, "resistencia": 6,
 		"velocidade": 13, "sorte": 6, "arma": 4, "precisao": 94, "evasao": 10,
-		"xp": 14, "ouro": 14, "pt": 2, "itens": {"tonico": 0.25}, "truque": "recua",
+		"xp": 14, "ouro": 14, "pt": 2, "itens": {"tonico": 0.25, "pena_de_coruja": 0.6}, "truque": "recua",
 		"folha": "res://assets/monstros/vaerin_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -179,7 +179,7 @@ const INIMIGOS := {
 		"nome": "Cavaleiro Oco", "elemento": "Terra",
 		"pv": 90, "pm": 0, "forca": 10, "magia": 2, "defesa": 24, "resistencia": 8,
 		"velocidade": 7, "sorte": 3, "arma": 6, "precisao": 90, "evasao": 0,
-		"xp": 22, "ouro": 20, "pt": 3, "itens": {"eter": 0.2, "tonico": 0.2}, "truque": "armadura",
+		"xp": 22, "ouro": 20, "pt": 3, "itens": {"eter": 0.2, "tonico": 0.2, "luvas_de_couro": 0.15, "placa_enferrujada": 0.5}, "truque": "armadura",
 		"folha": "res://assets/monstros/oco_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -187,7 +187,7 @@ const INIMIGOS := {
 		"nome": "Morcego-Pêndulo", "elemento": "Sombra",
 		"pv": 35, "pm": 0, "forca": 8, "magia": 3, "defesa": 4, "resistencia": 5,
 		"velocidade": 12, "sorte": 5, "arma": 4, "precisao": 95, "evasao": 8,
-		"xp": 9, "ouro": 8, "pt": 1, "itens": {"tonico": 0.2}, "truque": "balanco",
+		"xp": 9, "ouro": 8, "pt": 1, "itens": {"tonico": 0.2, "asa_de_morcego": 0.5, "osso_pequeno": 0.4}, "truque": "balanco",
 		"folha": "res://assets/monstros/morcego_batalha.png", "quadros": 6,
 		"q_parado": 0, "q_ataque": 4, "q_dano": 5, "escala": 1.6, "voa": true,
 		"q_voo": [0, 1, 2, 3],  # bate as asas parado no ar
@@ -196,7 +196,7 @@ const INIMIGOS := {
 		"nome": "Gárgula de Vitral", "elemento": "Luz",
 		"pv": 70, "pm": 0, "forca": 9, "magia": 6, "defesa": 40, "resistencia": 12,
 		"velocidade": 8, "sorte": 3, "arma": 4, "precisao": 92, "evasao": 0,
-		"xp": 16, "ouro": 18, "pt": 2, "itens": {"eter": 0.2}, "truque": "vidro",
+		"xp": 16, "ouro": 18, "pt": 2, "itens": {"eter": 0.2, "caco_de_vitral": 0.5, "lasca_de_pedra": 0.4}, "truque": "vidro",
 		"folha": "res://assets/monstros/gargula_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -204,7 +204,7 @@ const INIMIGOS := {
 		"nome": "Pêndulo Colossal", "elemento": "Terra", "chefe": true,
 		"pv": 220, "pm": 0, "forca": 8, "magia": 4, "defesa": 14, "resistencia": 10,
 		"velocidade": 7, "sorte": 3, "arma": 5, "precisao": 95, "evasao": 0,
-		"xp": 60, "ouro": 40, "pt": 6, "itens": {"tonico": 1.0}, "truque": "varredura",
+		"xp": 60, "ouro": 40, "pt": 6, "itens": {"tonico": 1.0, "pingente_de_areia": 1.0, "peso_de_chumbo": 1.0}, "truque": "varredura",
 		"folha": "res://assets/monstros/pendulo_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_destruido": 3, "escala": 1.5,
 	},
@@ -212,7 +212,7 @@ const INIMIGOS := {
 		"nome": "Abade Morrow", "elemento": "Sombra", "chefe": true,
 		"pv": 190, "pm": 0, "forca": 7, "magia": 11, "defesa": 9, "resistencia": 12,
 		"velocidade": 10, "sorte": 5, "arma": 4, "precisao": 95, "evasao": 4,
-		"xp": 150, "ouro": 120, "pt": 12, "itens": {"eter": 1.0, "tonico": 1.0}, "truque": "hora_marcada",
+		"xp": 150, "ouro": 120, "pt": 12, "itens": {"eter": 1.0, "tonico": 1.0, "elmo_de_bronze": 1.0, "rosario_de_engrenagens": 1.0}, "truque": "hora_marcada",
 		"folha": "res://assets/monstros/abade_batalha.png", "quadros": 3,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.6,
 	},
@@ -228,6 +228,69 @@ const ITENS_CHAVE := {
 	"engrenagem_partida": {"nome": "Engrenagem Partida",
 		"descricao": "Engrenagem do Pêndulo Colossal. Libera Areia > Atrasar."},
 }
+
+# ------------------------------------------------------------------ equipamentos
+## Cada herói usa até 4 peças (menu da tecla I > Equipamento).
+const PARTES_EQUIP := ["arma", "armadura", "capacete", "acessorio"]
+const NOME_PARTE := {"arma": "Arma", "armadura": "Armadura", "capacete": "Capacete", "acessorio": "Acessório"}
+## nome; parte (uma de PARTES_EQUIP); quem pode usar ([] = todos);
+## bonus: soma nos atributos da ficha ("arma" = poder de ataque, que soma com a Força);
+## descricao: aparece no menu. Para criar um equipamento novo, é só acrescentar aqui
+## e dar ao jogador (baú, `itens` de um inimigo ou Jogo.itens["id"] += 1).
+const EQUIPAMENTOS := {
+	# --- armas (uma por herói)
+	"chave_de_corda": {"nome": "Chave de Corda", "parte": "arma", "quem": ["ren"],
+		"bonus": {"arma": 2}, "descricao": "A chave gigante da oficina da mãe. Ataque +2."},
+	"arpao_mecanico": {"nome": "Arpão Mecânico", "parte": "arma", "quem": ["lara"],
+		"bonus": {"arma": 2}, "descricao": "O arpão de corrente da Iara. Ataque +2."},
+	"montante_musgoso": {"nome": "Montante Musgoso", "parte": "arma", "quem": ["tobias"],
+		"bonus": {"arma": 2}, "descricao": "Espada longa coberta de musgo. Ataque +2."},
+	# --- armaduras
+	"colete_de_oficina": {"nome": "Colete de Oficina", "parte": "armadura", "quem": ["ren", "lara"],
+		"bonus": {"defesa": 2}, "descricao": "Couro grosso com bolsos de ferramenta. Defesa +2."},
+	"jaqueta_de_lona": {"nome": "Jaqueta de Lona", "parte": "armadura", "quem": ["ren", "lara"],
+		"bonus": {"defesa": 1, "resistencia": 1}, "descricao": "Leve e resistente ao fogo. Defesa +1, Resist. +1."},
+	"armadura_de_musgo": {"nome": "Armadura de Musgo", "parte": "armadura", "quem": ["tobias"],
+		"bonus": {"defesa": 3}, "descricao": "A armadura viva do Tobias. Defesa +3."},
+	# --- capacetes
+	"oculos_de_aviador": {"nome": "Óculos de Aviador", "parte": "capacete", "quem": [],
+		"bonus": {"precisao": 5, "resistencia": 1}, "descricao": "Lentes de latão. Precisão +5, Resist. +1."},
+	"elmo_de_bronze": {"nome": "Elmo de Bronze", "parte": "capacete", "quem": ["tobias"],
+		"bonus": {"defesa": 3, "resistencia": 1}, "descricao": "Elmo dos guardas da Catedral. Defesa +3, Resist. +1."},
+	# --- acessórios
+	"luvas_de_couro": {"nome": "Luvas de Couro", "parte": "acessorio", "quem": [],
+		"bonus": {"forca": 2}, "descricao": "Firmam o golpe. Força +2."},
+	"pingente_de_areia": {"nome": "Pingente de Areia", "parte": "acessorio", "quem": [],
+		"bonus": {"velocidade": 1, "sorte": 3}, "descricao": "Uma ampulheta minúscula. Veloc. +1, Sorte +3."},
+}
+
+# ------------------------------------------------------------------ materiais
+## O que os monstros deixam ao cair (pena, osso, casca...). Ainda não têm uso:
+## ficam guardados na bolsa (menu da tecla I > Itens > Materiais) para lojas,
+## trocas ou forja no futuro. Cada monstro diz o que deixa no campo "itens" de INIMIGOS.
+const MATERIAIS := {
+	"retalho_sombrio": {"nome": "Retalho Sombrio", "descricao": "Pedaço do manto de um Encapuzado. Frio ao toque."},
+	"pena_de_gaivota": {"nome": "Pena de Gaivota", "descricao": "Pena branca, com cheiro de maresia."},
+	"engrenagem_miuda": {"nome": "Engrenagem Miúda", "descricao": "Caiu do casco de um Caranguejo-Relógio. Ainda gira."},
+	"casca_de_caranguejo": {"nome": "Casca de Caranguejo", "descricao": "Dura como latão."},
+	"nucleo_de_bronze": {"nome": "Núcleo de Bronze", "descricao": "O coração mecânico da Sentinela. Ainda morno."},
+	"pena_de_coruja": {"nome": "Pena de Coruja", "descricao": "Pena macia e silenciosa de um Batedor Vaerin."},
+	"placa_enferrujada": {"nome": "Placa Enferrujada", "descricao": "Pedaço de armadura de um Cavaleiro Oco."},
+	"asa_de_morcego": {"nome": "Asa de Morcego", "descricao": "Fina como papel."},
+	"osso_pequeno": {"nome": "Osso Pequeno", "descricao": "Ossinho leve, roído pelo tempo."},
+	"caco_de_vitral": {"nome": "Caco de Vitral", "descricao": "Vidro colorido de uma Gárgula. Brilha contra a luz."},
+	"lasca_de_pedra": {"nome": "Lasca de Pedra", "descricao": "Pedra de catedral, lisa de um lado."},
+	"peso_de_chumbo": {"nome": "Peso de Chumbo", "descricao": "Contrapeso do Pêndulo Colossal. Pesado demais para o tamanho."},
+	"rosario_de_engrenagens": {"nome": "Rosário de Engrenagens", "descricao": "Contas de latão do Abade Morrow."},
+}
+
+## Nome de qualquer coisa do inventário (consumível, equipamento, material ou item-chave).
+static func nome_item(id: String) -> String:
+	for tabela in [ITENS, EQUIPAMENTOS, MATERIAIS, ITENS_CHAVE]:
+		if tabela.has(id):
+			return tabela[id]["nome"]
+	return id
+
 
 # ------------------------------------------------------------------ tela de vitória
 ## "Curar sem consumíveis": quanto do PV que falta volta de graça (1.0 = tudo).
@@ -256,11 +319,19 @@ static func xp_para_subir(nivel: int) -> int:
 
 
 ## Atributos de um herói num nível.
-static func ficha_heroi(id: String, nivel: int) -> Dictionary:
+## Atributos do herói no nível, já com os bônus do equipamento.
+## `equip`: {parte: id}; se não vier, usa o que ele está usando agora (Jogo.equipamento).
+static func ficha_heroi(id: String, nivel: int, equip = null) -> Dictionary:
 	var base: Dictionary = HEROIS[id].duplicate(true)
 	var cresce: Dictionary = base["cresce"]
 	for chave in cresce.keys():
 		base[chave] = int(round(float(base[chave]) + float(cresce[chave]) * (nivel - 1)))
+	var pecas: Dictionary = equip if equip is Dictionary else Jogo.equipamento_de(id)
+	for parte in pecas:
+		var peca: Dictionary = EQUIPAMENTOS.get(pecas[parte], {})
+		var bonus: Dictionary = peca.get("bonus", {})
+		for chave in bonus:
+			base[chave] = int(base.get(chave, 0)) + int(bonus[chave])
 	base["velocidade"] = mini(int(base["velocidade"]), 16)
 	base["nivel"] = nivel
 	return base

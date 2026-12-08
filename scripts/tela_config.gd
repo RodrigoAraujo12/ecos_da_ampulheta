@@ -34,6 +34,7 @@ const TECLAS := [
 	["Andar", "Setas ou WASD", "Direcional"],
 	["Confirmar / falar", "Z, Enter, Espaço", "A"],
 	["Cancelar / voltar", "X ou Esc", "B"],
+	["Menu da equipe", "I ou Tab", "Y"],
 	["Configurações", "F1", "-"],
 	["Velocidade 2x", "F2", "-"],
 	["Monstros não veem", "F3", "-"],
