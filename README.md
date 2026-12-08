@@ -2,7 +2,7 @@
 
 RPG de turno em pixel art de 16 bits, inspirado em **Chrono Trigger** e **Chrono Cross**, feito na **Godot 4.7**.
 
-![Praça Maré Alta, com o Ren no centro](docs/imagens/praca_mare_alta.jpg)
+![Praça Maré Alta, com o Ren, a Iara e o Tobias](docs/imagens/praca_mare_alta.jpg)
 
 > 🚧 **Em desenvolvimento.** O **Prólogo** e a **Parte 1 do Ato I (Era das Coroas)** já são jogáveis do começo ao fim:
 > o Ren e a Iara atravessam a Fenda, caem 300 anos no passado, ganham o **Sir Tobias** como terceiro herói, atravessam a
@@ -41,7 +41,7 @@ A estrada entre a Serra e os Moinhos começa **bloqueada por um deslizamento**, 
 
 ## Personagens
 
-Todos os personagens seguem o mesmo estilo **chibi** (cabeça grande, corpo pequeno), no mapa e na batalha, com caminhada de frente, de lado e de costas. Algumas imagens abaixo ainda mostram as artes antigas.
+Todos os personagens seguem o mesmo estilo **chibi** (cabeça grande, corpo pequeno), no mapa e na batalha, com caminhada de frente, de lado e de costas.
 
 **Ren Altair**, o protagonista, viaja no tempo com o poder da **Areia**.
 
