@@ -37,6 +37,8 @@ var _tempo_passo := 0.0
 
 ## Respiração (leve sobe-e-desce da altura). Desligue para objetos ou estátuas.
 @export var respirar := true
+## Estátua do Futuro Parado: cinza, não respira e não se vira para o Ren.
+@export var estatua := false
 var _fase := randf() * TAU
 
 @onready var sprite: Sprite2D = $Sprite
@@ -48,6 +50,10 @@ func _ready() -> void:
 		return
 	if falas.is_empty() and roteiro != "":
 		falas = Roteiro.ler(roteiro)
+	if estatua:
+		respirar = false
+		passeio = 0.0
+		sprite.material = material_estatua()
 	_origem = position
 	_pausa = randf_range(0.5, 2.0)
 	_balao = _criar_balao()
@@ -70,7 +76,8 @@ func _process(_delta: float) -> void:
 		_balao.position.y = -128.0 + sin(Time.get_ticks_msec() / 200.0) * 3.0
 	if _perto and not Dialogo.ocupado() and not Jogo.em_transicao \
 			and Input.is_action_just_pressed("interagir"):
-		_virar_para(jogador.global_position)
+		if not estatua:
+			_virar_para(jogador.global_position)
 		conversar()
 
 
@@ -93,6 +100,20 @@ func _passear(delta: float) -> void:
 	_tempo_passo += delta
 	# passos no ritmo da velocidade (uns 28 px por passo), para as pernas não "patinarem"
 	sprite.frame = 1 * sprite.hframes + int(_tempo_passo * clampf(velocidade_passeio / 14.0, 3.0, 8.0)) % 4
+
+
+## Material cinza de pedra (sem cor nenhuma), usado nas estátuas do Futuro Parado.
+static func material_estatua() -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV) * COLOR;
+	float l = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+	COLOR = vec4(vec3(l * 0.85 + 0.08) * vec3(0.92, 0.95, 1.05), c.a);
+}"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	return m
 
 
 func conversar() -> void:

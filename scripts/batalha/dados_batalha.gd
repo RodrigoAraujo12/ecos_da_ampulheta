@@ -134,6 +134,9 @@ const TECNICAS := {
 	"centelha": {"nome": "Centelha", "pm": 3, "tipo": "magico", "poder": 10, "cristal": true,
 		"area": "unico", "elemento": "Luz", "visual": "raio",
 		"descricao": "Um fio de luz cai sobre o alvo."},
+	"faisca": {"nome": "Faísca", "pm": 3, "tipo": "magico", "poder": 10, "cristal": true,
+		"area": "unico", "elemento": "Raio", "visual": "raio",
+		"descricao": "Um estalo elétrico no alvo."},
 	"penumbra": {"nome": "Penumbra", "pm": 3, "tipo": "magico", "poder": 11, "cristal": true,
 		"area": "unico", "elemento": "Sombra",
 		"descricao": "Sombra fria que envolve o alvo."},
@@ -171,6 +174,33 @@ const INIMIGOS := {
 		"xp": 14, "ouro": 18, "pt": 2, "itens": {"tonico": 0.3, "placa_enferrujada": 0.4},
 		"folha": "res://assets/monstros/encapuzado_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
+	},
+	# ---------------- Futuro Parado (Ato I, Parte 2)
+	"drone_congelado": {
+		"nome": "Drone Congelado", "elemento": "Raio",
+		"pv": 40, "pm": 0, "forca": 9, "magia": 6, "defesa": 8, "resistencia": 6,
+		"velocidade": 12, "sorte": 4, "arma": 4, "precisao": 94, "evasao": 8,
+		"xp": 16, "ouro": 16, "pt": 2, "itens": {"tonico": 0.2, "caco_de_gelo": 0.6, "cristal_faisca": 0.08}, "truque": "gelo",
+		"folha": "res://assets/monstros/drone_congelado_batalha.png", "quadros": 3,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.5, "voa": true,
+	},
+	"gota_suspensa": {
+		"nome": "Gota Suspensa", "elemento": "Água",
+		"pv": 35, "pm": 0, "forca": 11, "magia": 4, "defesa": 10, "resistencia": 4,
+		"velocidade": 9, "sorte": 4, "arma": 5, "precisao": 96, "evasao": 4,
+		"xp": 14, "ouro": 12, "pt": 2, "itens": {"eter": 0.15, "gota_cristalizada": 0.6, "cristal_mare": 0.1}, "truque": "contra",
+		"folha": "res://assets/monstros/gota_suspensa_batalha.png", "quadros": 3,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.5, "voa": true,
+	},
+	"eco_cinzento": {
+		"nome": "Eco Cinzento", "elemento": "Sombra",
+		"pv": 70, "pm": 0, "forca": 10, "magia": 9, "defesa": 8, "resistencia": 8,
+		"velocidade": 11, "sorte": 5, "arma": 6, "precisao": 95, "evasao": 6,
+		"xp": 26, "ouro": 22, "pt": 3, "itens": {"eter": 0.3, "tonico": 0.3, "placa_de_arquivo": 0.4, "cristal_penumbra": 0.15}, "truque": "imitacao",
+		# feito por código: a folha de batalha do Ren, espelhada e cinza
+		"folha": "res://assets/personagens/ren_pose_batalha.png", "quadros": 5,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 4, "escala": 1.6,
+		"espelhar": true, "cor": Color(0.42, 0.42, 0.5, 0.85),
 	},
 	"gaivota": {
 		"nome": "Gaivota-Ladra", "elemento": "Vento",
@@ -314,6 +344,7 @@ const CRISTAIS := {
 	"cristal_estilhaco": {"nome": "Cristal de Estilhaço", "tecnica": "estilhaco"},
 	"cristal_centelha": {"nome": "Cristal de Centelha", "tecnica": "centelha"},
 	"cristal_penumbra": {"nome": "Cristal de Penumbra", "tecnica": "penumbra"},
+	"cristal_faisca": {"nome": "Cristal de Faísca", "tecnica": "faisca"},
 }
 ## Bônus de combo: técnica do mesmo elemento da última técnica de OUTRO aliado.
 const BONUS_COMBO := 0.15
@@ -346,6 +377,9 @@ const MATERIAIS := {
 	"caco_de_vitral": {"nome": "Caco de Vitral", "descricao": "Vidro colorido de uma Gárgula. Brilha contra a luz."},
 	"lasca_de_pedra": {"nome": "Lasca de Pedra", "descricao": "Pedra de catedral, lisa de um lado."},
 	"peso_de_chumbo": {"nome": "Peso de Chumbo", "descricao": "Contrapeso do Pêndulo Colossal. Pesado demais para o tamanho."},
+	"caco_de_gelo": {"nome": "Caco de Gelo", "descricao": "Gelo de mil anos. Não derrete na mão."},
+	"gota_cristalizada": {"nome": "Gota Cristalizada", "descricao": "Uma gota de chuva que parou no ar e virou vidro."},
+	"placa_de_arquivo": {"nome": "Placa de Arquivo", "descricao": "Placa de memória do Futuro Parado. Ainda guarda vozes."},
 	"rosario_de_engrenagens": {"nome": "Rosário de Engrenagens", "descricao": "Contas de latão do Abade Morrow."},
 }
 

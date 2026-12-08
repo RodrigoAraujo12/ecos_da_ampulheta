@@ -50,6 +50,9 @@ func preparar(p_id: String, p_ficha: Dictionary, inimigo: bool) -> void:
 		sprite.hframes = int(ficha.get("quadros", 1))
 		sprite.frame = int(ficha.get("q_parado", 0))
 		sprite.scale = Vector2.ONE * float(ficha.get("escala", 1.6))
+		sprite.flip_h = ficha.get("espelhar", false)
+		if ficha.has("cor"):
+			sprite.self_modulate = ficha["cor"]
 		var altura := float(tex.get_height())
 		if ficha.get("pendurado", false):
 			sprite.centered = false

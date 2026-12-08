@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/encapuzado.gd" id="1_enc"]
+[ext_resource type="Texture2D" path="res://assets/monstros/gota_suspensa_batalha.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="Circulo_pes"]
+radius = 16.0
+
+[node name="GotaSuspensaMapa" type="StaticBody2D"]
+script = ExtResource("1_enc")
+id_inimigo = "gota_suspensa"
+flutua = true
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+offset = Vector2(0, -80)
+scale = Vector2(0.6, 0.6)
+hframes = 3
+
+[node name="Colisao" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("Circulo_pes")

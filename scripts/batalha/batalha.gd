@@ -214,6 +214,12 @@ func _animar_entrada() -> void:
 			"vidro":
 				if not _ja_avisou("vidro"):
 					await _avisar("Vidro grosso: golpes fracos quase não ferem a Gárgula... mas cada golpe físico a racha.", 2.6)
+			"contra":
+				if not _ja_avisou("contra"):
+					await _avisar("A Gota Suspensa é de vidro afiado: só age quando alguém bate nela.\nGolpes de Luz e magia não levam o contra-ataque.", 3.0)
+			"imitacao":
+				if not _ja_avisou("imitacao"):
+					await _avisar("O Eco Cinzento copia: devolve ao grupo a última técnica que levou.", 2.6)
 			"balanco":
 				if not _ja_avisou("balanco"):
 					await _avisar("O Morcego-Pêndulo balança num ritmo: ataca a cada 2 turnos dele.\nQuando a fila mostrar MERGULHO, Defenda!", 3.0)
@@ -575,6 +581,7 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 			if elemento != "":
 				at.efeito_em(a.ponto_mira(), cor, elemento)
 			var r := _calcular_fisico(at, a, float(t.get("mult", 1.0)), elemento)
+			r["tecnica"] = tid
 			await _aplicar_resultado(at, a, r)
 			if not r["errou"] and t.has("atrasa"):
 				_atrasar(a, float(t["atrasa"]))
@@ -597,6 +604,7 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 		await get_tree().create_timer(0.25).timeout
 		for a in alvos:
 			var r := _calcular_magico(at, a, float(t["poder"]), elemento)
+			r["tecnica"] = tid
 			await _aplicar_resultado(at, a, r)
 			if t.has("estado") and a.vivo and randf() < 0.6:
 				a.estados[t["estado"]] = 3
@@ -687,6 +695,23 @@ func _aplicar_resultado(at: Combatente, alvo: Combatente, r: Dictionary) -> void
 	# o fragmento brilha com a Luz do Ren (cripta)
 	if opcoes.get("fragmento", false) and at.id == "ren" and r.get("elemento", "") == "Luz":
 		at.numero("O fragmento brilha!", Color("c8a0ff"))
+	# Drone Congelado: a crosta de gelo segura os 2 primeiros golpes físicos; Fogo derrete na hora
+	if alvo.ficha.get("truque", "") == "gelo" and not alvo.extra.get("sem_gelo", false):
+		if r.get("elemento", "") == "Fogo":
+			alvo.extra["sem_gelo"] = true
+			alvo.numero("Gelo derretido!", Color("ff9a5a"), true)
+		elif r.get("fisico", false):
+			alvo.extra["gelo"] = int(alvo.extra.get("gelo", 0)) + 1
+			Som.efeito("golpe", -4.0)
+			if int(alvo.extra["gelo"]) >= 2:
+				alvo.extra["sem_gelo"] = true
+				alvo.numero("O gelo quebrou!", Color("bfe8ff"), true)
+			else:
+				alvo.numero("Só trincou o gelo (1/2)", Color("bfe8ff"))
+			if not _ja_avisou("gelo"):
+				await _avisar("O gelo segura os golpes. O Fogo da Iara derrete a crosta na hora.", 2.2)
+			await get_tree().create_timer(0.3).timeout
+			return
 	# Cavaleiro Oco: o primeiro Fogo derrete as juntas
 	if alvo.ficha.get("truque", "") == "armadura" and r.get("elemento", "") == "Fogo" \
 			and not alvo.extra.get("derretido", false):
@@ -706,6 +731,17 @@ func _aplicar_resultado(at: Combatente, alvo: Combatente, r: Dictionary) -> void
 		Som.efeito("critico" if r["critico"] else "golpe", -2.0)
 		alvo.faisca(r.get("elemento", ""), r["critico"])
 	await _causar_dano(alvo, int(r["valor"]), r["critico"])
+	# Gota Suspensa: golpe físico (que não seja de Luz) leva um contra-ataque de vidro
+	if alvo.vivo and alvo.e_inimigo and not at.e_inimigo and at.vivo \
+			and alvo.ficha.get("truque", "") == "contra" and r.get("fisico", false) \
+			and r.get("elemento", "") != "Luz":
+		alvo.numero("Contra-ataque!", COR_DESTAQUE)
+		var rc := _calcular_fisico(alvo, at, 1.1, "Água")
+		rc["errou"] = false
+		await _causar_dano(at, int(rc["valor"]))
+	# Eco Cinzento: guarda a última técnica que levou para devolver
+	if alvo.ficha.get("truque", "") == "imitacao" and not at.e_inimigo and r.has("tecnica"):
+		alvo.extra["imitar"] = r["tecnica"]
 	# Batedor Vaerin: depois de levar dano, recua por um turno
 	if alvo.vivo and alvo.ficha.get("truque", "") == "recua" and not alvo.extra.get("recuado", false):
 		await alvo.recuar(true)
@@ -857,6 +893,19 @@ func _vez_do_inimigo(e: Combatente) -> void:
 			await _turno_pendulo(e, alvo)
 		"hora_marcada":
 			await _turno_abade(e, alvo)
+		"contra":
+			e.numero("...", Color("bfe8ff"))
+			await _avisar("%s flutua, imóvel. Só reage se alguém bater." % e.nome, 0.6)
+		"imitacao":
+			var tid: String = e.extra.get("imitar", "")
+			if tid != "" and DadosBatalha.TECNICAS.has(tid):
+				e.extra.erase("imitar")
+				await _usar_tecnica(e, tid, alvo)
+			else:
+				await _avisar("%s ataca!" % e.nome, 0.35)
+				await e.avancar(alvo)
+				await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Sombra"))
+				await e.voltar()
 		_:
 			await _avisar("%s ataca!" % e.nome, 0.35)
 			await e.avancar(alvo)

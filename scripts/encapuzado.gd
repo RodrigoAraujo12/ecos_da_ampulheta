@@ -14,6 +14,8 @@ extends StaticBody2D
 @export var tem_caminhada := false
 ## Bicho que voa (ex.: Morcego-Pêndulo): bate as asas sem parar (linha 0, colunas 0 a 3) e flutua.
 @export var voa := false
+## Flutua parado (um quadro só, olhando para a direita), como o Drone e a Gota do Futuro Parado.
+@export var flutua := false
 
 const QPS_ASAS := 10.0
 
@@ -139,6 +141,10 @@ func olhar_para(alvo: Vector2) -> void:
 
 ## linha 0 = frente, 1 = lado (olhando para a esquerda), 2 = costas
 func olhar_direcao(d: Vector2) -> void:
+	if flutua:
+		if absf(d.x) > 2.0:
+			sprite.flip_h = d.x < 0.0
+		return
 	var linha := 0
 	if absf(d.x) > absf(d.y):
 		linha = 1
@@ -156,6 +162,9 @@ func olhar_direcao(d: Vector2) -> void:
 ## Parado: respira (estica um tiquinho) ou, se voa, bate as asas e flutua.
 func _animar_parado() -> void:
 	if _andando or sprite == null:
+		return
+	if flutua:
+		sprite.position.y = sin(_tempo * 2.2) * 4.0
 		return
 	if voa:
 		sprite.frame = int(_tempo * QPS_ASAS) % 4
