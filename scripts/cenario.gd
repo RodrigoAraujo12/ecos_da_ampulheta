@@ -17,6 +17,11 @@ const EQUIPE := [
 	["tobias_na_equipe", "res://cenas/personagens/tobias_seguidor.tscn"],
 ]
 
+
+## true se quem entra com esta flag está na equipe agora (ver Jogo.na_equipe).
+static func _membro_ativo(flag: String) -> bool:
+	return Jogo.na_equipe(flag.trim_suffix("_na_equipe"))
+
 @export var nome_cenario := ""
 @export var zoom_camera := 1.0
 ## Música deste cenário (nome da tabela do som.gd). Vazio = usa a tabela MUSICA_DO_CENARIO.
@@ -76,7 +81,7 @@ func _ready() -> void:
 func _criar_equipe(posicao: Vector2) -> void:
 	var fila := 1
 	for membro in EQUIPE:
-		if Jogo.flags.get(membro[0], false):
+		if _membro_ativo(membro[0]):
 			_novo_seguidor(membro[1], posicao, fila)
 			fila += 1
 
@@ -89,7 +94,7 @@ func adicionar_equipe(posicao: Vector2) -> void:
 		for s in get_tree().get_nodes_in_group("equipe"):
 			if s.scene_file_path == membro[1]:
 				ja_existe = true
-		if Jogo.flags.get(membro[0], false) and not ja_existe:
+		if _membro_ativo(membro[0]) and not ja_existe:
 			_novo_seguidor(membro[1], posicao, fila)
 			fila += 1
 

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/encapuzado.gd" id="1_enc"]
+[ext_resource type="Texture2D" path="res://assets/personagens/soldado_coroas_andar.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="Circulo_pes"]
+radius = 16.0
+
+[node name="GuardaVellmorMapa" type="StaticBody2D"]
+script = ExtResource("1_enc")
+id_inimigo = "guarda_vellmor"
+tem_caminhada = true
+raio_vagar = 70.0
+velocidade_vagar = 35.0
+raio_perseguir = 150.0
+velocidade_perseguir = 85.0
+
+[node name="Sprite" type="Sprite2D" parent="."]
+modulate = Color(0.8, 0.85, 1, 1)
+texture = ExtResource("2_tex")
+offset = Vector2(0, -62)
+hframes = 5
+vframes = 3
+frame = 4
+
+[node name="Colisao" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("Circulo_pes")

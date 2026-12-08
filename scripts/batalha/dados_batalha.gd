@@ -163,6 +163,15 @@ const INIMIGOS := {
 		"folha": "res://assets/monstros/encapuzado_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
 	},
+	# Ato I, Parte 2 — prisão de Vellmor (folha provisória até a arte do guarda chegar)
+	"guarda_vellmor": {
+		"nome": "Guarda de Vellmor", "elemento": "Terra",
+		"pv": 60, "pm": 0, "forca": 8, "magia": 2, "defesa": 9, "resistencia": 4,
+		"velocidade": 8, "sorte": 3, "arma": 5, "precisao": 90, "evasao": 3,
+		"xp": 14, "ouro": 18, "pt": 2, "itens": {"tonico": 0.3, "placa_enferrujada": 0.4},
+		"folha": "res://assets/monstros/encapuzado_batalha.png", "quadros": 4,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
+	},
 	"gaivota": {
 		"nome": "Gaivota-Ladra", "elemento": "Vento",
 		"pv": 40, "pm": 0, "forca": 5, "magia": 2, "defesa": 3, "resistencia": 4,
@@ -250,6 +259,12 @@ const ITENS := {
 const ITENS_CHAVE := {
 	"engrenagem_partida": {"nome": "Engrenagem Partida",
 		"descricao": "Engrenagem do Pêndulo Colossal. Libera Areia > Atrasar."},
+	"fragmento_torre": {"nome": "Fragmento da Torre",
+		"descricao": "Cristal roxo da Torre do Relógio. Bate no mesmo ritmo do coração do Ren."},
+	"caco_guardiao": {"nome": "Caco do Guardião",
+		"descricao": "Lasca roxa tirada do olho do Guardião do Domo."},
+	"olho_do_ninho": {"nome": "Olho do Ninho",
+		"descricao": "Esfera de vidro verde dos Vaerin. A Rainha Hoela confiou ao grupo."},
 }
 
 # ------------------------------------------------------------------ equipamentos

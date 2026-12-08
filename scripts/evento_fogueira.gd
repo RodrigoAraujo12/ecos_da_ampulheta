@@ -57,6 +57,11 @@ var _tempo := 0.0
 
 
 func _ready() -> void:
+	if Jogo.flags.get("ato1_parte1_fim", false) and not Jogo.flags.get("ato1_julgamento", false):
+		# save antigo, do fim da Parte 1: segue direto para o julgamento (Parte 2)
+		Jogo.trocar_cenario.call_deferred("res://cenas/cenarios/castelo_trono.tscn", "julgamento")
+		queue_free()
+		return
 	if not Jogo.flags.get("ato1_abade_vencido", false) or Jogo.flags.get("ato1_fogueira", false):
 		queue_free()
 		return
@@ -169,7 +174,9 @@ func _rodar() -> void:
 	for s in get_tree().get_nodes_in_group("equipe"):
 		s.visible = true
 	Jogo.em_transicao = false
-	Jogo.mostrar_aviso("Continua no Ato I, Parte 2 (em construção).")
+	if Jogo.salvar():
+		Jogo.mostrar_aviso("Jogo salvo.")
+	Jogo.trocar_cenario("res://cenas/cenarios/castelo_trono.tscn", "julgamento")
 	queue_free()
 
 

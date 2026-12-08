@@ -16,6 +16,8 @@ extends StaticBody2D
 ## Quando esta flag for true, o NPC passa a dizer `roteiro_troca` (ex.: depois que o Tobias entra).
 @export var flag_troca := ""
 @export_multiline var roteiro_troca := ""
+## Flag marcada quando o jogador conversa com este NPC (ex.: "falou_pescador", usada no julgamento).
+@export var flag_ao_falar := ""
 
 ## Falas padrão. Cada uma: {"quem": "Nome", "texto": "..."}
 var falas: Array = []
@@ -94,6 +96,8 @@ func _passear(delta: float) -> void:
 
 
 func conversar() -> void:
+	if flag_ao_falar != "":
+		Jogo.flags[flag_ao_falar] = true
 	if flag_troca != "" and Jogo.flags.get(flag_troca, false) and roteiro_troca != "":
 		await Dialogo.falar(Roteiro.ler(roteiro_troca))
 		ao_terminar_conversa()

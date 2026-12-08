@@ -51,6 +51,7 @@ velocidade = -0.8
 
 [node name="Pescador" parent="Mundo" unique_id=1448727865 instance=ExtResource("6_pescador")]
 position = Vector2(980, 735)
+flag_ao_falar = "falou_pescador"
 roteiro = "Pescador: O mar anda estranho, garoto. Ontem a maré subiu e desceu duas vezes em menos de uma hora.
 Pescador: E desde que o relógio da torre parou, nem os peixes sabem que horas são.
 Ren: O Mestre Oren diz que as duas coisas estão ligadas. Eu achava que era história de velho...

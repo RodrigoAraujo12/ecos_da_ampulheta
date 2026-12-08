@@ -433,11 +433,21 @@ func pode_encontrar() -> bool:
 ## Heróis que entram na batalha: o Ren e quem está na equipe (+ convidados).
 func grupo_em_batalha(convidados: Array = []) -> Array:
 	var ids := ["ren"]
-	if flags.get("lara_na_equipe", false) or convidados.has("lara"):
+	if na_equipe("lara") or convidados.has("lara"):
 		ids.append("lara")
-	if flags.get("tobias_na_equipe", false) or convidados.has("tobias"):
+	if na_equipe("tobias") or convidados.has("tobias"):
 		ids.append("tobias")
 	return ids
+
+
+## true se o herói está na equipe agora. `flags["fora_da_equipe"]` (lista de ids) tira alguém
+## por um tempo, sem perder a flag de quem entrou (ex.: o Ren sozinho na prisão).
+func na_equipe(id: String) -> bool:
+	if id == "ren":
+		return true
+	if (flags.get("fora_da_equipe", []) as Array).has(id):
+		return false
+	return flags.get(id + "_na_equipe", false)
 
 
 ## Nível, XP, PV e PM guardados de um herói (cria com os valores iniciais se faltar,
