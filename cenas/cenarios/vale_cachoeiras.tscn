@@ -1,9 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://vln276h7wt77"]
 
-[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/vale_cachoeiras.png" id="2_fundo"]
+[ext_resource type="Script" uid="uid://bess6t4xp0gy3" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" uid="uid://cfgous3vjeqha" path="res://assets/cenarios/vale_cachoeiras.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
-[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(98, 214.4)
@@ -14,79 +14,81 @@ size = Vector2(183.7, 61.2)
 [sub_resource type="RectangleShape2D" id="Ret_2"]
 size = Vector2(91.9, 245)
 
-[node name="ValeCachoeiras" type="Node2D"]
+[node name="ValeCachoeiras" type="Node2D" unique_id=685149818]
 script = ExtResource("1_cenario")
 nome_cenario = "Vale das Cachoeiras"
 
-[node name="Fundo" type="Sprite2D" parent="."]
+[node name="Fundo" type="Sprite2D" parent="." unique_id=500060715]
 texture_filter = 2
 scale = Vector2(1.5311, 1.5311)
 texture = ExtResource("2_fundo")
 centered = false
 
-[node name="Colisoes" type="StaticBody2D" parent="."]
+[node name="Colisoes" type="StaticBody2D" parent="." unique_id=2135120018]
 
-[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes" unique_id=807301024]
+position = Vector2(8, 2)
 build_mode = 1
-polygon = PackedVector2Array(430, 171, 558, 305, 717, 394, 759, 465, 810, 601, 844, 735, 727, 686, 637, 615, 587, 589, 573, 558, 551, 534, 493, 510, 450, 514, 411, 535, 316, 517, 153, 499, 0, 498, 0, 629, 142, 629, 383, 663, 405, 695, 430, 714, 482, 727, 531, 715, 563, 731, 658, 806, 800, 867, 1000, 921, 1018, 855, 1015, 916, 1261, 930, 1540, 1021, 1534, 1034, 1750, 1124, 2154, 1326, 2463, 1441, 2560, 1441, 2560, 1312, 2213, 1185, 2020, 1088, 2106, 1002, 2226, 899, 2271, 873, 2560, 873, 2560, 600, 2509, 600, 2374, 684, 2326, 691, 2073, 691, 2085, 818, 2001, 891, 1876, 1016, 1593, 893, 1564, 964, 1583, 905, 1287, 809, 1035, 794, 1036, 788, 1000, 778, 972, 707, 934, 559, 874, 403, 807, 296, 640, 202, 556, 118, 556, 0, 425, 0)
+polygon = PackedVector2Array(392, 222, 558, 305, 730, 367, 759, 465, 798, 549, 948, 613, 794, 708, 727, 686, 728, 642, 862, 615, 699, 558, 580, 510, 525, 556, 490, 558, 441, 560, 376, 562, 311, 588, 232, 369, 62, 379, 109, 619, 211, 675, 373, 683, 405, 695, 430, 714, 482, 727, 539, 689, 576, 759, 658, 806, 800, 867, 845, 899, 938, 905, 1008, 856, 1139, 853, 1258, 870, 1373, 981, 1455, 1022, 1540, 1063, 1750, 1124, 2154, 1326, 2463, 1441, 2560, 1441, 2560, 1312, 2213, 1185, 2020, 1088, 2106, 1002, 2226, 899, 2271, 873, 2447, 832, 2539, 774, 2488, 684, 2374, 684, 2326, 691, 2073, 691, 2085, 818, 2001, 891, 1876, 1016, 1718, 1016, 1564, 964, 1554, 915, 1299, 792, 1035, 794, 1036, 788, 1000, 778, 989, 710, 1116, 634, 1012, 566, 1086, 506, 923, 459, 809, 277, 640, 202, 549, 168, 586, -2, 376, 0, 358, 100)
 
-[node name="Tenda" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Tenda" type="CollisionPolygon2D" parent="Colisoes" unique_id=803669262]
 polygon = PackedVector2Array(2145, 682, 2345, 682, 2345, 600, 2145, 600)
 
-[node name="Fogueira" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Fogueira" type="CollisionPolygon2D" parent="Colisoes" unique_id=450921895]
 polygon = PackedVector2Array(2249, 736, 2249, 732, 2248, 729, 2247, 725, 2246, 721, 2244, 718, 2242, 714, 2240, 711, 2237, 708, 2234, 705, 2231, 703, 2228, 701, 2224, 699, 2221, 698, 2217, 697, 2213, 697, 2209, 696, 2205, 697, 2201, 697, 2197, 698, 2194, 699, 2190, 701, 2187, 703, 2184, 705, 2181, 708, 2178, 711, 2176, 714, 2174, 718, 2172, 721, 2171, 725, 2170, 729, 2169, 732, 2169, 736, 2169, 740, 2170, 744, 2171, 748, 2172, 752, 2174, 755, 2176, 759, 2178, 762, 2181, 765, 2184, 767, 2187, 770, 2190, 772, 2194, 773, 2197, 775, 2201, 776, 2205, 776, 2209, 776, 2213, 776, 2217, 776, 2221, 775, 2224, 773, 2228, 772, 2231, 770, 2234, 767, 2237, 765, 2240, 762, 2242, 759, 2244, 755, 2246, 752, 2247, 748, 2248, 744, 2249, 740)
 
-[node name="Carroca" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Carroca" type="CollisionPolygon2D" parent="Colisoes" unique_id=1212567068]
 polygon = PackedVector2Array(2309, 673, 2473, 673, 2473, 764, 2309, 764)
 
-[node name="Mundo" type="Node2D" parent="."]
+[node name="Mundo" type="Node2D" parent="." unique_id=981159605]
 y_sort_enabled = true
 
-[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+[node name="Jogador" parent="Mundo" unique_id=348539081 instance=ExtResource("3_jogador")]
 position = Vector2(2112.9, 1247.8)
 
-[node name="Frente" type="Node2D" parent="."]
+[node name="Frente" type="Node2D" parent="." unique_id=487883693]
 z_index = 10
 
-[node name="Saidas" type="Node2D" parent="."]
+[node name="Saidas" type="Node2D" parent="." unique_id=2067903687]
 
-[node name="EstradaPraca" type="Area2D" parent="Saidas"]
+[node name="EstradaPraca" type="Area2D" parent="Saidas" unique_id=579612839]
 position = Vector2(2511, 1362.7)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/praca_mare_alta.tscn"
 spawn_destino = "de_vale"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/EstradaPraca"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/EstradaPraca" unique_id=1279136710]
 shape = SubResource("Ret_0")
 
-[node name="TrilhaVila" type="Area2D" parent="Saidas"]
+[node name="TrilhaVila" type="Area2D" parent="Saidas" unique_id=1909964035]
 position = Vector2(490, 30.6)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/vila_arvores.tscn"
 spawn_destino = "de_vale"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/TrilhaVila"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/TrilhaVila" unique_id=1151259565]
 shape = SubResource("Ret_1")
 
-[node name="CaminhoRuinas" type="Area2D" parent="Saidas"]
-position = Vector2(45.9, 581.8)
+[node name="CaminhoRuinas" type="Area2D" parent="Saidas" unique_id=1381321305]
+position = Vector2(200, 541)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/ruinas_oeste.tscn"
 spawn_destino = "de_vale"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/CaminhoRuinas"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/CaminhoRuinas" unique_id=1705200310]
+position = Vector2(-35, -43)
 shape = SubResource("Ret_2")
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=1248206760]
 
-[node name="inicio" type="Marker2D" parent="Spawns"]
+[node name="inicio" type="Marker2D" parent="Spawns" unique_id=1251930322]
 position = Vector2(2112.9, 1247.8)
 
-[node name="de_praca" type="Marker2D" parent="Spawns"]
+[node name="de_praca" type="Marker2D" parent="Spawns" unique_id=1556524783]
 position = Vector2(2112.9, 1247.8)
 
-[node name="de_vila" type="Marker2D" parent="Spawns"]
+[node name="de_vila" type="Marker2D" parent="Spawns" unique_id=1704158390]
 position = Vector2(479.2, 168.4)
 
-[node name="de_ruinas" type="Marker2D" parent="Spawns"]
+[node name="de_ruinas" type="Marker2D" parent="Spawns" unique_id=206289422]
 position = Vector2(444, 612.4)

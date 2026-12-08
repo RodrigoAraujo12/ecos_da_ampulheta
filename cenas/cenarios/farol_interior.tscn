@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://v4kai1pstnlo"]
 
-[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/farol_interior.png" id="2_fundo"]
+[ext_resource type="Script" uid="uid://bess6t4xp0gy3" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" uid="uid://dqmgwplhk8rch" path="res://assets/cenarios/farol_interior.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
-[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/crianca.tscn" id="5_crianca"]
-[ext_resource type="Script" path="res://scripts/evento_falas.gd" id="6_evento"]
-[ext_resource type="Script" path="res://scripts/ponto_salvar.gd" id="7_salvar"]
+[ext_resource type="Script" uid="uid://dlr0a7dng8apc" path="res://scripts/evento_falas.gd" id="6_evento"]
+[ext_resource type="Script" uid="uid://mthqevhmh3ve" path="res://scripts/ponto_salvar.gd" id="7_salvar"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Porta"]
 size = Vector2(84.6, 21.2)
@@ -14,50 +14,50 @@ size = Vector2(84.6, 21.2)
 [sub_resource type="RectangleShape2D" id="Ret_Escada"]
 size = Vector2(42.3, 32.4)
 
-[node name="FarolInterior" type="Node2D"]
+[node name="FarolInterior" type="Node2D" unique_id=355452923]
 script = ExtResource("1_cenario")
 nome_cenario = "Farol"
 zoom_camera = 1.99
 
-[node name="Fundo" type="Sprite2D" parent="."]
+[node name="Fundo" type="Sprite2D" parent="." unique_id=106198832]
 texture_filter = 2
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
 centered = false
 
-[node name="Colisoes" type="StaticBody2D" parent="."]
+[node name="Colisoes" type="StaticBody2D" parent="." unique_id=34754551]
 
-[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes" unique_id=561046033]
 build_mode = 1
-polygon = PackedVector2Array(423.1, 468.9, 423.1, 421.7, 310.3, 421.7, 232.7, 405.4, 169.2, 380.8, 123.4, 338.5, 116.3, 310.3, 137.5, 285.6, 275, 280.6, 282.1, 232.7, 320.8, 211.5, 386.4, 205.9, 542.9, 205.9, 542.9, 250.3, 726.3, 250.3, 736.9, 275, 758, 283.5, 807.4, 285.6, 810.9, 313.8, 775.6, 315.9, 694.6, 311.7, 652.2, 315.9, 641.7, 394.9, 634.6, 423.1, 507.7, 423.1, 507.7, 468.9)
+polygon = PackedVector2Array(423.1, 468.9, 423.1, 421.7, 310.3, 421.7, 232.7, 405.4, 169.2, 380.8, 123.4, 338.5, 116.3, 310.3, 110, 283, 153, 268, 204, 289, 271, 268, 282.1, 232.7, 319, 222, 329, 196, 387, 181, 529, 191, 578, 228, 726.3, 250.3, 736.9, 275, 773, 258, 811, 218, 861, 233, 810.9, 313.8, 775.6, 315.9, 717, 331, 673, 346, 641.7, 394.9, 634.6, 423.1, 507.7, 423.1, 507.7, 468.9)
 
-[node name="Mecanismo" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Mecanismo" type="CollisionPolygon2D" parent="Colisoes" unique_id=1853207801]
 polygon = PackedVector2Array(579.6, 276.4, 574, 290.5, 557.1, 303.9, 530.3, 313.8, 497.1, 320.8, 459.7, 322.9, 422.4, 320.8, 389.2, 313.8, 362.4, 303.9, 345.5, 290.5, 339.9, 276.4, 345.5, 262.3, 362.4, 248.9, 389.2, 239, 422.4, 232, 459.7, 229.9, 497.1, 232, 530.3, 239, 557.1, 248.9, 574, 262.3)
 
-[node name="Mundo" type="Node2D" parent="."]
+[node name="Mundo" type="Node2D" parent="." unique_id=2057065837]
 y_sort_enabled = true
 
-[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+[node name="Jogador" parent="Mundo" unique_id=1239911298 instance=ExtResource("3_jogador")]
 position = Vector2(627.6, 276.4)
 
-[node name="Crianca" parent="Mundo" instance=ExtResource("5_crianca")]
+[node name="Crianca" parent="Mundo" unique_id=1336226958 instance=ExtResource("5_crianca")]
 position = Vector2(451.3, 373.7)
 some_com_flag = "prologo_luta_praca"
 roteiro = "Criança: Corre, Ren! A moça está cercada lá na praça!
 Criança: É só sair do farol e seguir pelo píer, pro oeste!"
 
-[node name="Cama" type="Node2D" parent="Mundo"]
+[node name="Cama" type="Node2D" parent="Mundo" unique_id=531472173]
 position = Vector2(204.5, 289.1)
 script = ExtResource("7_salvar")
 mensagem = "* Ren se deita um pouco na cama do farol.
 * PV e PM recuperados."
 
-[node name="Frente" type="Node2D" parent="."]
+[node name="Frente" type="Node2D" parent="." unique_id=444778421]
 z_index = 10
 
-[node name="Eventos" type="Node2D" parent="."]
+[node name="Eventos" type="Node2D" parent="." unique_id=1483859749]
 
-[node name="Abertura" type="Node2D" parent="Eventos"]
+[node name="Abertura" type="Node2D" parent="Eventos" unique_id=146003663]
 script = ExtResource("6_evento")
 id_flag = "prologo_inicio"
 roteiro = "* Maré-Alta, véspera do Festival das Marés.
@@ -66,33 +66,34 @@ Criança: Ren! Ren! Corre! Tem uns encapuzados de vermelho cercando uma moça l�
 Ren: Encapuzados? No meio do festival? ...Já vou!"
 aviso_final = "Saia do farol e vá até a Praça pelo píer, a oeste."
 
-[node name="Saidas" type="Node2D" parent="."]
+[node name="Saidas" type="Node2D" parent="." unique_id=1850662921]
 
-[node name="Porta" type="Area2D" parent="Saidas"]
+[node name="Porta" type="Area2D" parent="Saidas" unique_id=1442585044]
 position = Vector2(465.4, 456.9)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/passagem_farol.tscn"
 spawn_destino = "de_interior_farol"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/Porta"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Porta" unique_id=425457174]
 shape = SubResource("Ret_Porta")
 
-[node name="Escada" type="Area2D" parent="Saidas"]
+[node name="Escada" type="Area2D" parent="Saidas" unique_id=372983466]
 position = Vector2(788.3, 299.7)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/farol_topo.tscn"
 spawn_destino = "da_escada"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/Escada"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Escada" unique_id=950869837]
+position = Vector2(32.700012, -67.70001)
 shape = SubResource("Ret_Escada")
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=58865700]
 
-[node name="inicio" type="Marker2D" parent="Spawns"]
+[node name="inicio" type="Marker2D" parent="Spawns" unique_id=1863579175]
 position = Vector2(627.6, 276.4)
 
-[node name="da_passagem" type="Marker2D" parent="Spawns"]
+[node name="da_passagem" type="Marker2D" parent="Spawns" unique_id=2045773198]
 position = Vector2(465.4, 398.4)
 
-[node name="do_topo" type="Marker2D" parent="Spawns"]
+[node name="do_topo" type="Marker2D" parent="Spawns" unique_id=1712068699]
 position = Vector2(736.9, 299.7)

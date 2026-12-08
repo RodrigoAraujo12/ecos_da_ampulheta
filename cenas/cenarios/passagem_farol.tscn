@@ -1,9 +1,9 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://drwpk1kurgt8t"]
 
-[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/passagem_farol_nova.png" id="2_fundo"]
+[ext_resource type="Script" uid="uid://bess6t4xp0gy3" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" uid="uid://c5r6ousk2ioob" path="res://assets/cenarios/passagem_farol_nova.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
-[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/gaivota_ladra.tscn" id="5_gaiv"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/pescador.tscn" id="6_pescador"]
 
@@ -19,101 +19,99 @@ size = Vector2(109.3, 72.9)
 [sub_resource type="RectangleShape2D" id="Ret_3"]
 size = Vector2(80, 40)
 
-[node name="PassagemFarol" type="Node2D"]
+[node name="PassagemFarol" type="Node2D" unique_id=831571117]
 script = ExtResource("1_cenario")
 nome_cenario = "Passagem pro Farol"
 
-[node name="Fundo" type="Sprite2D" parent="."]
+[node name="Fundo" type="Sprite2D" parent="." unique_id=899368545]
 texture_filter = 2
 scale = Vector2(1.49358, 1.49358)
 texture = ExtResource("2_fundo")
 centered = false
 
-[node name="Colisoes" type="StaticBody2D" parent="."]
+[node name="Colisoes" type="StaticBody2D" parent="." unique_id=1808702510]
 
-[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes" unique_id=2130686078]
 build_mode = 1
-polygon = PackedVector2Array(1695, 160, 1765, 242, 1925, 336, 1835, 377, 1730, 436, 1664, 522, 1657, 554, 1675, 599, 1675, 760, 1700, 760, 1660, 800, 1565, 826, 1520, 826, 1430, 795, 1200, 755, 1112, 702, 1112, 688, 700, 688, 0, 1050, 0, 1131, 700, 775, 1100, 780, 1100, 790, 1200, 880, 1525, 880, 1524, 875, 1790, 870, 1790, 706, 1900, 756, 1900, 800, 1975, 825, 2075, 812, 2225, 825, 2325, 875, 2400, 800, 2400, 700, 2410, 700, 2390, 530, 2290, 530, 2281, 677, 2100, 694, 2016, 697, 2021, 686, 1885, 631, 1791, 584, 1790, 536, 1799, 523, 2002, 419, 2049, 343, 2054, 307, 2045, 288, 2030, 273, 1836, 157, 1791, 103, 1783, 0, 1673, 0, 1684, 140)
+polygon = PackedVector2Array(1725, 191, 1800, 230, 2002, 326, 1909, 402, 1782, 458, 1644, 513, 1597, 556, 1659, 614, 1714, 685, 1688, 870, 1632, 811, 1565, 826, 1520, 826, 1379, 826, 1200, 755, 1137, 717, 1113, 681, 700, 688, 0, 1050, 3, 1174, 159, 1084, 359, 977, 700, 775, 1102, 766, 1115, 801, 1152, 831, 1227, 841, 1345, 889, 1435, 940, 1546, 942, 1533, 886, 1602, 874, 1790, 870, 1790, 706, 1900, 756, 1900, 800, 1975, 825, 2075, 812, 2225, 825, 2325, 875, 2400, 800, 2400, 700, 2410, 700, 2390, 530, 2290, 530, 2281, 677, 2100, 694, 2016, 697, 2021, 686, 1885, 631, 1791, 584, 1790, 536, 1799, 523, 2002, 419, 2086, 340, 2078, 297, 2061, 266, 2031, 240, 1836, 157, 1819, 95, 1807, 5, 1673, 0, 1737, 87, 1684, 140)
 
-[node name="Mundo" type="Node2D" parent="."]
+[node name="Mundo" type="Node2D" parent="." unique_id=954803518]
 y_sort_enabled = true
 
-[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+[node name="Jogador" parent="Mundo" unique_id=359783980 instance=ExtResource("3_jogador")]
 position = Vector2(1530, 858)
 
-[node name="GaivotaPier" parent="Mundo" instance=ExtResource("5_gaiv")]
+[node name="GaivotaPier" parent="Mundo" unique_id=50544379 instance=ExtResource("5_gaiv")]
 position = Vector2(700, 900)
-raio = 150.0
 
-[node name="GaivotaPraia" parent="Mundo" instance=ExtResource("5_gaiv")]
+[node name="GaivotaPraia" parent="Mundo" unique_id=1548667006 instance=ExtResource("5_gaiv")]
 position = Vector2(2230, 820)
 raio = 120.0
 velocidade = -0.8
 
-[node name="Pescador" parent="Mundo" instance=ExtResource("6_pescador")]
+[node name="Pescador" parent="Mundo" unique_id=1448727865 instance=ExtResource("6_pescador")]
 position = Vector2(980, 735)
 roteiro = "Pescador: O mar anda estranho, garoto. Ontem a maré subiu e desceu duas vezes em menos de uma hora.
 Pescador: E desde que o relógio da torre parou, nem os peixes sabem que horas são.
 Ren: O Mestre Oren diz que as duas coisas estão ligadas. Eu achava que era história de velho...
 Pescador: Velho sabe das coisas. Vá com cuidado."
 
-[node name="Frente" type="Node2D" parent="."]
+[node name="Frente" type="Node2D" parent="." unique_id=979957224]
 z_index = 10
 
-[node name="Eventos" type="Node2D" parent="."]
+[node name="Eventos" type="Node2D" parent="." unique_id=1398964423]
 
+[node name="Saidas" type="Node2D" parent="." unique_id=1108670914]
 
-[node name="Saidas" type="Node2D" parent="."]
-
-[node name="PierOeste" type="Area2D" parent="Saidas"]
+[node name="PierOeste" type="Area2D" parent="Saidas" unique_id=1975068655]
 position = Vector2(36.4, 1111.5)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/praca_mare_alta.tscn"
 spawn_destino = "de_farol"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/PierOeste"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/PierOeste" unique_id=1768986152]
 shape = SubResource("Ret_0")
 
-[node name="EstradaSerra" type="Area2D" parent="Saidas"]
+[node name="EstradaSerra" type="Area2D" parent="Saidas" unique_id=960969979]
 position = Vector2(1726.4, 18.2)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/serra_rachada.tscn"
 spawn_destino = "de_farol"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/EstradaSerra"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/EstradaSerra" unique_id=1342751501]
 shape = SubResource("Ret_1")
 
-[node name="Caverna" type="Area2D" parent="Saidas"]
+[node name="Caverna" type="Area2D" parent="Saidas" unique_id=1225175088]
 position = Vector2(2332.2, 555.7)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/caverna_lava.tscn"
 spawn_destino = "de_farol"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/Caverna"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Caverna" unique_id=483965129]
 shape = SubResource("Ret_2")
 
-[node name="PortaFarol" type="Area2D" parent="Saidas"]
+[node name="PortaFarol" type="Area2D" parent="Saidas" unique_id=1642585872]
 position = Vector2(1530, 815)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/farol_interior.tscn"
 spawn_destino = "da_passagem"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/PortaFarol"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/PortaFarol" unique_id=1427866318]
 shape = SubResource("Ret_3")
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=1542414182]
 
-[node name="inicio" type="Marker2D" parent="Spawns"]
+[node name="inicio" type="Marker2D" parent="Spawns" unique_id=584116833]
 position = Vector2(1530, 858)
 
-[node name="de_praca" type="Marker2D" parent="Spawns"]
+[node name="de_praca" type="Marker2D" parent="Spawns" unique_id=607802759]
 position = Vector2(237, 968)
 
-[node name="de_serra" type="Marker2D" parent="Spawns"]
+[node name="de_serra" type="Marker2D" parent="Spawns" unique_id=365040248]
 position = Vector2(1740.1, 100.2)
 
-[node name="de_caverna" type="Marker2D" parent="Spawns"]
+[node name="de_caverna" type="Marker2D" parent="Spawns" unique_id=1845772524]
 position = Vector2(2319.5, 655.9)
 
-[node name="de_interior_farol" type="Marker2D" parent="Spawns"]
+[node name="de_interior_farol" type="Marker2D" parent="Spawns" unique_id=909529101]
 position = Vector2(1530, 858)

@@ -23,6 +23,16 @@ var falas: Array = []
 var _perto := false
 var _balao: Node2D
 
+## Passeio: anda de um lado para o outro, até `passeio` pixels para a direita de onde
+## foi colocado (0 = fica parado). Usa a linha "de lado" da folha 5 x 3 (quadros 0 a 3).
+## Para quando o jogador chega perto ou durante diálogos.
+@export var passeio := 0.0
+@export var velocidade_passeio := 32.0
+var _origem := Vector2.ZERO
+var _sentido := 1.0
+var _pausa := 0.0
+var _tempo_passo := 0.0
+
 ## Respiração (leve sobe-e-desce da altura). Desligue para objetos ou estátuas.
 @export var respirar := true
 var _fase := randf() * TAU
@@ -36,6 +46,8 @@ func _ready() -> void:
 		return
 	if falas.is_empty() and roteiro != "":
 		falas = Roteiro.ler(roteiro)
+	_origem = position
+	_pausa = randf_range(0.5, 2.0)
 	_balao = _criar_balao()
 	_balao.visible = false
 	add_child(_balao)
@@ -49,6 +61,8 @@ func _process(_delta: float) -> void:
 	if jogador == null:
 		return
 	_perto = jogador.global_position.distance_to(global_position) < distancia_conversa
+	if passeio > 0.0:
+		_passear(_delta)
 	_balao.visible = _perto and not Dialogo.ocupado() and not Jogo.em_transicao
 	if _balao.visible:
 		_balao.position.y = -128.0 + sin(Time.get_ticks_msec() / 200.0) * 3.0
@@ -56,6 +70,26 @@ func _process(_delta: float) -> void:
 			and Input.is_action_just_pressed("interagir"):
 		_virar_para(jogador.global_position)
 		conversar()
+
+
+func _passear(delta: float) -> void:
+	if _perto or Dialogo.ocupado() or Jogo.em_transicao:
+		if sprite.frame >= sprite.hframes and sprite.frame < sprite.hframes + 4:
+			sprite.frame = 1 * sprite.hframes + 4   # parou no meio do passo: fica parado de lado
+		return
+	if _pausa > 0.0:
+		_pausa -= delta
+		sprite.frame = 1 * sprite.hframes + 4
+		return
+	position.x += _sentido * velocidade_passeio * delta
+	var fim := position.x - _origem.x
+	if (_sentido > 0.0 and fim >= passeio) or (_sentido < 0.0 and fim <= 0.0):
+		position.x = _origem.x + clampf(fim, 0.0, passeio)
+		_sentido = -_sentido
+		_pausa = randf_range(1.0, 3.0)
+	sprite.flip_h = _sentido > 0.0
+	_tempo_passo += delta
+	sprite.frame = 1 * sprite.hframes + int(_tempo_passo * 7.0) % 4
 
 
 func conversar() -> void:

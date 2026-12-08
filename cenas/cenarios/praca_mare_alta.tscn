@@ -1,13 +1,13 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene format=3 uid="uid://cwfpt471cgpnu"]
 
-[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_mare_alta_nova.png" id="2_fundo"]
+[ext_resource type="Script" uid="uid://bess6t4xp0gy3" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" uid="uid://7uavsyeocriy" path="res://assets/cenarios/praca_mare_alta_nova.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
-[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/lara_npc.tscn" id="6_lara"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/encapuzado.tscn" id="7_enc"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/gaivota_ladra.tscn" id="8_gaiv"]
-[ext_resource type="Script" path="res://scripts/evento_luta_praca.gd" id="9_luta"]
+[ext_resource type="Script" uid="uid://tid4jgbpwid6" path="res://scripts/evento_luta_praca.gd" id="9_luta"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(81, 202.5)
@@ -21,96 +21,97 @@ size = Vector2(222.8, 60.8)
 [sub_resource type="RectangleShape2D" id="Ret_3"]
 size = Vector2(121.5, 50.6)
 
-[node name="PracaMareAlta" type="Node2D"]
+[node name="PracaMareAlta" type="Node2D" unique_id=1774117446]
 script = ExtResource("1_cenario")
 nome_cenario = "Praça Maré Alta"
 
-[node name="Fundo" type="Sprite2D" parent="."]
+[node name="Fundo" type="Sprite2D" parent="." unique_id=739206584]
 texture_filter = 2
 scale = Vector2(1.66667, 1.66667)
 texture = ExtResource("2_fundo")
 centered = false
 
-[node name="Colisoes" type="StaticBody2D" parent="."]
+[node name="Colisoes" type="StaticBody2D" parent="." unique_id=1623874341]
 
-[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes" unique_id=455553957]
+position = Vector2(2, 2)
 build_mode = 1
-polygon = PackedVector2Array(50, 0, 75, 125, 150, 250, 287, 350, 375, 412, 412, 512, 525, 625, 656, 681, 662, 812, 800, 875, 875, 987, 1012, 987, 1025, 1175, 1115, 1195, 1120, 1390, 1250, 1390, 1255, 1195, 1500, 1185, 1519, 1325, 2037, 1475, 2087, 1425, 1812, 1300, 2560, 912, 2560, 812, 1625, 1162, 1575, 1150, 1650, 985, 1640, 840, 1590, 840, 1575, 765, 1450, 765, 1430, 830, 1335, 830, 1335, 920, 1050, 920, 1040, 800, 812, 787, 700, 737, 650, 562, 537, 537, 462, 475, 412, 375, 375, 250, 212, 125, 137, 0)
+polygon = PackedVector2Array(50, 0, 75, 125, 150, 250, 287, 350, 375, 412, 412, 512, 525, 625, 594, 736, 662, 812, 764, 919, 875, 987, 993, 1020, 1025, 1175, 1115, 1195, 1120, 1390, 1250, 1390, 1255, 1195, 1479, 1240, 1519, 1325, 1954, 1462, 2059, 1386, 1812, 1300, 2303, 1010, 2432, 940, 2560, 912, 2560, 812, 2094, 1026, 1687, 1240, 1582, 1203, 1674, 1145, 1781, 1082, 1718, 997, 1629, 919, 1794, 839, 1734, 804, 1601, 827, 1575, 765, 1450, 765, 1430, 830, 1335, 830, 1335, 920, 1050, 920, 1038, 778, 773, 810, 700, 737, 623, 607, 537, 537, 462, 475, 412, 375, 375, 250, 212, 125, 137, 0)
 
-[node name="Canteiro" type="CollisionPolygon2D" parent="Colisoes"]
-polygon = PackedVector2Array(1388, 1030, 1588, 1030, 1588, 1135, 1388, 1135)
+[node name="Canteiro" type="CollisionPolygon2D" parent="Colisoes" unique_id=863277533]
+polygon = PackedVector2Array(1368, 1102, 1440, 1049, 1524, 1024, 1584, 1069, 1594, 1102, 1475, 1139)
 
-[node name="Mundo" type="Node2D" parent="."]
+[node name="Mundo" type="Node2D" parent="." unique_id=36550634]
 y_sort_enabled = true
 
-[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+[node name="Jogador" parent="Mundo" unique_id=1533000347 instance=ExtResource("3_jogador")]
 position = Vector2(1378.2, 970.1)
 
-[node name="Lara" parent="Mundo" instance=ExtResource("6_lara")]
+[node name="Lara" parent="Mundo" unique_id=677785009 instance=ExtResource("6_lara")]
 position = Vector2(1200, 975)
 distancia_conversa = 0.0
 
-[node name="EncapuzadoA" parent="Mundo" instance=ExtResource("7_enc")]
+[node name="EncapuzadoA" parent="Mundo" unique_id=1697376827 instance=ExtResource("7_enc")]
 position = Vector2(1080, 950)
 luta_ao_encostar = false
 
-[node name="EncapuzadoB" parent="Mundo" instance=ExtResource("7_enc")]
+[node name="EncapuzadoB" parent="Mundo" unique_id=924302765 instance=ExtResource("7_enc")]
 position = Vector2(1140, 1075)
 luta_ao_encostar = false
 
-[node name="EncapuzadoC" parent="Mundo" instance=ExtResource("7_enc")]
+[node name="EncapuzadoC" parent="Mundo" unique_id=1644966648 instance=ExtResource("7_enc")]
 position = Vector2(1320, 965)
 luta_ao_encostar = false
 
-[node name="GaivotaPorto" parent="Mundo" instance=ExtResource("8_gaiv")]
+[node name="GaivotaPorto" parent="Mundo" unique_id=87549927 instance=ExtResource("8_gaiv")]
 position = Vector2(2060, 1180)
 raio = 170.0
 
-[node name="GaivotaPraca" parent="Mundo" instance=ExtResource("8_gaiv")]
+[node name="GaivotaPraca" parent="Mundo" unique_id=120414218 instance=ExtResource("8_gaiv")]
 position = Vector2(1640, 1040)
 raio = 110.0
 velocidade = -1.1
 
-[node name="Frente" type="Node2D" parent="."]
+[node name="Frente" type="Node2D" parent="." unique_id=1781451506]
 z_index = 10
 
-[node name="Eventos" type="Node2D" parent="."]
+[node name="Eventos" type="Node2D" parent="." unique_id=409020708]
 
-[node name="LutaDaLara" type="Node2D" parent="Eventos"]
+[node name="LutaDaLara" type="Node2D" parent="Eventos" unique_id=1381370823]
 script = ExtResource("9_luta")
 lara = NodePath("../../Mundo/Lara")
 encapuzados = Array[NodePath]([NodePath("../../Mundo/EncapuzadoA"), NodePath("../../Mundo/EncapuzadoB"), NodePath("../../Mundo/EncapuzadoC")])
 
-[node name="Saidas" type="Node2D" parent="."]
+[node name="Saidas" type="Node2D" parent="." unique_id=1164354085]
 
-[node name="PierLeste" type="Area2D" parent="Saidas"]
+[node name="PierLeste" type="Area2D" parent="Saidas" unique_id=488679453]
 position = Vector2(2521.5, 881)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/passagem_farol.tscn"
 spawn_destino = "de_praca"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/PierLeste"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/PierLeste" unique_id=950720630]
 shape = SubResource("Ret_0")
 
-[node name="PortaoSul" type="Area2D" parent="Saidas"]
+[node name="PortaoSul" type="Area2D" parent="Saidas" unique_id=1741056830]
 position = Vector2(1183.8, 1346.8)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/vale_cachoeiras.tscn"
 spawn_destino = "de_praca"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/PortaoSul"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/PortaoSul" unique_id=680530160]
 shape = SubResource("Ret_1")
 
-[node name="EstradaNorte" type="Area2D" parent="Saidas"]
+[node name="EstradaNorte" type="Area2D" parent="Saidas" unique_id=1271618606]
 position = Vector2(131.6, 30.4)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/campos_moinho.tscn"
 spawn_destino = "de_praca"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/EstradaNorte"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/EstradaNorte" unique_id=1177504854]
 shape = SubResource("Ret_2")
 
-[node name="PortaTorre" type="Area2D" parent="Saidas"]
+[node name="PortaTorre" type="Area2D" parent="Saidas" unique_id=47797169]
 position = Vector2(1473.4, 769.6)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/torre_interior.tscn"
@@ -118,22 +119,22 @@ spawn_destino = "da_praca"
 requer_flag = "prologo_luta_praca"
 aviso_bloqueado = "A porta da torre está trancada."
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/PortaTorre"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/PortaTorre" unique_id=1745889660]
 shape = SubResource("Ret_3")
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=921521622]
 
-[node name="inicio" type="Marker2D" parent="Spawns"]
+[node name="inicio" type="Marker2D" parent="Spawns" unique_id=1327869010]
 position = Vector2(1378.2, 970.1)
 
-[node name="de_farol" type="Marker2D" parent="Spawns"]
+[node name="de_farol" type="Marker2D" parent="Spawns" unique_id=1959738633]
 position = Vector2(2329.1, 967.1)
 
-[node name="de_vale" type="Marker2D" parent="Spawns"]
+[node name="de_vale" type="Marker2D" parent="Spawns" unique_id=1041101358]
 position = Vector2(1183.8, 1088.6)
 
-[node name="de_campos" type="Marker2D" parent="Spawns"]
+[node name="de_campos" type="Marker2D" parent="Spawns" unique_id=2098629036]
 position = Vector2(303.8, 256.2)
 
-[node name="de_torre" type="Marker2D" parent="Spawns"]
+[node name="de_torre" type="Marker2D" parent="Spawns" unique_id=2016769856]
 position = Vector2(1478.5, 870.9)
