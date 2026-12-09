@@ -85,6 +85,8 @@ func _sprite(tex: Texture2D, pos: Vector2, quadro: int) -> Sprite2D:
 	s.frame = quadro * 5 + 4
 	s.offset = Vector2(0, -50)
 	s.position = pos
+	# mesmo tamanho dos outros personagens deste cenário
+	s.scale = Vector2.ONE * float(get_tree().current_scene.get("escala_personagens"))
 	get_tree().current_scene.get_node("Mundo").add_child.call_deferred(s)
 	return s
 

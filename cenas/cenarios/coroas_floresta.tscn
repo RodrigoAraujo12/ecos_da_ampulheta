@@ -71,15 +71,15 @@ pivo_base = Vector2(36, 14)
 mensagem = "* Ren puxa a alavanca. Bem no alto, perto do elevador, os cipós se recolhem."
 
 [node name="PortaoEscada" type="StaticBody2D" parent="Mundo"]
-position = Vector2(490, 378)
+position = Vector2(494, 378)
 script = ExtResource("9_portao")
-tamanho = Vector2(64, 16)
+tamanho = Vector2(46, 16)
 id_flag = "floresta_alavanca_1"
 
 [node name="PortaoAlto" type="StaticBody2D" parent="Mundo"]
-position = Vector2(662, 184)
+position = Vector2(678, 183)
 script = ExtResource("9_portao")
-tamanho = Vector2(60, 16)
+tamanho = Vector2(38, 14)
 id_flag = "floresta_alavanca_2"
 
 [node name="Batedor1" parent="Mundo" instance=ExtResource("10_vaerin")]

@@ -3,7 +3,7 @@ extends StaticBody2D
 ## Quando a flag `id_flag` fica verdadeira, os cipós se abrem num arco e somem.
 
 const TEXTURA := preload("res://assets/objetos/portao_cipo.png")
-const QUADRO := Vector2(84, 51)
+const QUADRO := Vector2(168, 101)
 
 @export var tamanho := Vector2(60, 30)
 @export var id_flag := ""
@@ -28,10 +28,12 @@ func _ready() -> void:
 	_spr.region_rect = Rect2(Vector2.ZERO, QUADRO)
 	_spr.centered = false
 	_spr.offset = Vector2(-QUADRO.x / 2.0, -QUADRO.y)
-	var esc := tamanho.x * 1.2 / QUADRO.x
+	var esc := tamanho.x * 1.3 / QUADRO.x
 	_spr.scale = Vector2(esc, esc)
-	_spr.position = Vector2(0, 4)
+	_spr.position = Vector2(0, 3)
+	_spr.modulate = Color(0.9, 0.9, 0.85)   # um pouco mais escuro, para assentar no cenário
 	add_child(_spr)
+	queue_redraw()
 	z_index = 1
 
 
@@ -40,8 +42,16 @@ func _process(_delta: float) -> void:
 		_abrir()
 
 
+func _draw() -> void:
+	# sombra no chão, embaixo dos cipós
+	if not _abrindo:
+		draw_set_transform(Vector2(0, 1), 0.0, Vector2(1.0, 0.28))
+		draw_circle(Vector2.ZERO, tamanho.x * 0.62, Color(0, 0, 0, 0.28))
+
+
 func _abrir() -> void:
 	_abrindo = true
+	queue_redraw()
 	_spr.region_rect = Rect2(Vector2(QUADRO.x, 0), QUADRO)
 	var t := create_tween()
 	t.tween_interval(0.35)
