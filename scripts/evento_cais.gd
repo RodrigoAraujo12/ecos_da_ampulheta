@@ -70,7 +70,9 @@ func _ready() -> void:
 	_noite.color = Color(0.62, 0.58, 0.78)
 	get_parent().add_child.call_deferred(_noite)
 	_fogo = FogueiraAnimada.new()
-	_fogo.scale = Vector2.ONE * 0.85
+	# alinhada em cima da fogueira pintada no cenário (base do círculo em 484, 286)
+	_fogo.scale = Vector2.ONE * 0.8
+	_fogo.position = Vector2(-1, 18)
 	add_child(_fogo)
 	_criar_barqueiro.call_deferred()
 	if Jogo.flags.get("ato1_fim", false):
