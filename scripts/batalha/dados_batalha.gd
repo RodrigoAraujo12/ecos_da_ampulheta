@@ -223,7 +223,7 @@ const INIMIGOS := {
 		"pv": 60, "pm": 0, "forca": 8, "magia": 2, "defesa": 9, "resistencia": 4,
 		"velocidade": 8, "sorte": 3, "arma": 5, "precisao": 90, "evasao": 3,
 		"xp": 14, "ouro": 18, "pt": 2, "itens": {"tonico": 0.3, "placa_enferrujada": 0.4},
-		"folha": "res://assets/monstros/encapuzado_batalha.png", "quadros": 4,
+		"folha": "res://assets/monstros/guarda_vellmor_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
 	},
 	# ---------------- Futuro Parado (Ato I, Parte 2)

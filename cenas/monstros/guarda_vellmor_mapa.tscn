@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/encapuzado.gd" id="1_enc"]
-[ext_resource type="Texture2D" path="res://assets/personagens/soldado_coroas_andar.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/personagens/guarda_vellmor_andar.png" id="2_tex"]
 
 [sub_resource type="CircleShape2D" id="Circulo_pes"]
 radius = 16.0
@@ -16,7 +16,6 @@ raio_perseguir = 150.0
 velocidade_perseguir = 85.0
 
 [node name="Sprite" type="Sprite2D" parent="."]
-modulate = Color(0.8, 0.85, 1, 1)
 texture = ExtResource("2_tex")
 offset = Vector2(0, -62)
 hframes = 5

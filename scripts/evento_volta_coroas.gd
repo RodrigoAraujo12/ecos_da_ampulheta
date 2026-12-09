@@ -6,6 +6,7 @@ extends Node2D
 ## Opcional: a Ana, irmã do Tobias, na tenda (ato1_ana; dá 2 Tônicos).
 
 const TEX_TOBIAS := preload("res://assets/personagens/tobias_andar.png")
+const TEX_ANA := preload("res://assets/personagens/ana_andar.png")
 const NPC_CENA := preload("res://cenas/personagens/camponesa.tscn")
 const NPC_TOBIAS := preload("res://cenas/personagens/pescador.tscn")
 const CENA_FLORESTA := "res://cenas/cenarios/coroas_floresta.tscn"
@@ -102,7 +103,7 @@ func _criar_ana() -> void:
 	get_tree().current_scene.get_node("Mundo").add_child(ana)
 	var s := ana.get_node_or_null("Sprite") as Sprite2D
 	if s:
-		s.modulate = Color(0.95, 0.88, 1.0)   # provisório: avental diferente da camponesa
+		s.texture = TEX_ANA
 
 
 func _criar_tobias_npc(pos: Vector2) -> Node2D:

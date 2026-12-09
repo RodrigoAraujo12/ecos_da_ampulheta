@@ -7,7 +7,7 @@ extends Node2D
 
 const TEX_IARA := preload("res://assets/personagens/lara_voss_andar.png")
 const TEX_TOBIAS := preload("res://assets/personagens/tobias_andar.png")
-const TEX_GUARDA := preload("res://assets/personagens/soldado_coroas_andar.png")
+const TEX_GUARDA := preload("res://assets/personagens/guarda_vellmor_andar.png")
 const TEX_DORN := "res://assets/personagens/dorn_andar.png"
 const TEX_DORN_PROVISORIO := preload("res://assets/personagens/abade_andar.png")
 const JURADOS := [

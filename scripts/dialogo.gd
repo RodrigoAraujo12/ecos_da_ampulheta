@@ -34,6 +34,10 @@ const RETRATOS := {
 	"Criança Vaerin": "res://assets/retratos/vaerin.png",
 	"Vaerin cego": "res://assets/retratos/vaerin.png",
 	"Barqueiro": "res://assets/retratos/barqueiro.png",
+	"Chanceler Dorn": "res://assets/retratos/dorn.png",
+	"Dorn": "res://assets/retratos/dorn.png",
+	"Ana": "res://assets/retratos/ana.png",
+	"Lis": "res://assets/retratos/lis.png",
 }
 const LETRAS_POR_SEGUNDO := 45.0
 
