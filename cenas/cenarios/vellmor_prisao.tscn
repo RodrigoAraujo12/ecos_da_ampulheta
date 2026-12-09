@@ -1,84 +1,111 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cdm38bsjjptm2"]
 
-[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/vellmor_prisao.png" id="2_fundo"]
+[ext_resource type="Script" uid="uid://bess6t4xp0gy3" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" uid="uid://dsvxklcahwho5" path="res://assets/cenarios/vellmor_prisao.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
-[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/guarda_vellmor_mapa.tscn" id="5_guarda"]
-[ext_resource type="Script" path="res://scripts/evento_prisao.gd" id="6_prisao"]
-[ext_resource type="Script" path="res://scripts/ponto_salvar.gd" id="7_salvar"]
+[ext_resource type="Script" uid="uid://dvtcoeukkjcay" path="res://scripts/evento_prisao.gd" id="6_prisao"]
+[ext_resource type="Script" uid="uid://mthqevhmh3ve" path="res://scripts/ponto_salvar.gd" id="7_salvar"]
+[ext_resource type="Texture2D" path="res://assets/objetos/cela_grades.png" id="8_grades"]
+[ext_resource type="Texture2D" path="res://assets/objetos/cela_porta.png" id="9_porta"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Porta"]
 size = Vector2(77, 21.2)
 
-[node name="VellmorPrisao" type="Node2D"]
+[sub_resource type="SegmentShape2D" id="Seg_Tranca"]
+a = Vector2(148, 428.5)
+b = Vector2(193, 428.5)
+
+[node name="VellmorPrisao" type="Node2D" unique_id=1812744834]
 script = ExtResource("1_cenario")
 nome_cenario = "Prisão de Vellmor"
 zoom_camera = 1.99
-escala_personagens = 0.7
 musica = "ninar"
+escala_personagens = 0.7
 
-[node name="Fundo" type="Sprite2D" parent="."]
+[node name="Fundo" type="Sprite2D" parent="." unique_id=2033213767]
 texture_filter = 2
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
 centered = false
 
-[node name="Colisoes" type="StaticBody2D" parent="."]
+[node name="Colisoes" type="StaticBody2D" parent="." unique_id=97891959]
 
-[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes" unique_id=448325504]
 build_mode = 1
-polygon = PackedVector2Array(423.5, 517.0, 423.5, 451.0, 236.5, 445.5, 233.2, 330.0, 247.5, 176.0, 379.5, 176.0, 385.0, 104.5, 313.5, 110.0, 319.0, 66.0, 610.5, 66.0, 616.0, 110.0, 544.5, 104.5, 550.0, 176.0, 676.5, 176.0, 693.0, 330.0, 690.8, 445.5, 500.5, 451.0, 500.5, 517.0)
+polygon = PackedVector2Array(411, 517, 412, 455, 47, 460, 48, 430, 150, 430, 150, 427, 68, 427, 68, 385, 205, 385, 205, 427, 191, 427, 191, 430, 226, 430, 226, 419, 233.2, 330, 53, 327, 62, 293, 234, 298, 237, 225, 77, 219, 93, 186, 238, 186, 247, 153, 390, 152, 394, 108, 313.5, 110, 319, 66, 610.5, 66, 616, 110, 542, 108, 540, 154, 671, 152, 672, 181, 832, 182, 847, 221, 678.08624, 217.99072, 687, 301, 863, 299, 877, 336, 687, 340, 693, 428, 874, 428, 875, 457, 516, 458, 513, 516)
 
-[node name="Guarita" type="CollisionPolygon2D" parent="Colisoes"]
-polygon = PackedVector2Array(330.0, 189.2, 594.0, 189.2, 594.0, 387.2, 330.0, 387.2)
+[node name="Guarita" type="CollisionPolygon2D" parent="Colisoes" unique_id=330867791]
+polygon = PackedVector2Array(333, 211, 372, 192, 560, 190, 592, 207, 588, 367, 546, 400, 379, 400, 330, 374)
 
-[node name="Mundo" type="Node2D" parent="."]
+[node name="TrancaCela" type="StaticBody2D" parent="."]
+
+[node name="Forma" type="CollisionShape2D" parent="TrancaCela"]
+shape = SubResource("Seg_Tranca")
+
+[node name="Mundo" type="Node2D" parent="." unique_id=253531920]
 y_sort_enabled = true
 
-[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
-position = Vector2(240, 372)
+[node name="Jogador" parent="Mundo" unique_id=454716684 instance=ExtResource("3_jogador")]
+position = Vector2(165, 412)
 
-[node name="GuardaEsquerda" parent="Mundo" instance=ExtResource("5_guarda")]
+[node name="GradesCela" type="Sprite2D" parent="Mundo"]
+texture_filter = 2
+position = Vector2(46.2, 438)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("8_grades")
+centered = false
+offset = Vector2(0, -194.4)
+
+[node name="PortaCela" type="Sprite2D" parent="Mundo"]
+texture_filter = 2
+position = Vector2(190.3, 438.5)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("9_porta")
+centered = false
+offset = Vector2(-78, -177.3)
+
+[node name="GuardaEsquerda" parent="Mundo" unique_id=1458356687 instance=ExtResource("5_guarda")]
 position = Vector2(286, 262)
 id_flag = "prisao_guarda_e"
 
-[node name="GuardaDireita" parent="Mundo" instance=ExtResource("5_guarda")]
+[node name="GuardaDireita" parent="Mundo" unique_id=647818225 instance=ExtResource("5_guarda")]
 position = Vector2(640, 262)
 id_flag = "prisao_guarda_d"
 
-[node name="GuardaBaixo" parent="Mundo" instance=ExtResource("5_guarda")]
+[node name="GuardaBaixo" parent="Mundo" unique_id=1457103324 instance=ExtResource("5_guarda")]
 position = Vector2(600, 425)
 id_flag = "prisao_guarda_b"
 
-[node name="Cama" type="Node2D" parent="Mundo"]
-position = Vector2(225, 395)
+[node name="Cama" type="Node2D" parent="Mundo" unique_id=1537759071]
+position = Vector2(110, 405)
 script = ExtResource("7_salvar")
 mensagem = "* Uma cama de palha que pica. Ren descansa um pouco. PV e PM recuperados."
 
-[node name="Frente" type="Node2D" parent="."]
+[node name="Frente" type="Node2D" parent="." unique_id=1415145744]
 z_index = 10
 
-[node name="Eventos" type="Node2D" parent="."]
+[node name="Eventos" type="Node2D" parent="." unique_id=874364445]
 
-[node name="Prisao" type="Node2D" parent="Eventos"]
+[node name="Prisao" type="Node2D" parent="Eventos" unique_id=5347265]
 script = ExtResource("6_prisao")
 
-[node name="Saidas" type="Node2D" parent="."]
+[node name="Saidas" type="Node2D" parent="." unique_id=160688057]
 
-[node name="Portao" type="Area2D" parent="Saidas"]
+[node name="Portao" type="Area2D" parent="Saidas" unique_id=1016419024]
 position = Vector2(462, 505)
 script = ExtResource("4_saida")
 requer_flag = "nunca"
 aviso_bloqueado = "O portão da prisão está trancado por fora."
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/Portao"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Portao" unique_id=137423958]
 shape = SubResource("Ret_Porta")
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=1909526988]
 
-[node name="inicio" type="Marker2D" parent="Spawns"]
-position = Vector2(240, 372)
+[node name="inicio" type="Marker2D" parent="Spawns" unique_id=625985576]
+position = Vector2(165, 412)
 
-[node name="cela" type="Marker2D" parent="Spawns"]
-position = Vector2(240, 372)
+[node name="cela" type="Marker2D" parent="Spawns" unique_id=1636058287]
+position = Vector2(165, 412)

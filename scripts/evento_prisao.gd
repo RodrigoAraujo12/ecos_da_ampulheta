@@ -65,6 +65,9 @@ var _avisou_gabinete := false
 
 
 func _ready() -> void:
+	# a porta da cela só fica trancada enquanto o Ren está preso (depois do julgamento)
+	if Jogo.flags.get("ato1_cela", false) or not Jogo.flags.get("ato1_julgamento", false):
+		_abrir_porta(false)
 	if not Jogo.flags.get("ato1_julgamento", false) or Jogo.flags.get("ato1_gabinete", false):
 		set_process(false)
 		return
@@ -84,6 +87,27 @@ func _criar_despensa() -> void:
 	get_tree().current_scene.get_node("Mundo").add_child.call_deferred(b)
 
 
+## Grade da porta da cela: gira na dobradiça da direita e solta a passagem.
+func _abrir_porta(animar: bool) -> void:
+	var cena := get_tree().current_scene
+	var tranca := cena.get_node_or_null("TrancaCela")
+	if tranca:
+		tranca.queue_free()
+	var porta := cena.get_node_or_null("Mundo/PortaCela") as Sprite2D
+	if porta == null:
+		return
+	var aberta := Vector2(0.14, 0.55)
+	if not animar:
+		porta.scale = aberta
+		porta.modulate = Color(0.8, 0.8, 0.8)
+		return
+	Som.efeito("golpe", -12.0)
+	var t := create_tween().set_parallel()
+	t.tween_property(porta, "scale", aberta, 0.5).set_trans(Tween.TRANS_SINE)
+	t.tween_property(porta, "modulate", Color(0.8, 0.8, 0.8), 0.5)
+	await t.finished
+
+
 func _cela() -> void:
 	_rodando = true
 	await get_tree().process_frame
@@ -93,6 +117,7 @@ func _cela() -> void:
 		await get_tree().process_frame
 	await Dialogo.falar(Roteiro.ler(CELA))
 	Som.efeito("confirmar")
+	await _abrir_porta(true)
 	Jogo.flags["ato1_cela"] = true
 	if int(Jogo.flags.get("julgamento_votos", 0)) >= 4:
 		await Dialogo.falar(Roteiro.ler(CARCEREIRO))
