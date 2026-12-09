@@ -7,6 +7,7 @@ extends Node2D
 const NPC_CENA := preload("res://cenas/personagens/pescador.tscn")
 const TEX_VAERIN := preload("res://assets/monstros/vaerin_andar.png")
 const TEX_TOBIAS := preload("res://assets/personagens/tobias_andar.png")
+const TEX_HOELA := preload("res://assets/personagens/hoela_andar.png")
 const CENA_ABADE := preload("res://cenas/personagens/abade_mapa.tscn")
 const CENA_CAPITAO := preload("res://cenas/personagens/capitao.tscn")
 const CENA_CAIS := "res://cenas/cenarios/cais_entre_horas.tscn"
@@ -100,7 +101,7 @@ func _criar_cena() -> void:
 	for p in [Vector2(270, 215), Vector2(650, 215), Vector2(300, 300), Vector2(620, 300)]:
 		var g := _novo_npc("Guarda%d" % int(p.x), "Vaerin", TEX_VAERIN, p)
 		g.set("roteiro", "Vaerin: A Rainha está ouvindo. Fale com ela, não comigo.")
-	_hoela = _novo_npc("Hoela", "Hoela", TEX_VAERIN, POS_TRONO, 1.25, Color(1.25, 1.22, 1.15))
+	_hoela = _novo_npc("Hoela", "Hoela", TEX_HOELA, POS_TRONO)
 	_hoela.set("roteiro", HOELA_DEPOIS)
 	if not Jogo.flags.get("ato1_hoela_prova", false):
 		_hoela.set("roteiro", "")
