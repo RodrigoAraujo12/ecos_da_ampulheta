@@ -1012,14 +1012,36 @@ func _vez_do_inimigo(e: Combatente) -> void:
 				await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Sombra"))
 				await e.voltar()
 		_:
-			await _avisar("%s ataca!" % e.nome, 0.35)
-			await e.avancar(alvo)
-			await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, e.ficha.get("elemento", "")))
-			await e.voltar()
+			if not e.ficha.get("chefe", false) and randf() < CHANCE_MAGIA_INIMIGO:
+				await _magia_do_inimigo(e, alvo)
+			else:
+				await _avisar("%s ataca!" % e.nome, 0.35)
+				await e.avancar(alvo)
+				await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, e.ficha.get("elemento", "")))
+				await e.voltar()
 
 	if not acabou:
 		await _fim_do_turno(e)
 	acao_em_andamento = false
+
+
+## Inimigos comuns também lançam magia do próprio elemento (sem gastar PM).
+const CHANCE_MAGIA_INIMIGO := 0.35
+const MAGIA_DO_ELEMENTO := {
+	"Fogo": "Brasa", "Água": "Jato d'Água", "Vento": "Rajada", "Terra": "Pedrada",
+	"Raio": "Faísca", "Luz": "Clarão", "Sombra": "Sombra Fria",
+}
+
+func _magia_do_inimigo(e: Combatente, alvo: Combatente) -> void:
+	var elemento: String = e.ficha.get("elemento", "Sombra")
+	var nome_magia: String = MAGIA_DO_ELEMENTO.get(elemento, "Magia")
+	if e.ficha.has("q_magia"):
+		e.sprite.frame = int(e.ficha["q_magia"])
+	await _avisar("%s usa %s!" % [e.nome, nome_magia], 0.5)
+	Som.efeito("magia")
+	await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 10.0 + e.atributo("magia") * 0.5, elemento))
+	_pintar_campo(elemento)
+	e.sprite.frame = int(e.ficha.get("q_parado", 0))
 
 
 func _turno_pendulo(e: Combatente, alvo: Combatente) -> void:

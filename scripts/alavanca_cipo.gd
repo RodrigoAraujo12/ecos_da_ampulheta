@@ -1,18 +1,24 @@
 extends Node2D
 ## Alavanca de cipó da Floresta dos Ninhos. Z perto dela: puxa e guarda `id_flag`
-## (os portões de cipó com a mesma flag se abrem). `desenhar` = desenha a alavanca por código
-## (quando o cenário não tem uma pintada). `emperrada` = só mostra a `mensagem`.
+## (os portões de cipó com a mesma flag se abrem). A haste é uma figura recortada do
+## próprio cenário (`haste`, girando em `pivo_haste`); ao puxar, ela tomba para o outro lado.
+## `base` = caixa da alavanca, para quando o cenário não tem uma pintada.
+## `emperrada` = só balança e mostra a `mensagem`.
 
 const Npc := preload("res://scripts/npc.gd")
 
 @export var id_flag := ""
-@export var desenhar := false
 @export var emperrada := false
 @export var distancia := 60.0
 @export_multiline var mensagem := "* Ren puxa a alavanca. Lá em cima, alguma coisa range e cai."
+@export var haste: Texture2D
+@export var pivo_haste := Vector2.ZERO
+@export var base: Texture2D
+@export var pivo_base := Vector2.ZERO
+@export var escala := 0.55
 
 var _balao: Node2D
-var _angulo := -0.6
+var _haste: Sprite2D
 
 
 func _ready() -> void:
@@ -20,8 +26,22 @@ func _ready() -> void:
 	_balao.visible = false
 	_balao.position = Vector2(0, -52)
 	add_child(_balao)
-	if id_flag != "" and Jogo.flags.get(id_flag, false):
-		_angulo = 0.6
+	if base:
+		var b := Sprite2D.new()
+		b.texture = base
+		b.centered = false
+		b.offset = -pivo_base
+		b.scale = Vector2.ONE * escala
+		add_child(b)
+	if haste:
+		_haste = Sprite2D.new()
+		_haste.texture = haste
+		_haste.centered = false
+		_haste.offset = -pivo_haste
+		_haste.scale = Vector2.ONE * escala
+		add_child(_haste)
+		if id_flag != "" and Jogo.flags.get(id_flag, false):
+			_haste.scale.x = -escala
 
 
 func _process(_delta: float) -> void:
@@ -36,26 +56,27 @@ func _process(_delta: float) -> void:
 
 
 func _puxar() -> void:
-	if emperrada:
-		await Dialogo.falar(Roteiro.ler(mensagem))
-		return
 	set_process(false)
 	_balao.visible = false
+	if emperrada:
+		# força, mas não vai: a haste só treme
+		Som.efeito("golpe", -12.0)
+		if _haste:
+			var t := create_tween()
+			for i in 3:
+				t.tween_property(_haste, "rotation", -0.12, 0.06)
+				t.tween_property(_haste, "rotation", 0.06, 0.06)
+			t.tween_property(_haste, "rotation", 0.0, 0.06)
+			await t.finished
+		await Dialogo.falar(Roteiro.ler(mensagem))
+		set_process(true)
+		return
 	Som.efeito("golpe", -6.0)
-	var t := create_tween()
-	t.tween_method(func(v: float): _angulo = v; queue_redraw(), -0.6, 0.6, 0.25)
-	await t.finished
+	if _haste:
+		var t := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_property(_haste, "scale:x", -escala, 0.35)
+		await t.finished
 	if id_flag != "":
 		Jogo.flags[id_flag] = true
 	await Dialogo.falar(Roteiro.ler(mensagem))
 	set_process(true)
-
-
-func _draw() -> void:
-	if not desenhar:
-		return
-	draw_rect(Rect2(-12, -8, 24, 10), Color("6b4a2b"))
-	draw_rect(Rect2(-12, -8, 24, 3), Color("8a6440"))
-	var ponta := Vector2(sin(_angulo), -cos(_angulo)) * 26.0 + Vector2(0, -6)
-	draw_line(Vector2(0, -6), ponta, Color("4a3520"), 4.0)
-	draw_circle(ponta, 4.0, Color("c0392b"))

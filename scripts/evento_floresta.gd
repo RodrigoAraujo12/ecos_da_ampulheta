@@ -9,6 +9,7 @@ const TEX_VAERIN := preload("res://assets/monstros/vaerin_andar.png")
 const CENA_NINHO := "res://cenas/cenarios/coroas_ninho_mae.tscn"
 
 const POS_ELEVADOR := Vector2(805, 162)
+const POS_GAIOLA := Vector2(815, 150)   # chão da gaiola pintada no cenário
 
 const CHEGADA := """
 * Árvores do tamanho de torres. Casas redondas de galhos presas nos troncos.
@@ -111,5 +112,29 @@ func _elevador() -> void:
 	Jogo.em_transicao = true
 	await Dialogo.falar(Roteiro.ler(ELEVADOR))
 	Jogo.flags["ato1_floresta_presos"] = true
+	await _subir_elevador()
 	Jogo.em_transicao = false
 	Jogo.trocar_cenario(CENA_NINHO, "entrada")
+
+
+## O grupo entra na gaiola do elevador e sobe para a copa (some no alto).
+func _subir_elevador() -> void:
+	var grupo: Array = []
+	var j := get_tree().get_first_node_in_group("jogador") as Node2D
+	if j:
+		grupo.append(j)
+	for s in get_tree().get_nodes_in_group("equipe"):
+		if s is Node2D and not grupo.has(s):
+			grupo.append(s)
+	var t := create_tween().set_parallel()
+	for i in grupo.size():
+		var alvo := POS_GAIOLA + Vector2((i - (grupo.size() - 1) / 2.0) * 10.0, 0)
+		t.tween_property(grupo[i], "global_position", alvo, 0.5)
+	await t.finished
+	Som.efeito("golpe", -10.0)
+	await Dialogo.falar([{"texto": "* O elevador de cipó range... e começa a subir, até a copa mais alta."}])
+	var t2 := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	for n in grupo:
+		t2.tween_property(n, "global_position:y", (n as Node2D).global_position.y - 160.0, 1.6)
+		t2.tween_property(n, "modulate:a", 0.0, 1.6)
+	await t2.finished

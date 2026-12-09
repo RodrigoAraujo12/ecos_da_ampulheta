@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://scripts/bau.gd" id="7_bau"]
 [ext_resource type="Script" path="res://scripts/alavanca_cipo.gd" id="8_alavanca"]
 [ext_resource type="Script" path="res://scripts/portao_cipo.gd" id="9_portao"]
+[ext_resource type="Texture2D" path="res://assets/objetos/alavanca_haste.png" id="13_haste"]
+[ext_resource type="Texture2D" path="res://assets/objetos/alavanca_haste_2.png" id="14_haste2"]
+[ext_resource type="Texture2D" path="res://assets/objetos/alavanca_base.png" id="15_base"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/vaerin_mapa.tscn" id="10_vaerin"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/javali_musgo_mapa.tscn" id="11_javali"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/espinho_pardal_mapa.tscn" id="12_pardal"]
@@ -41,14 +44,18 @@ y_sort_enabled = true
 position = Vector2(60, 495)
 
 [node name="Alavanca1" type="Node2D" parent="Mundo"]
-position = Vector2(323, 412)
+position = Vector2(323.95, 406.45)
 script = ExtResource("8_alavanca")
+haste = ExtResource("13_haste")
+pivo_haste = Vector2(6, 50)
 id_flag = "floresta_alavanca_1"
 mensagem = "* Ren puxa a alavanca de cipó. Lá na escada, os cipós sobem enrolando, como uma cortina."
 
 [node name="Alavanca2" type="Node2D" parent="Mundo"]
-position = Vector2(362, 410)
+position = Vector2(361.35, 407)
 script = ExtResource("8_alavanca")
+haste = ExtResource("14_haste2")
+pivo_haste = Vector2(6, 51)
 emperrada = true
 mensagem = "* Esta não se mexe. A corda dela sobe pela árvore até lá em cima.
 Kiro: Hipótese: existe uma segunda alavanca mais acima na trilha."
@@ -57,7 +64,10 @@ Kiro: Hipótese: existe uma segunda alavanca mais acima na trilha."
 position = Vector2(556, 270)
 script = ExtResource("8_alavanca")
 id_flag = "floresta_alavanca_2"
-desenhar = true
+haste = ExtResource("13_haste")
+pivo_haste = Vector2(6, 50)
+base = ExtResource("15_base")
+pivo_base = Vector2(36, 14)
 mensagem = "* Ren puxa a alavanca. Bem no alto, perto do elevador, os cipós se recolhem."
 
 [node name="PortaoEscada" type="StaticBody2D" parent="Mundo"]
