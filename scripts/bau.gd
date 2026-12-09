@@ -14,7 +14,16 @@ var _balao: Node2D
 var _sprite: Sprite2D
 
 
+## Tamanho do baú em relação aos personagens do cenário (escala_personagens).
+const TAMANHO := 0.75
+
+
 func _ready() -> void:
+	var cena := get_tree().current_scene
+	var esc := 1.0
+	if cena and "escala_personagens" in cena:
+		esc = float(cena.escala_personagens)
+	scale = Vector2.ONE * esc * TAMANHO
 	_sprite = Sprite2D.new()
 	_sprite.texture = FOLHA
 	_sprite.hframes = 2

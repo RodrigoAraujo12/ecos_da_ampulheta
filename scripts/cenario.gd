@@ -30,7 +30,7 @@ static func _membro_ativo(flag: String) -> bool:
 ## Tamanho dos personagens neste cenário (1 = normal). Use menos de 1 em salas cuja arte
 ## foi desenhada "maior" (Catedral, Sala do trono...), para o Ren não ficar gigante perto
 ## dos bancos e das portas. Vale para o Ren, a equipe, NPCs e inimigos dentro de Mundo.
-@export_range(0.4, 1.5, 0.01) var escala_personagens := 1.0
+@export_range(0.3, 1.5, 0.01) var escala_personagens := 1.0
 
 ## Scripts de quem é personagem (os outros filhos de Mundo, como baús e pêndulos, não mudam).
 const SCRIPTS_PERSONAGEM := ["jogador.gd", "encapuzado.gd", "npc.gd", "seguidor.gd",
