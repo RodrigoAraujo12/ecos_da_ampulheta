@@ -39,6 +39,8 @@ var _tempo_passo := 0.0
 @export var respirar := true
 ## Estátua do Futuro Parado: cinza, não respira e não se vira para o Ren.
 @export var estatua := false
+## Sem boneco: só um ponto de conversa (terminal, placa, objeto pintado no fundo).
+@export var invisivel := false
 var _fase := randf() * TAU
 
 @onready var sprite: Sprite2D = $Sprite
@@ -48,6 +50,8 @@ func _ready() -> void:
 	if some_com_flag != "" and Jogo.flags.get(some_com_flag, false):
 		queue_free()
 		return
+	if invisivel:
+		sprite.visible = false
 	if falas.is_empty() and roteiro != "":
 		falas = Roteiro.ler(roteiro)
 	if estatua:
