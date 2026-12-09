@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/coroas_ninho_mae.png" id="2_fundo"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
+[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" path="res://scripts/evento_ninho.gd" id="5_evento"]
+
+[sub_resource type="RectangleShape2D" id="Ret_Escada"]
+size = Vector2(52, 14)
+
+[node name="CoroasNinhoMae" type="Node2D"]
+script = ExtResource("1_cenario")
+nome_cenario = "Ninho-Mãe"
+zoom_camera = 1.99
+escala_personagens = 0.7
+
+[node name="Fundo" type="Sprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("2_fundo")
+centered = false
+
+[node name="Colisoes" type="StaticBody2D" parent="."]
+
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+build_mode = 1
+polygon = PackedVector2Array(484, 328, 484, 352, 432, 352, 432, 328, 429, 329, 398, 327, 369, 324, 341, 320, 315, 314, 292, 307, 271, 299, 254, 291, 240, 282, 230, 272, 224, 262, 222, 252, 224, 242, 230, 232, 240, 222, 254, 213, 271, 205, 292, 197, 315, 190, 341, 184, 369, 180, 398, 177, 429, 175, 460, 174, 491, 175, 522, 177, 551, 180, 579, 184, 605, 190, 628, 197, 649, 205, 666, 213, 680, 222, 690, 232, 696, 242, 698, 252, 696, 262, 690, 272, 680, 282, 666, 291, 649, 299, 628, 307, 605, 314, 579, 320, 551, 324, 522, 327, 491, 329)
+
+[node name="Mundo" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+position = Vector2(457, 318)
+
+[node name="Frente" type="Node2D" parent="."]
+z_index = 10
+
+[node name="Eventos" type="Node2D" parent="."]
+
+[node name="Ninho" type="Node2D" parent="Eventos"]
+script = ExtResource("5_evento")
+
+[node name="Saidas" type="Node2D" parent="."]
+
+[node name="Escada" type="Area2D" parent="Saidas"]
+position = Vector2(458, 348)
+script = ExtResource("4_saida")
+cena_destino = "res://cenas/cenarios/coroas_floresta.tscn"
+spawn_destino = "do_ninho"
+requer_flag = "ato1_tregua"
+aviso_bloqueado = "Os guardas Vaerin fecham a escada de cipó."
+mostrar_brilho = false
+
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Escada"]
+shape = SubResource("Ret_Escada")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="inicio" type="Marker2D" parent="Spawns"]
+position = Vector2(457, 318)
+
+[node name="entrada" type="Marker2D" parent="Spawns"]
+position = Vector2(457, 318)

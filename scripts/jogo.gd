@@ -12,6 +12,7 @@ const GRUPO_INICIAL := {
 	"lara": {"nivel": 1, "xp": 0, "pv": -1, "pm": -1},
 	"tobias": {"nivel": 4, "xp": 0, "pv": -1, "pm": -1},  # entra no Ato I já no nível 4
 	"kiro": {"nivel": 5, "xp": 0, "pv": -1, "pm": -1},    # acorda no Domo (Ato I, Parte 2) no nível 5
+	"hoela": {"nivel": 8, "xp": 0, "pv": -1, "pm": -1},   # só convidada (luta contra o Abade no Ninho-Mãe)
 }
 const ITENS_INICIAIS := {"tonico": 3, "eter": 1, "luvas_de_couro": 1}
 ## O que cada herói começa usando (partes: arma, armadura, capacete, acessorio; "" = nada).
@@ -441,6 +442,8 @@ func grupo_em_batalha(convidados: Array = []) -> Array:
 		ids.append("tobias")
 	if na_equipe("kiro") or convidados.has("kiro"):
 		ids.append("kiro")
+	if convidados.has("hoela"):
+		ids.append("hoela")
 	return ids
 
 

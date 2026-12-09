@@ -30,6 +30,10 @@ const RETRATOS := {
 	"Ferreiro": "res://assets/retratos/ferreiro.png",
 	"Monge da Ordem": "res://assets/retratos/monge.png",
 	"Kiro": "res://assets/retratos/kiro.png",
+	"Hoela": "res://assets/retratos/vaerin.png",
+	"Criança Vaerin": "res://assets/retratos/vaerin.png",
+	"Vaerin cego": "res://assets/retratos/vaerin.png",
+	"Barqueiro": "res://assets/retratos/encapuzado.png",
 }
 const LETRAS_POR_SEGUNDO := 45.0
 

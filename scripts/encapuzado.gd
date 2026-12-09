@@ -141,7 +141,8 @@ func olhar_para(alvo: Vector2) -> void:
 
 ## linha 0 = frente, 1 = lado (olhando para a esquerda), 2 = costas
 func olhar_direcao(d: Vector2) -> void:
-	if flutua:
+	# Bicho que voa, ou folha de batalha usada no mapa (só olha para a direita): só espelha.
+	if flutua or sprite.hframes * sprite.vframes < 5:
 		if absf(d.x) > 2.0:
 			sprite.flip_h = d.x < 0.0
 		return

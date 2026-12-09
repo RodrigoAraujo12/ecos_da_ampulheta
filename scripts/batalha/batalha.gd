@@ -21,7 +21,7 @@ const COR_JANELA := Color(0.02, 0.03, 0.06, 0.62)
 const COR_BORDA := Color(1.0, 0.85, 0.45, 0.55)
 const COR_DESTAQUE := Color("ffd85c")
 
-const POS_HEROIS := [Vector2(1010, 470), Vector2(1125, 355), Vector2(1170, 520)]
+const POS_HEROIS := [Vector2(1010, 470), Vector2(1125, 355), Vector2(1170, 520), Vector2(1225, 440)]
 const POS_INIMIGOS := {
 	1: [Vector2(330, 450)],
 	2: [Vector2(380, 360), Vector2(250, 480)],
@@ -427,6 +427,12 @@ func _usar_suporte(at: Combatente, tid: String, alvo: Combatente = null) -> void
 			at.estados["juramento"] = int(t.get("turnos", 2)) + 1
 			at.numero("Juramento", COR_DESTAQUE)
 			await _avisar("%s vai receber os golpes no lugar dos aliados." % at.nome, 1.0)
+		"pena":
+			for h in herois.filter(func(x): return x.vivo):
+				var v := mini(int(h.pv_max * 0.3), h.pv_max - h.pv)
+				h.pv += v
+				h.numero("+%d" % v, Color("9fffb0"))
+			await _avisar("Penas brancas caem sobre o grupo.", 0.9)
 		"muralha":
 			for h in herois.filter(func(x): return x.vivo):
 				h.estados["muralha"] = int(t.get("turnos", 3)) + (1 if h == at else 0)
@@ -651,6 +657,10 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 func _atrasar(alvo: Combatente, quanto: float) -> void:
 	if alvo.ficha.get("chefe", false):
 		quanto /= 2.0
+	if alvo.ficha.get("truque", "") == "investida" and alvo.extra.get("carregando", false):
+		alvo.extra["carregando"] = false
+		alvo.sprite.frame = int(alvo.ficha["q_parado"])
+		alvo.numero("Investida cancelada!", COR_DESTAQUE, true)
 	alvo.barra = maxf(0.0, alvo.barra - quanto)
 
 
@@ -720,6 +730,29 @@ func _aplicar_resultado(at: Combatente, alvo: Combatente, r: Dictionary) -> void
 	# o fragmento brilha com a Luz do Ren (cripta)
 	if opcoes.get("fragmento", false) and at.id == "ren" and r.get("elemento", "") == "Luz":
 		at.numero("O fragmento brilha!", Color("c8a0ff"))
+	# Rainha Hoela: no ar, só técnicas acertam; 3 técnicas seguidas ou Raio fazem ela pousar
+	if alvo.ficha.get("truque", "") == "voo" and not alvo.extra.get("pousada", false):
+		if not r.has("tecnica"):
+			alvo.extra["seguidas"] = 0
+			alvo.numero("No ar!", Color("cccccc"))
+			if not _ja_avisou("voo"):
+				await _avisar("A Rainha voa alto demais: golpes comuns não alcançam. Usem técnicas!", 1.8)
+			await get_tree().create_timer(0.3).timeout
+			return
+		alvo.extra["seguidas"] = int(alvo.extra.get("seguidas", 0)) + 1
+		if r.get("elemento", "") == "Raio" or int(alvo.extra["seguidas"]) >= 3:
+			alvo.extra["pousada"] = true
+			alvo.extra["pouso"] = 2
+			alvo.extra["seguidas"] = 0
+			alvo.sprite.frame = int(alvo.ficha.get("q_pousada", alvo.ficha["q_parado"]))
+			alvo.numero("Pousou!", COR_DESTAQUE, true)
+		else:
+			alvo.numero("Técnicas seguidas: %d/3" % int(alvo.extra["seguidas"]), Color("bfe8ff"))
+	# Abade com o Olho do Ninho: a Luz do Ren faz o Olho piscar (ele perde o próximo turno)
+	if alvo.ficha.get("truque", "") == "olho" and at.id == "ren" and r.get("elemento", "") == "Luz" \
+			and not alvo.extra.get("atordoado", false):
+		alvo.extra["atordoado"] = true
+		alvo.numero("O Olho piscou!", Color("c8ffb0"), true)
 	# Guardião do Domo: Luz no olho roxo atordoa (perde o próximo turno)
 	if alvo.ficha.get("truque", "") == "guardiao" and r.get("elemento", "") == "Luz" \
 			and not alvo.extra.get("atordoado", false):
@@ -791,6 +824,23 @@ func _aplicar_resultado(at: Combatente, alvo: Combatente, r: Dictionary) -> void
 func _causar_dano(alvo: Combatente, valor: int, critico := false, cor := Color.WHITE) -> void:
 	if not alvo.e_inimigo and Jogo.trapacas["invencivel"]:
 		valor = 0   # trapaça F4: heróis não tomam dano
+	var ate := float(opcoes.get("ate_pv", 0.0))
+	if ate > 0.0 and alvo.e_inimigo and alvo.ficha.get("chefe", false) and alvo.vivo:
+		var limite := int(alvo.pv_max * ate)
+		if alvo.pv - valor <= limite:
+			valor = maxi(0, alvo.pv - limite)
+			alvo.pv -= valor
+			await alvo.animar_dano(valor, critico, cor)
+			alvo.vivo = false
+			prontos.erase(alvo)
+			_ganhos["xp"] += int(alvo.ficha.get("xp", 0))
+			_ganhos["pt"] += int(alvo.ficha.get("pt", 0))
+			for iid in alvo.ficha.get("itens", {}):
+				_ganhar_item(iid)
+			if alvo.ficha.has("q_pousada"):
+				alvo.sprite.frame = int(alvo.ficha["q_pousada"])
+			await _avisar(String(opcoes.get("frase_fim", "%s se rende." % alvo.nome)), 1.6)
+			return
 	var antes := alvo.pv
 	alvo.pv = maxi(0, alvo.pv - valor)
 	if not alvo.e_inimigo:
@@ -817,6 +867,13 @@ func _causar_dano(alvo: Combatente, valor: int, critico := false, cor := Color.W
 			alvo.sprite.frame = int(alvo.ficha["q_destruido"])
 			await get_tree().create_timer(0.5).timeout
 		await alvo.animar_queda()
+		if alvo.ficha.get("truque", "") == "bando":
+			var resto := _inimigos_vivos().filter(func(o): return o.ficha.get("truque", "") == "bando")
+			for o in resto:
+				o.estados["rapido"] = 99
+				o.numero("Mais rápido!", COR_DESTAQUE)
+			if not resto.is_empty():
+				await _avisar("O bando grita! Os outros Espinhos-Pardais ficam mais rápidos.", 1.1)
 		# a marca some se o Abade cair
 		if alvo.extra.has("marcado"):
 			var m: Combatente = alvo.extra["marcado"]
@@ -925,6 +982,22 @@ func _vez_do_inimigo(e: Combatente) -> void:
 			await _turno_abade(e, alvo)
 		"guardiao":
 			await _turno_guardiao(e, alvo)
+		"voo":
+			await _turno_hoela(e, alvo)
+		"olho":
+			await _turno_abade_olho(e, alvo)
+		"investida":
+			if not e.extra.get("carregando", false):
+				e.extra["carregando"] = true
+				await _avisar("%s raspa o chão... vai dar uma INVESTIDA! (Atrasar com a Areia cancela)" % e.nome, 1.2)
+			else:
+				e.extra["carregando"] = false
+				e.sprite.frame = int(e.ficha["q_ataque"])
+				await _avisar("INVESTIDA!", 0.4)
+				await e.avancar(alvo)
+				await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 2.0, "Terra"))
+				_pintar_campo("Terra")
+				await e.voltar()
 		"contra":
 			e.numero("...", Color("bfe8ff"))
 			await _avisar("%s flutua, imóvel. Só reage se alguém bater." % e.nome, 0.6)
@@ -1025,6 +1098,67 @@ func _turno_abade(e: Combatente, alvo: Combatente) -> void:
 
 func _contagem_max(e: Combatente) -> int:
 	return 2 if e.pv < e.pv_max / 2 else 3
+
+
+## Rainha Hoela (Prova do Voo): voa e solta Vendaval; pousada, golpeia com as garras.
+func _turno_hoela(e: Combatente, alvo: Combatente) -> void:
+	if e.extra.get("pousada", false):
+		e.extra["pouso"] = int(e.extra.get("pouso", 2)) - 1
+		if int(e.extra["pouso"]) <= 0:
+			e.extra["pousada"] = false
+			e.sprite.frame = int(e.ficha["q_parado"])
+			await _avisar("A Rainha Hoela levanta voo de novo!", 0.9)
+			return
+		await _avisar("A Rainha golpeia com as garras!", 0.4)
+		await e.avancar(alvo)
+		await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.1, "Vento"))
+		await e.voltar()
+		e.sprite.frame = int(e.ficha["q_pousada"])
+		return
+	if randf() < 0.5:
+		e.sprite.frame = int(e.ficha["q_ataque"])
+		await _avisar("VENDAVAL!", 0.5)
+		for h in herois.filter(func(x): return x.vivo):
+			await _aplicar_resultado(e, h, _calcular_magico(e, h, 11.0, "Vento"))
+		_pintar_campo("Vento")
+		e.sprite.frame = int(e.ficha["q_parado"])
+	else:
+		await _avisar("A Rainha mergulha do alto!", 0.4)
+		await e.avancar(alvo)
+		await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.2, "Vento"))
+		await e.voltar()
+
+
+## Abade com o Olho do Ninho: chama 2 Ocos, Envelhecer (Lento 3 turnos) e magia de Sombra.
+func _turno_abade_olho(e: Combatente, alvo: Combatente) -> void:
+	if e.extra.get("atordoado", false):
+		e.extra["atordoado"] = false
+		e.numero("Olho piscando", Color("c8ffb0"))
+		await _avisar("O Olho do Ninho pisca, ofuscado pela Luz. O Abade perde a vez!", 1.2)
+		return
+	var n := int(e.extra.get("turnos", 0))
+	e.extra["turnos"] = n + 1
+	if n == 0:
+		e.sprite.frame = int(e.ficha["q_magia"])
+		await _avisar("O Abade ergue o Olho: \"Levantem-se, meus Ocos!\"", 1.2)
+		for pos in [Vector2(250, 330), Vector2(250, 520)]:
+			var o := _novo_inimigo("oco", pos)
+			o.barra = 0.0
+		e.sprite.frame = int(e.ficha["q_parado"])
+		return
+	if n % 2 == 1:
+		var cands := herois.filter(func(h): return h.vivo and not h.estados.has("lento"))
+		if not cands.is_empty():
+			var h: Combatente = cands.pick_random()
+			e.sprite.frame = int(e.ficha["q_magia"])
+			await _avisar("ENVELHECER! O Olho faz o tempo passar depressa em %s." % h.nome, 1.2)
+			h.estados["lento"] = 4
+			h.numero("Lento", Color("c8a0ff"), true)
+			e.sprite.frame = int(e.ficha["q_parado"])
+			return
+	await _avisar("O Abade lança uma esfera de Sombra!", 0.4)
+	await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 13.0, "Sombra"))
+	_pintar_campo("Sombra")
 
 
 ## Guardião do Domo: Varredura de Segurança a cada 3 turnos; Luz no olho o atordoa.
@@ -1518,6 +1652,12 @@ func _desenhar_fila() -> void:
 				texto = "VARREDURA"
 				cor = Color("ffd85c")
 			contagens[c] = n - 1 if n > 1 else 3
+		if c.ficha.get("truque", "") == "investida":
+			var carregando: bool = contagens.get(c, c.extra.get("carregando", false))
+			if carregando:
+				texto = "INVESTIDA"
+				cor = Color("ffd85c")
+			contagens[c] = not carregando
 		if c.ficha.get("truque", "") == "balanco":
 			var b := int(contagens.get(c, int(c.extra.get("balanco", 0))))
 			if b % 2 == 1:

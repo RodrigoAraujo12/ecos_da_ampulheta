@@ -70,6 +70,14 @@ const HEROIS := {
 		"tecnicas": ["analise", "descarga", "corda_extra"],
 		"folha": "res://assets/personagens/kiro_pose_batalha.png",
 	},
+	"hoela": {
+		"nome": "Rainha Hoela", "elemento": "Vento",
+		"pv": 70, "pm": 20, "forca": 9, "magia": 11, "defesa": 9, "resistencia": 11,
+		"velocidade": 12, "sorte": 7, "arma": 6, "precisao": 96, "evasao": 10,
+		"cresce": {"pv": 7, "pm": 2, "forca": 0.8, "magia": 1.2, "defesa": 0.8, "resistencia": 1.0, "velocidade": 0.2, "sorte": 0.3},
+		"tecnicas": ["vendaval", "pena_curativa"],
+		"folha": "res://assets/personagens/hoela_pose_batalha.png",
+	},
 	"tobias": {
 		"nome": "Tobias", "elemento": "Terra",
 		"pv": 110, "pm": 8, "forca": 12, "magia": 4, "defesa": 14, "resistencia": 6,
@@ -110,6 +118,10 @@ const DICA_TRUQUE := {
 	"contra": "Contra-ataca golpes físicos. Luz e magia são seguras.",
 	"imitacao": "Copia a última técnica que levou.",
 	"guardiao": "Varredura em todos a cada 3 turnos. Luz no olho roxo o atordoa.",
+	"voo": "Voa: só técnicas alcançam. 3 técnicas seguidas ou Raio fazem ela pousar por 2 turnos.",
+	"olho": "Envelhecer deixa um herói Lento. Chama Ocos. A Luz do Ren faz o Olho piscar e ele perde a vez.",
+	"bando": "Vem em bando. Quando um cai, os outros ficam mais rápidos.",
+	"investida": "Carrega 1 turno e dá uma investida forte. Atrasar cancela.",
 }
 
 # ------------------------------------------------------------------ técnicas
@@ -138,6 +150,10 @@ const TECNICAS := {
 	"golpe_de_raiz": {"nome": "Golpe de Raiz", "pm": 3, "tipo": "fisico", "mult": 1.2,
 		"area": "unico", "elemento": "Terra", "atrasa": 20,
 		"descricao": "Raízes prendem o alvo e atrasam a barra dele."},
+	"vendaval": {"nome": "Vendaval", "pm": 5, "tipo": "magico", "poder": 12, "area": "todos", "elemento": "Vento",
+		"descricao": "Asas abertas: vento cortante em todos os inimigos."},
+	"pena_curativa": {"nome": "Pena Curativa", "pm": 6, "tipo": "suporte", "efeito": "pena",
+		"descricao": "Penas brancas caem sobre o grupo: recupera 30% do PV de todos."},
 	"juramento": {"nome": "Juramento", "pm": 2, "tipo": "suporte", "efeito": "juramento", "turnos": 2,
 		"descricao": "Por 2 turnos, golpes de um alvo só nos aliados vão para o Tobias."},
 	"muralha_de_musgo": {"nome": "Muralha de Musgo", "pm": 5, "tipo": "suporte", "efeito": "muralha",
@@ -272,6 +288,38 @@ const INIMIGOS := {
 		"pendurado": true,
 	},
 	# ---------------- Era das Coroas (Ato I, Parte 1)
+	"espinho_pardal": {
+		"nome": "Espinho-Pardal", "elemento": "Vento",
+		"pv": 30, "pm": 0, "forca": 9, "magia": 4, "defesa": 5, "resistencia": 5,
+		"velocidade": 14, "sorte": 6, "arma": 4, "precisao": 94, "evasao": 10,
+		"xp": 12, "ouro": 10, "pt": 1, "itens": {"tonico": 0.15, "pena_de_pardal": 0.6, "cristal_brisa": 0.06}, "truque": "bando",
+		"folha": "res://assets/monstros/espinho_pardal_batalha.png", "quadros": 3,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.2, "voa": true,
+	},
+	"javali_musgo": {
+		"nome": "Javali de Musgo", "elemento": "Terra",
+		"pv": 85, "pm": 0, "forca": 13, "magia": 3, "defesa": 11, "resistencia": 5,
+		"velocidade": 8, "sorte": 4, "arma": 6, "precisao": 92, "evasao": 2,
+		"xp": 24, "ouro": 20, "pt": 3, "itens": {"tonico": 0.25, "presa_de_javali": 0.6}, "truque": "investida",
+		"folha": "res://assets/monstros/javali_musgo_batalha.png", "quadros": 3,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.5,
+	},
+	"rainha_hoela": {
+		"nome": "Rainha Hoela", "elemento": "Vento", "chefe": true,
+		"pv": 300, "pm": 0, "forca": 11, "magia": 12, "defesa": 10, "resistencia": 12,
+		"velocidade": 12, "sorte": 6, "arma": 6, "precisao": 96, "evasao": 8,
+		"xp": 190, "ouro": 0, "pt": 14, "itens": {"pena_da_rainha": 1.0}, "truque": "voo",
+		"folha": "res://assets/monstros/hoela_batalha.png", "quadros": 4,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_pousada": 3, "escala": 1.6,
+	},
+	"abade_olho": {
+		"nome": "Abade Morrow", "elemento": "Sombra", "chefe": true,
+		"pv": 260, "pm": 0, "forca": 9, "magia": 13, "defesa": 10, "resistencia": 13,
+		"velocidade": 11, "sorte": 5, "arma": 5, "precisao": 95, "evasao": 4,
+		"xp": 220, "ouro": 150, "pt": 16, "itens": {"rosario_partido": 1.0, "eter": 1.0}, "truque": "olho",
+		"folha": "res://assets/monstros/abade_batalha.png", "quadros": 4,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
+	},
 	"vaerin": {
 		"nome": "Batedor Vaerin", "elemento": "Vento",
 		"pv": 55, "pm": 0, "forca": 8, "magia": 5, "defesa": 6, "resistencia": 6,
@@ -377,6 +425,10 @@ const EQUIPAMENTOS := {
 		"bonus": {"forca": 2}, "descricao": "Firmam o golpe. Força +2."},
 	"pingente_de_areia": {"nome": "Pingente de Areia", "parte": "acessorio", "quem": [],
 		"bonus": {"velocidade": 1, "sorte": 3}, "descricao": "Uma ampulheta minúscula. Veloc. +1, Sorte +3."},
+	"pena_da_rainha": {"nome": "Pena da Rainha", "parte": "acessorio", "quem": [],
+		"bonus": {"evasao": 5}, "descricao": "Pena branca da Rainha Hoela, leve como o vento. Evasão +5."},
+	"rosario_partido": {"nome": "Rosário Partido", "parte": "acessorio", "quem": [],
+		"bonus": {"resistencia": 3}, "descricao": "O rosário de engrenagens do Abade, rachado ao meio. Resistência +3."},
 }
 
 # ------------------------------------------------------------------ cristais
@@ -417,6 +469,8 @@ const MATERIAIS := {
 	"engrenagem_miuda": {"nome": "Engrenagem Miúda", "descricao": "Caiu do casco de um Caranguejo-Relógio. Ainda gira."},
 	"casca_de_caranguejo": {"nome": "Casca de Caranguejo", "descricao": "Dura como latão."},
 	"nucleo_de_bronze": {"nome": "Núcleo de Bronze", "descricao": "O coração mecânico da Sentinela. Ainda morno."},
+	"pena_de_pardal": {"nome": "Pena de Pardal", "descricao": "Pena dura como um espinho de madeira."},
+	"presa_de_javali": {"nome": "Presa de Javali", "descricao": "Presa de pedra coberta de musgo."},
 	"pena_de_coruja": {"nome": "Pena de Coruja", "descricao": "Pena macia e silenciosa de um Batedor Vaerin."},
 	"placa_enferrujada": {"nome": "Placa Enferrujada", "descricao": "Pedaço de armadura de um Cavaleiro Oco."},
 	"asa_de_morcego": {"nome": "Asa de Morcego", "descricao": "Fina como papel."},

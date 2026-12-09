@@ -159,3 +159,6 @@ position = Vector2(254, 188)
 
 [node name="fenda_volta" type="Marker2D" parent="Spawns"]
 position = Vector2(2112, 1150)
+
+[node name="da_floresta" type="Marker2D" parent="Spawns"]
+position = Vector2(245, 505)
