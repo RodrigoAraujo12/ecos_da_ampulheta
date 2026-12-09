@@ -51,7 +51,7 @@ func _ready() -> void:
 	var luz := CanvasModulate.new()
 	luz.color = Color(1.0, 0.93, 0.8)
 	cena.add_child.call_deferred(luz)
-	_criar_vaerin.call_deferred("CriancaVaerin", "Criança Vaerin", Vector2(92, 458), CRIANCA, CRIANCA_DEPOIS, 0.7, Color(1, 1, 1))
+	_criar_vaerin.call_deferred("CriancaVaerin", "Criança Vaerin", Vector2(205, 486), CRIANCA, CRIANCA_DEPOIS, 0.7, Color(1, 1, 1))
 	_criar_vaerin.call_deferred("VelhoVaerin", "Vaerin cego", Vector2(600, 246), VELHO, VELHO_DEPOIS, 1.0, Color(0.82, 0.8, 0.78))
 	if not Jogo.flags.get("ato1_floresta", false):
 		_chegada.call_deferred()
