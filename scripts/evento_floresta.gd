@@ -8,8 +8,8 @@ const NPC_CENA := preload("res://cenas/personagens/pescador.tscn")
 const TEX_VAERIN := preload("res://assets/monstros/vaerin_andar.png")
 const CENA_NINHO := "res://cenas/cenarios/coroas_ninho_mae.tscn"
 
-const POS_ELEVADOR := Vector2(805, 162)
-const POS_GAIOLA := Vector2(815, 150)   # chão da gaiola pintada no cenário
+const POS_ELEVADOR := Vector2(852, 118)
+const POS_GAIOLA := Vector2(852, 112)   # chão da gaiola pintada no cenário
 
 const CHEGADA := """
 * Árvores do tamanho de torres. Casas redondas de galhos presas nos troncos.
@@ -51,8 +51,8 @@ func _ready() -> void:
 	var luz := CanvasModulate.new()
 	luz.color = Color(1.0, 0.93, 0.8)
 	cena.add_child.call_deferred(luz)
-	_criar_vaerin.call_deferred("CriancaVaerin", "Criança Vaerin", Vector2(150, 440), CRIANCA, CRIANCA_DEPOIS, 0.7, Color(1, 1, 1))
-	_criar_vaerin.call_deferred("VelhoVaerin", "Vaerin cego", Vector2(590, 195), VELHO, VELHO_DEPOIS, 1.0, Color(0.82, 0.8, 0.78))
+	_criar_vaerin.call_deferred("CriancaVaerin", "Criança Vaerin", Vector2(92, 458), CRIANCA, CRIANCA_DEPOIS, 0.7, Color(1, 1, 1))
+	_criar_vaerin.call_deferred("VelhoVaerin", "Vaerin cego", Vector2(600, 246), VELHO, VELHO_DEPOIS, 1.0, Color(0.82, 0.8, 0.78))
 	if not Jogo.flags.get("ato1_floresta", false):
 		_chegada.call_deferred()
 

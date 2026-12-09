@@ -9,9 +9,11 @@
 [ext_resource type="Script" path="res://scripts/bau.gd" id="7_bau"]
 [ext_resource type="Script" path="res://scripts/alavanca_cipo.gd" id="8_alavanca"]
 [ext_resource type="Script" path="res://scripts/portao_cipo.gd" id="9_portao"]
-[ext_resource type="Texture2D" path="res://assets/objetos/alavanca_haste.png" id="13_haste"]
-[ext_resource type="Texture2D" path="res://assets/objetos/alavanca_haste_2.png" id="14_haste2"]
-[ext_resource type="Texture2D" path="res://assets/objetos/alavanca_base.png" id="15_base"]
+[ext_resource type="Texture2D" path="res://assets/objetos/floresta_haste_1.png" id="13_haste1"]
+[ext_resource type="Texture2D" path="res://assets/objetos/floresta_haste_2.png" id="14_haste2"]
+[ext_resource type="Texture2D" path="res://assets/objetos/floresta_haste_3.png" id="15_haste3"]
+[ext_resource type="Texture2D" path="res://assets/objetos/parede_cipo_baixo.png" id="16_parede_baixo"]
+[ext_resource type="Texture2D" path="res://assets/objetos/parede_cipo_alto.png" id="17_parede_alto"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/vaerin_mapa.tscn" id="10_vaerin"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/javali_musgo_mapa.tscn" id="11_javali"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/espinho_pardal_mapa.tscn" id="12_pardal"]
@@ -35,84 +37,86 @@ centered = false
 
 [node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
 build_mode = 1
-polygon = PackedVector2Array(-14, 466, 55, 458, 193, 437, 314, 411, 413, 395, 455, 381, 468, 359, 481, 324, 512, 287, 559, 264, 586, 247, 605, 217, 626, 186, 656, 154, 698, 137, 741, 142, 800, 142, 900, 142, 900, 182, 800, 182, 739, 180, 702, 173, 680, 186, 658, 210, 639, 239, 618, 277, 581, 302, 538, 323, 519, 346, 508, 377, 485, 419, 427, 449, 326, 469, 207, 503, 65, 526, -14, 534)
+polygon = PackedVector2Array(-14, 462, 60, 462, 150, 455, 220, 428, 300, 404, 335, 400, 350, 396, 352, 340, 362, 320, 450, 316, 512, 306, 526, 282, 542, 262, 562, 250, 592, 234, 650, 227, 700, 222, 745, 200, 758, 192, 760, 128, 790, 106, 880, 100, 915, 100, 915, 168, 898, 172, 872, 172, 872, 196, 915, 204, 915, 252, 800, 256, 700, 262, 640, 268, 612, 282, 600, 302, 586, 330, 560, 346, 490, 350, 470, 346, 470, 398, 486, 406, 490, 440, 480, 450, 400, 452, 320, 458, 250, 472, 200, 492, 120, 506, -14, 512)
 
 [node name="Mundo" type="Node2D" parent="."]
 y_sort_enabled = true
 
 [node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
-position = Vector2(60, 495)
+position = Vector2(60, 485)
 
 [node name="Alavanca1" type="Node2D" parent="Mundo"]
-position = Vector2(323.95, 406.45)
+position = Vector2(287.7, 421.9)
 script = ExtResource("8_alavanca")
-haste = ExtResource("13_haste")
-pivo_haste = Vector2(6, 50)
+haste = ExtResource("13_haste1")
+pivo_haste = Vector2(6, 47)
 id_flag = "floresta_alavanca_1"
-mensagem = "* Ren puxa a alavanca de cipó. Lá na escada, os cipós sobem enrolando, como uma cortina."
+mensagem = "* Ren puxa a alavanca. Na escada de pedra, a parede de cipós range e afunda no chão."
 
 [node name="Alavanca2" type="Node2D" parent="Mundo"]
-position = Vector2(361.35, 407)
+position = Vector2(548.4, 323.4)
 script = ExtResource("8_alavanca")
 haste = ExtResource("14_haste2")
-pivo_haste = Vector2(6, 51)
+pivo_haste = Vector2(28, 42)
 emperrada = true
-mensagem = "* Esta não se mexe. A corda dela sobe pela árvore até lá em cima.
+mensagem = "* Esta não se mexe. A corda dela sobe pela trilha até lá em cima.
 Kiro: Hipótese: existe uma segunda alavanca mais acima na trilha."
 
 [node name="Alavanca3" type="Node2D" parent="Mundo"]
-position = Vector2(556, 270)
+position = Vector2(712.8, 204.6)
 script = ExtResource("8_alavanca")
 id_flag = "floresta_alavanca_2"
-haste = ExtResource("13_haste")
-pivo_haste = Vector2(6, 50)
-base = ExtResource("15_base")
-pivo_base = Vector2(36, 14)
-mensagem = "* Ren puxa a alavanca. Bem no alto, perto do elevador, os cipós se recolhem."
+haste = ExtResource("15_haste3")
+pivo_haste = Vector2(6, 44)
+mensagem = "* Ren puxa a alavanca. Na escada do elevador, os cipós afundam no chão."
 
 [node name="PortaoEscada" type="StaticBody2D" parent="Mundo"]
-position = Vector2(494, 378)
+position = Vector2(409, 398)
 script = ExtResource("9_portao")
-tamanho = Vector2(46, 16)
+textura = ExtResource("16_parede_baixo")
+canto = Vector2(-60.3, -72.4)
+tamanho = Vector2(124, 16)
 id_flag = "floresta_alavanca_1"
 
 [node name="PortaoAlto" type="StaticBody2D" parent="Mundo"]
-position = Vector2(678, 183)
+position = Vector2(803, 191)
 script = ExtResource("9_portao")
-tamanho = Vector2(38, 14)
+textura = ExtResource("17_parede_alto")
+canto = Vector2(-47.3, -59.5)
+tamanho = Vector2(104, 14)
 id_flag = "floresta_alavanca_2"
 
 [node name="Batedor1" parent="Mundo" instance=ExtResource("10_vaerin")]
-position = Vector2(250, 470)
+position = Vector2(240, 455)
 id_flag = "floresta_vaerin_1"
 
 [node name="Javali" parent="Mundo" instance=ExtResource("11_javali")]
-position = Vector2(545, 300)
+position = Vector2(470, 332)
 id_flag = "floresta_javali"
 
 [node name="Batedor2" parent="Mundo" instance=ExtResource("10_vaerin")]
-position = Vector2(618, 250)
+position = Vector2(660, 242)
 id_flag = "floresta_vaerin_2"
 inimigos = Array[String](["vaerin", "vaerin"])
 raio_vagar = 20.0
 
 [node name="Pardais" parent="Mundo" instance=ExtResource("12_pardal")]
-position = Vector2(430, 425)
+position = Vector2(440, 428)
 id_flag = "floresta_pardais_1"
 
 [node name="Pardais2" parent="Mundo" instance=ExtResource("12_pardal")]
-position = Vector2(705, 158)
+position = Vector2(870, 228)
 id_flag = "floresta_pardais_2"
 
 [node name="Poleiro" type="Node2D" parent="Mundo"]
-position = Vector2(742, 166)
+position = Vector2(778, 120)
 script = ExtResource("6_salvar")
 distancia = 45.0
 mensagem = "* Um poleiro largo, forrado de penas. O grupo descansa olhando a floresta lá embaixo.
 * PV e PM recuperados."
 
 [node name="Bau" type="Node2D" parent="Mundo"]
-position = Vector2(500, 334)
+position = Vector2(895, 240)
 script = ExtResource("7_bau")
 id_flag = "floresta_bau"
 itens = {"pena_de_coruja": 1, "cristal_brisa": 1}
@@ -128,7 +132,7 @@ script = ExtResource("5_evento")
 [node name="Saidas" type="Node2D" parent="."]
 
 [node name="Oeste" type="Area2D" parent="Saidas"]
-position = Vector2(-6, 500)
+position = Vector2(-6, 487)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/coroas_ponte.tscn"
 spawn_destino = "da_floresta"
@@ -139,10 +143,10 @@ shape = SubResource("Ret_Oeste")
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="inicio" type="Marker2D" parent="Spawns"]
-position = Vector2(60, 495)
+position = Vector2(60, 485)
 
 [node name="da_ponte" type="Marker2D" parent="Spawns"]
-position = Vector2(60, 495)
+position = Vector2(60, 485)
 
 [node name="do_ninho" type="Marker2D" parent="Spawns"]
-position = Vector2(770, 170)
+position = Vector2(820, 125)
