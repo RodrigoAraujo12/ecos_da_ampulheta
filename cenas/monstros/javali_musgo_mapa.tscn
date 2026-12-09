@@ -1,21 +1,23 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/encapuzado.gd" id="1_enc"]
-[ext_resource type="Texture2D" path="res://assets/monstros/javali_musgo_batalha.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/monstros/javali_musgo_mapa.png" id="2_tex"]
 
 [sub_resource type="CircleShape2D" id="Circulo_pes"]
 radius = 18.0
 
 [node name="JavaliMusgoMapa" type="StaticBody2D"]
 script = ExtResource("1_enc")
+tem_caminhada = true
 id_inimigo = "javali_musgo"
 inimigos = Array[String](["javali_musgo", "espinho_pardal"])
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_tex")
-offset = Vector2(0, -64)
-scale = Vector2(0.5, 0.5)
-hframes = 3
+offset = Vector2(0, -33)
+hframes = 5
+vframes = 3
+frame = 4
 
 [node name="Colisao" type="CollisionShape2D" parent="."]
 position = Vector2(0, -6)

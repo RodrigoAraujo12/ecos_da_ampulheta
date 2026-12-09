@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/encapuzado.gd" id="1_enc"]
-[ext_resource type="Texture2D" path="res://assets/monstros/espinho_pardal_batalha.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/monstros/espinho_pardal_mapa.png" id="2_tex"]
 
 [sub_resource type="CircleShape2D" id="Circulo_pes"]
 radius = 16.0
@@ -10,13 +10,13 @@ radius = 16.0
 script = ExtResource("1_enc")
 id_inimigo = "espinho_pardal"
 inimigos = Array[String](["espinho_pardal", "espinho_pardal", "espinho_pardal"])
-flutua = true
+voa = true
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_tex")
-offset = Vector2(0, -95)
-scale = Vector2(0.45, 0.45)
-hframes = 3
+offset = Vector2(0, -62)
+scale = Vector2(0.85, 0.85)
+hframes = 4
 
 [node name="Colisao" type="CollisionShape2D" parent="."]
 position = Vector2(0, -6)

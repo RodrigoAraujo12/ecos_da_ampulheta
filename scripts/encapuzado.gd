@@ -105,7 +105,7 @@ func _mover_sozinho(jogador: Node2D, distancia: float, delta: float) -> void:
 		_animar_parado()
 		return
 	_andando = true
-	sprite.scale.y = 1.0
+	sprite.scale.y = absf(sprite.scale.x)
 	var passo := direcao.normalized() * velocidade * delta
 	var batida := move_and_collide(passo)
 	if batida and not _perseguindo:
@@ -171,7 +171,7 @@ func _animar_parado() -> void:
 		sprite.frame = int(_tempo * QPS_ASAS) % 4
 		sprite.position.y = sin(_tempo * 3.0) * 5.0
 		return
-	sprite.scale.y = 1.0 + sin(_tempo * 2.4) * 0.014
+	sprite.scale.y = absf(sprite.scale.x) * (1.0 + sin(_tempo * 2.4) * 0.014)
 
 
 func correr_para(destino: Vector2, velocidade := 420.0) -> void:
@@ -185,7 +185,7 @@ func correr_para(destino: Vector2, velocidade := 420.0) -> void:
 		return
 	if tem_caminhada:
 		_andando = true
-		sprite.scale.y = 1.0
+		sprite.scale.y = absf(sprite.scale.x)
 		_anim.quadros_por_segundo = clampf(velocidade / 22.0, 7.0, 16.0)
 		var direcao := destino - global_position
 		while t.is_running():
