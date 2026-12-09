@@ -39,6 +39,7 @@ const TECLAS := [
 	["Velocidade 2x", "F2", "-"],
 	["Monstros não veem", "F3", "-"],
 	["Sem dano, infinito", "F4", "-"],
+	["Teste: ir para um ponto", "F5", "-"],
 ]
 
 var _indice := 1

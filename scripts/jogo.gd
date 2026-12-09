@@ -171,6 +171,28 @@ func _input(event: InputEvent) -> void:
 			alternar_trapaca("furtivo")
 		KEY_F4:
 			alternar_trapaca("invencivel")
+		KEY_F5:
+			get_viewport().set_input_as_handled()
+			abrir_teste()
+
+
+## Menu de teste (F5): pula para um ponto da história. Ver TelaTeste.
+func abrir_teste() -> void:
+	# não abre em luta (o jogo fica pausado), diálogo ou outra janela
+	if config_aberta or menu_aberto or get_tree().paused or Dialogo.ocupado():
+		return
+	config_aberta = true
+	get_tree().paused = true
+	var tela := TelaTeste.new()
+	add_child(tela)
+	var escolha: int = await tela.fechou
+	tela.queue_free()
+	get_tree().paused = false
+	await get_tree().process_frame
+	await get_tree().process_frame
+	config_aberta = false
+	if escolha >= 0:
+		TelaTeste.aplicar(escolha)
 
 
 # ======================================================================= trapaças
