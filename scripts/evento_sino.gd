@@ -1,7 +1,7 @@
 extends Node2D
 ## Prólogo, sala do sino: o Encapuzado acorda a Sentinela da Torre, o grupo luta
 ## e o fragmento abre a Fenda. Fim do Prólogo.
-## A Sentinela ainda não tem arte: por enquanto a luta é só a batalha provisória.
+## A Sentinela fica pendurada no teto da sala do sino (folha de 4 quadros).
 ## Os textos estão aqui embaixo: edite à vontade.
 
 @export var raio := 300.0
