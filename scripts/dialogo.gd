@@ -29,6 +29,7 @@ const RETRATOS := {
 	"Camponesa": "res://assets/retratos/camponesa.png",
 	"Ferreiro": "res://assets/retratos/ferreiro.png",
 	"Monge da Ordem": "res://assets/retratos/monge.png",
+	"Kiro": "res://assets/retratos/kiro.png",
 }
 const LETRAS_POR_SEGUNDO := 45.0
 
