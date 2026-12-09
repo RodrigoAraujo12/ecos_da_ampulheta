@@ -7,7 +7,7 @@ extends Node2D
 const TEX_TOBIAS := preload("res://assets/personagens/tobias_andar.png")
 const POS_CHEGADA := Vector2(480, 300)
 const POS_TOBIAS := Vector2(530, 330)
-const POS_RELOGIO := Vector2(525, 252)
+const POS_RELOGIO := Vector2(475, 258)
 
 const CHEGADA := """
 * Silêncio. Nenhuma gaivota. Nenhuma onda.
@@ -109,7 +109,7 @@ func _chegada() -> void:
 	Jogo.flags.erase("ato1_fenda_instavel")
 	Jogo.em_transicao = false
 	await Jogo.mostrar_titulo("O Futuro Parado\nMaré-Alta, ano 13.000", 3.0)
-	Jogo.mostrar_aviso("Sigam até a cúpula de vidro, ao norte.")
+	Jogo.mostrar_aviso("Sigam até a cúpula de vidro, ao norte, pela escadaria.")
 	_rodando = false
 
 

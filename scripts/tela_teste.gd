@@ -45,7 +45,7 @@ const PONTOS := [
 		"flags": ["ato1_cela", "ato1_guarita", "ato1_gabinete", "ato1_fenda_instavel",
 			"prisao_guarda_e", "prisao_guarda_d", "prisao_guarda_b"]},
 	{"nome": "Domo Abrigo (Kiro)", "cena": "futuro_domo", "spawn": "entrada", "nivel": 8,
-		"flags": ["ato1_futuro"], "tirar": ["ato1_fenda_instavel"], "fora": ["tobias"]},
+		"flags": ["ato1_futuro", "futuro_torre_livre"], "tirar": ["ato1_fenda_instavel"], "fora": ["tobias"]},
 	{"nome": "Volta às Coroas (acampamento)", "cena": "coroas_ponte", "spawn": "fenda_volta", "nivel": 9,
 		"flags": ["ato1_domo", "kiro_na_equipe", "ato1_gravacao"], "fora": ["tobias"]},
 	{"nome": "Floresta dos Ninhos", "cena": "coroas_floresta", "spawn": "da_ponte", "nivel": 9,
