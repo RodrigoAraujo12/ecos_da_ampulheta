@@ -12,10 +12,10 @@
 [ext_resource type="Script" path="res://scripts/ponto_salvar.gd" id="10_salvar"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Oeste"]
-size = Vector2(22, 40)
+size = Vector2(22, 54)
 
 [sub_resource type="RectangleShape2D" id="Ret_Deposito"]
-size = Vector2(34, 10)
+size = Vector2(40, 12)
 
 [node name="FuturoPorto" type="Node2D"]
 script = ExtResource("1_cenario")
@@ -33,13 +33,13 @@ centered = false
 
 [node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
 build_mode = 1
-polygon = PackedVector2Array(-14, 205, 40, 205, 80, 207, 120, 216, 150, 238, 330, 238, 342, 200, 400, 190, 460, 186, 560, 195, 700, 200, 760, 196, 812, 202, 850, 206, 885, 214, 885, 240, 800, 252, 700, 268, 600, 286, 560, 300, 460, 292, 300, 328, 132, 370, 118, 300, 112, 248, -14, 242)
+polygon = PackedVector2Array(0, 203, 95, 200, 125, 222, 150, 240, 330, 238, 342, 200, 400, 190, 460, 186, 560, 195, 700, 200, 760, 196, 812, 202, 850, 206, 885, 214, 885, 240, 800, 252, 700, 268, 600, 286, 560, 300, 460, 292, 300, 332, 280, 352, 150, 392, 0, 452, -14, 452, -14, 398, 0, 398, 130, 362, 0, 272, -14, 272, -14, 212, 136, 322, 134, 318, 2, 204)
 
 [node name="Mundo" type="Node2D" parent="."]
 y_sort_enabled = true
 
 [node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
-position = Vector2(34, 224)
+position = Vector2(30, 252)
 
 [node name="Estivador" parent="Mundo" instance=ExtResource("9_pescador")]
 position = Vector2(430, 222)
@@ -49,7 +49,7 @@ roteiro = "* Um estivador de pedra, com uma caixa nos ombros que nunca chegou ao
 * No crachá: TURNO DAS 11H ÀS 12H."
 
 [node name="Drone1" parent="Mundo" instance=ExtResource("7_drone")]
-position = Vector2(250, 285)
+position = Vector2(90, 425)
 id_flag = "futuro_porto_drone_1"
 
 [node name="Gota1" parent="Mundo" instance=ExtResource("8_gota")]
@@ -80,7 +80,7 @@ z_index = 10
 [node name="Eventos" type="Node2D" parent="."]
 
 [node name="Chegada" type="Node2D" parent="Eventos"]
-position = Vector2(34, 224)
+position = Vector2(30, 252)
 script = ExtResource("5_falas")
 id_flag = "futuro_porto_chegada"
 roteiro = "* O porto de Maré-Alta. As ondas pararam no meio do caminho, altas como casas.
@@ -97,7 +97,7 @@ roteiro = "* A porta do farol está coberta por uma camada de tempo parado, dura
 [node name="Saidas" type="Node2D" parent="."]
 
 [node name="Oeste" type="Area2D" parent="Saidas"]
-position = Vector2(2, 224)
+position = Vector2(2, 239)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/futuro_mare_alta.tscn"
 spawn_destino = "do_porto"
@@ -106,7 +106,7 @@ spawn_destino = "do_porto"
 shape = SubResource("Ret_Oeste")
 
 [node name="Deposito" type="Area2D" parent="Saidas"]
-position = Vector2(60, 205)
+position = Vector2(60, 203)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/futuro_deposito.tscn"
 spawn_destino = "do_porto"
@@ -117,10 +117,10 @@ shape = SubResource("Ret_Deposito")
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="inicio" type="Marker2D" parent="Spawns"]
-position = Vector2(34, 224)
+position = Vector2(30, 252)
 
 [node name="da_praca" type="Marker2D" parent="Spawns"]
-position = Vector2(34, 224)
+position = Vector2(30, 252)
 
 [node name="do_deposito" type="Marker2D" parent="Spawns"]
 position = Vector2(62, 226)
