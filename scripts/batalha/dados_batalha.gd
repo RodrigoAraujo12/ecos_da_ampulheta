@@ -310,7 +310,7 @@ const INIMIGOS := {
 		"velocidade": 12, "sorte": 6, "arma": 6, "precisao": 96, "evasao": 8,
 		"xp": 190, "ouro": 0, "pt": 14, "itens": {"pena_da_rainha": 1.0}, "truque": "voo",
 		"folha": "res://assets/monstros/hoela_batalha.png", "quadros": 4,
-		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_pousada": 3, "escala": 1.6,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_pousada": 3, "escala": 2.2,
 	},
 	"abade_olho": {
 		"nome": "Abade Morrow", "elemento": "Sombra", "chefe": true,

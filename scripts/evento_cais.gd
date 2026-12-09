@@ -5,7 +5,7 @@ extends "res://scripts/evento_fogueira.gd"
 ## O nó fica no lugar da fogueira. Flags: ato1_cais, ato1_fim.
 
 const TEX_KIRO := preload("res://assets/personagens/kiro_andar.png")
-const TEX_BARQUEIRO := preload("res://assets/monstros/encapuzado_andar.png")
+const TEX_BARQUEIRO := preload("res://assets/personagens/barqueiro_andar.png")
 const NPC_CENA := preload("res://cenas/personagens/pescador.tscn")
 const CENA_TITULO := "res://cenas/titulo.tscn"
 
@@ -87,7 +87,9 @@ func _criar_barqueiro() -> void:
 	npc.name = "Barqueiro"
 	var spr := npc.get_node("Sprite") as Sprite2D
 	spr.texture = TEX_BARQUEIRO
-	spr.offset = Vector2(0, -50)
+	# folha em pixel grosso (quadros de 48 x 52), desenhada em dobro
+	spr.offset = Vector2(0, -25)
+	spr.scale = Vector2.ONE * 2.0
 	npc.set("nome", "Barqueiro")
 	npc.set("roteiro", BARQUEIRO_DEPOIS)
 	npc.position = global_position + pos_barqueiro
