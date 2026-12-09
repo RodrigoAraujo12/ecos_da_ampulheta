@@ -1,13 +1,15 @@
 extends StaticBody2D
-## Cipós grossos que fecham uma escada da Floresta dos Ninhos.
-## Somem (recolhem para cima) quando a flag `id_flag` fica verdadeira.
+## Parede de cipós com espinhos que fecha uma escada da Floresta dos Ninhos.
+## Quando a flag `id_flag` fica verdadeira, os cipós se abrem num arco e somem.
+
+const TEXTURA := preload("res://assets/objetos/portao_cipo.png")
+const QUADRO := Vector2(84, 51)
 
 @export var tamanho := Vector2(60, 30)
 @export var id_flag := ""
 
-var _subida := 0.0
 var _abrindo := false
-var _cipos: Array = []
+var _spr: Sprite2D
 
 
 func _ready() -> void:
@@ -20,39 +22,30 @@ func _ready() -> void:
 	forma.shape = r
 	forma.position = Vector2(0, -tamanho.y / 2.0)
 	add_child(forma)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(name)
-	for i in 9:
-		_cipos.append([lerpf(-tamanho.x / 2.0, tamanho.x / 2.0, (i + 0.5) / 9.0), rng.randf() * TAU, rng.randf_range(3.0, 5.0)])
+	_spr = Sprite2D.new()
+	_spr.texture = TEXTURA
+	_spr.region_enabled = true
+	_spr.region_rect = Rect2(Vector2.ZERO, QUADRO)
+	_spr.centered = false
+	_spr.offset = Vector2(-QUADRO.x / 2.0, -QUADRO.y)
+	var esc := tamanho.x * 1.2 / QUADRO.x
+	_spr.scale = Vector2(esc, esc)
+	_spr.position = Vector2(0, 4)
+	add_child(_spr)
 	z_index = 1
 
 
 func _process(_delta: float) -> void:
 	if not _abrindo and id_flag != "" and Jogo.flags.get(id_flag, false):
 		_abrir()
-	queue_redraw()
 
 
 func _abrir() -> void:
 	_abrindo = true
+	_spr.region_rect = Rect2(Vector2(QUADRO.x, 0), QUADRO)
 	var t := create_tween()
-	t.tween_property(self, "_subida", 1.0, 0.9)
+	t.tween_interval(0.35)
+	t.tween_property(_spr, "position:y", _spr.position.y - 30.0, 0.9).set_trans(Tween.TRANS_SINE)
 	t.parallel().tween_property(self, "modulate:a", 0.0, 0.9)
 	await t.finished
 	queue_free()
-
-
-func _draw() -> void:
-	var tempo := Time.get_ticks_msec() / 1000.0
-	var alto := 90.0
-	var base := tamanho.y * 0.2 - _subida * 70.0
-	for c in _cipos:
-		var x: float = c[0]
-		var pts := PackedVector2Array()
-		for k in 8:
-			var y := lerpf(-alto - 40.0, base, k / 7.0)
-			pts.append(Vector2(x + sin(k * 0.9 + c[1] + tempo * 0.8) * 3.0, y))
-		draw_polyline(pts, Color("2f4a1e"), c[2] + 1.5)
-		draw_polyline(pts, Color("5a7d2c"), c[2])
-		for k in range(1, 8, 2):
-			draw_circle(pts[k] + Vector2(3, 0), 2.5, Color("7aa83a"))
