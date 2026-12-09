@@ -259,7 +259,7 @@ const INIMIGOS := {
 		"velocidade": 9, "sorte": 4, "arma": 6, "precisao": 95, "evasao": 0,
 		"xp": 190, "ouro": 150, "pt": 14, "itens": {"eter": 1.0, "tonico": 1.0, "placa_de_arquivo": 1.0, "cristal_faisca": 1.0}, "truque": "guardiao",
 		"folha": "res://assets/monstros/guardiao_domo_batalha.png", "quadros": 4,
-		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 2.4,
 	},
 	"gaivota": {
 		"nome": "Gaivota-Ladra", "elemento": "Vento",

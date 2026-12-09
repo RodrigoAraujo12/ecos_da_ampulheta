@@ -121,7 +121,7 @@ func _acordar(jogador: Node2D) -> void:
 	g.texture = TEX_GUARDIAO
 	g.hframes = 4
 	g.offset = Vector2(0, -TEX_GUARDIAO.get_height() / 2.0)
-	g.scale = Vector2.ONE * 0.6
+	g.scale = Vector2.ONE * 0.8
 	g.flip_h = true
 	g.position = POS_GUARDIAO
 	g.modulate.a = 0.0
