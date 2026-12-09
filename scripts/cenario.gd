@@ -15,6 +15,7 @@ extends Node2D
 const EQUIPE := [
 	["lara_na_equipe", "res://cenas/personagens/lara_seguidora.tscn"],
 	["tobias_na_equipe", "res://cenas/personagens/tobias_seguidor.tscn"],
+	["kiro_na_equipe", "res://cenas/personagens/kiro_seguidor.tscn"],
 ]
 
 

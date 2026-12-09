@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://dsr6mkahwse1g" path="res://scripts/evento_ponte.gd" id="11_ponte"]
 [ext_resource type="Script" uid="uid://mthqevhmh3ve" path="res://scripts/ponto_salvar.gd" id="12_salvar"]
 [ext_resource type="Script" uid="uid://tfpp4ardlyam" path="res://scripts/fogueira.gd" id="13_fogo"]
+[ext_resource type="Script" path="res://scripts/evento_volta_coroas.gd" id="20_volta"]
 
 [sub_resource type="RectangleShape2D" id="Ret_EstradaMare"]
 size = Vector2(98, 214.4)
@@ -109,6 +110,9 @@ tobias = NodePath("../../Mundo/Tobias")
 oco_entra_de = Vector2(900, 850)
 fuga_vaerin = Vector2(560, 640)
 
+[node name="VoltaCoroas" type="Node2D" parent="Eventos"]
+script = ExtResource("20_volta")
+
 [node name="Saidas" type="Node2D" parent="." unique_id=203609746]
 
 [node name="EstradaMare" type="Area2D" parent="Saidas" unique_id=1267942507]
@@ -152,3 +156,6 @@ position = Vector2(2112.9, 1247.8)
 
 [node name="de_planalto" type="Marker2D" parent="Spawns" unique_id=915983188]
 position = Vector2(254, 188)
+
+[node name="fenda_volta" type="Marker2D" parent="Spawns"]
+position = Vector2(2112, 1150)

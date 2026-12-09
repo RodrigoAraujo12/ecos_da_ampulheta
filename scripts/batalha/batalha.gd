@@ -168,7 +168,7 @@ func _preparar_truque(c: Combatente) -> void:
 		"badalada":
 			c.extra["contagem"] = 3
 			c.extra["travas"] = 0
-		"varredura":
+		"varredura", "guardiao":
 			c.extra["contagem"] = 3
 		"balanco":
 			c.extra["balanco"] = 0
@@ -214,6 +214,8 @@ func _animar_entrada() -> void:
 			"vidro":
 				if not _ja_avisou("vidro"):
 					await _avisar("Vidro grosso: golpes fracos quase não ferem a Gárgula... mas cada golpe físico a racha.", 2.6)
+			"guardiao":
+				await _avisar("O olho roxo do Guardião conta os turnos: a cada 3, vem a VARREDURA DE SEGURANÇA em todos.\nUm golpe de Luz no olho deixa ele atordoado!", 3.4)
 			"contra":
 				if not _ja_avisou("contra"):
 					await _avisar("A Gota Suspensa é de vidro afiado: só age quando alguém bate nela.\nGolpes de Luz e magia não levam o contra-ataque.", 3.0)
@@ -274,7 +276,7 @@ func _trapaca_invencivel() -> void:
 func _fim_do_turno(c: Combatente) -> void:
 	c.barra = 30.0 if c.defendendo else 0.0
 	# estados com duração (contam os turnos de quem os tem)
-	for estado in ["juramento", "muralha", "lento", "rapido"]:
+	for estado in ["juramento", "muralha", "lento", "rapido", "analisado"]:
 		if c.estados.has(estado):
 			c.estados[estado] -= 1
 			if c.estados[estado] <= 0:
@@ -383,8 +385,15 @@ func _menu_tecnicas(c: Combatente) -> bool:
 		return false
 	var tec: Dictionary = DadosBatalha.TECNICAS[escolha]
 	if tec["tipo"] == "suporte":
+		var alvo_sup: Combatente = null
+		if tec.get("alvo", "") != "":
+			var cands: Array = _inimigos_vivos() if tec["alvo"] == "inimigo" else herois.filter(func(h): return h.vivo)
+			var escolhidos = await _escolher_alvo(cands, "unico")
+			if escolhidos == null:
+				return false
+			alvo_sup = escolhidos[0]
 		_fechar_menu()
-		await _usar_suporte(c, escolha)
+		await _usar_suporte(c, escolha, alvo_sup)
 		return true
 	var alvos = await _escolher_alvo(_inimigos_vivos(), tec["area"])
 	if alvos == null:
@@ -394,7 +403,7 @@ func _menu_tecnicas(c: Combatente) -> bool:
 	return true
 
 
-func _usar_suporte(at: Combatente, tid: String) -> void:
+func _usar_suporte(at: Combatente, tid: String, alvo: Combatente = null) -> void:
 	var t: Dictionary = DadosBatalha.TECNICAS[tid]
 	at.pm -= int(t["pm"])
 	await _avisar("%s usa %s!" % [at.nome, t["nome"]], 0.6)
@@ -402,6 +411,18 @@ func _usar_suporte(at: Combatente, tid: String) -> void:
 	EfeitoVisual.tocar_ou(_mundo, "fx_cura", "magic-holy-48", at.ponto_mira(), 120.0, Color("c8ffb0"))
 	await at.animar_tecnica(DadosBatalha.COR_ELEMENTO.get(at.ficha.get("elemento", ""), Color.WHITE))
 	match t.get("efeito", ""):
+		"analise":
+			if alvo:
+				alvo.estados["analisado"] = int(t.get("turnos", 3)) + 1
+				alvo.numero("Analisado", Color("ffe14d"))
+				var dica: String = DadosBatalha.DICA_TRUQUE.get(alvo.ficha.get("truque", ""), "Nenhum truque especial.")
+				await _avisar("%s: PV %d/%d, elemento %s.\n%s" % [alvo.nome, alvo.pv, alvo.pv_max,
+						alvo.ficha.get("elemento", "nenhum"), dica], 3.0)
+		"corda":
+			if alvo:
+				alvo.barra = minf(100.0, alvo.barra + 40.0)
+				alvo.numero("Corda!", Color("ffe14d"))
+				await _avisar("%s ganhou corda extra!" % alvo.nome, 0.9)
 		"juramento":
 			at.estados["juramento"] = int(t.get("turnos", 2)) + 1
 			at.numero("Juramento", COR_DESTAQUE)
@@ -658,6 +679,8 @@ func _calcular_fisico(at: Combatente, alvo: Combatente, mult: float, elemento: S
 	var m_el := DadosBatalha.mult_elemento(elemento, alvo.ficha.get("elemento", ""))
 	r["fraqueza"] = m_el > 1.0
 	dano *= m_el * _mult_campo(elemento)
+	if alvo.estados.has("analisado"):
+		dano *= 1.1
 	if randf() * 100.0 < at.atributo("sorte") / 4.0:
 		r["critico"] = true
 		dano *= 1.5
@@ -674,6 +697,8 @@ func _calcular_magico(at: Combatente, alvo: Combatente, poder: float, elemento: 
 	var m_el := DadosBatalha.mult_elemento(elemento, alvo.ficha.get("elemento", ""))
 	r["fraqueza"] = m_el > 1.0
 	dano *= m_el * _mult_campo(elemento)
+	if alvo.estados.has("analisado"):
+		dano *= 1.1
 	if alvo.defendendo:
 		dano *= 0.5
 	r["valor"] = maxi(1, int(round(dano)))
@@ -695,6 +720,11 @@ func _aplicar_resultado(at: Combatente, alvo: Combatente, r: Dictionary) -> void
 	# o fragmento brilha com a Luz do Ren (cripta)
 	if opcoes.get("fragmento", false) and at.id == "ren" and r.get("elemento", "") == "Luz":
 		at.numero("O fragmento brilha!", Color("c8a0ff"))
+	# Guardião do Domo: Luz no olho roxo atordoa (perde o próximo turno)
+	if alvo.ficha.get("truque", "") == "guardiao" and r.get("elemento", "") == "Luz" \
+			and not alvo.extra.get("atordoado", false):
+		alvo.extra["atordoado"] = true
+		alvo.numero("Olho atingido!", Color("c8a0ff"), true)
 	# Drone Congelado: a crosta de gelo segura os 2 primeiros golpes físicos; Fogo derrete na hora
 	if alvo.ficha.get("truque", "") == "gelo" and not alvo.extra.get("sem_gelo", false):
 		if r.get("elemento", "") == "Fogo":
@@ -893,6 +923,8 @@ func _vez_do_inimigo(e: Combatente) -> void:
 			await _turno_pendulo(e, alvo)
 		"hora_marcada":
 			await _turno_abade(e, alvo)
+		"guardiao":
+			await _turno_guardiao(e, alvo)
 		"contra":
 			e.numero("...", Color("bfe8ff"))
 			await _avisar("%s flutua, imóvel. Só reage se alguém bater." % e.nome, 0.6)
@@ -993,6 +1025,32 @@ func _turno_abade(e: Combatente, alvo: Combatente) -> void:
 
 func _contagem_max(e: Combatente) -> int:
 	return 2 if e.pv < e.pv_max / 2 else 3
+
+
+## Guardião do Domo: Varredura de Segurança a cada 3 turnos; Luz no olho o atordoa.
+func _turno_guardiao(e: Combatente, alvo: Combatente) -> void:
+	if e.extra.get("atordoado", false):
+		e.extra["atordoado"] = false
+		e.numero("Atordoado", Color("c8a0ff"))
+		await _avisar("O Guardião está atordoado e perde a vez!", 1.0)
+		return
+	var contagem := int(e.extra["contagem"])
+	if contagem <= 1:
+		e.sprite.frame = int(e.ficha.get("q_magia", e.ficha["q_ataque"]))
+		await _avisar("VARREDURA DE SEGURANÇA!", 0.6)
+		await Jogo.piscar(Color("b070ff"), 0.3)
+		for h in herois.filter(func(x): return x.vivo):
+			var r := _calcular_magico(e, h, 16.0, "Raio")
+			await _aplicar_resultado(e, h, r)
+		_pintar_campo("Raio")
+		e.sprite.frame = int(e.ficha["q_parado"])
+		e.extra["contagem"] = 3
+	else:
+		await _avisar("O Guardião desce o punho de pistão!", 0.4)
+		await e.avancar(alvo)
+		await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Raio"))
+		await e.voltar()
+		e.extra["contagem"] = contagem - 1
 
 
 func _turno_sentinela(e: Combatente, alvo: Combatente) -> void:
@@ -1454,7 +1512,7 @@ func _desenhar_fila() -> void:
 				texto = "BADALADA"
 				cor = Color("ffd85c")
 			contagens[c] = n - 1 if n > 1 else _contagem_max(c)
-		if c.ficha.get("truque", "") == "varredura":
+		if c.ficha.get("truque", "") in ["varredura", "guardiao"]:
 			var n := int(contagens.get(c, int(c.extra["contagem"])))
 			if n <= 1:
 				texto = "VARREDURA"

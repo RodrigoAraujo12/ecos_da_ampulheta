@@ -62,6 +62,14 @@ const HEROIS := {
 		"tecnicas": ["arpao_em_chamas", "granada_de_vapor"],
 		"folha": "res://assets/personagens/lara_pose_batalha.png",
 	},
+	"kiro": {
+		"nome": "Kiro", "elemento": "Raio",
+		"pv": 75, "pm": 14, "forca": 8, "magia": 10, "defesa": 9, "resistencia": 8,
+		"velocidade": 13, "sorte": 6, "arma": 7, "precisao": 96, "evasao": 6,
+		"cresce": {"pv": 8, "pm": 2, "forca": 0.8, "magia": 1.1, "defesa": 0.8, "resistencia": 0.9, "velocidade": 0.2, "sorte": 0.3},
+		"tecnicas": ["analise", "descarga", "corda_extra"],
+		"folha": "res://assets/personagens/kiro_pose_batalha.png",
+	},
 	"tobias": {
 		"nome": "Tobias", "elemento": "Terra",
 		"pv": 110, "pm": 8, "forca": 12, "magia": 4, "defesa": 14, "resistencia": 6,
@@ -85,7 +93,24 @@ const QUADRO_HEROI := Vector2(180, 116)
 const PES_HEROI := Vector2(96, 116)
 
 ## Técnica do Eco de cada elemento (liberada com o campo todo de uma cor).
-const ECO_DO_HEROI := {"ren": "meio_dia_eterno", "lara": "fornalha", "tobias": "bosque_ancestral"}
+const ECO_DO_HEROI := {"ren": "meio_dia_eterno", "lara": "fornalha", "tobias": "bosque_ancestral", "kiro": "tempestade_de_arquivo"}
+
+## O que a Análise do Kiro conta sobre o truque de cada inimigo.
+const DICA_TRUQUE := {
+	"ladra": "Rouba Tônicos. Derrote antes que fuja.",
+	"carapaca": "Fecha a carapaça e triplica a Defesa por um turno.",
+	"badalada": "Conta até a Badalada. Golpes perto do 12 travam o ponteiro.",
+	"recua": "Recua depois de levar dano. Só magia alcança.",
+	"armadura": "Armadura grossa. Fogo derrete as juntas.",
+	"balanco": "Mergulha a cada 2 turnos. Defenda no MERGULHO.",
+	"vidro": "Vidro: 3 golpes físicos o estilhaçam.",
+	"varredura": "Varredura em todos a cada 3 turnos.",
+	"hora_marcada": "Marca um herói e conta até o golpe.",
+	"gelo": "Crosta de gelo segura 2 golpes físicos. Fogo derrete.",
+	"contra": "Contra-ataca golpes físicos. Luz e magia são seguras.",
+	"imitacao": "Copia a última técnica que levou.",
+	"guardiao": "Varredura em todos a cada 3 turnos. Luz no olho roxo o atordoa.",
+}
 
 # ------------------------------------------------------------------ técnicas
 ## tipo: "fisico" (usa Ataque e Defesa) ou "magico" (usa Poder, Magia e Resistência)
@@ -118,6 +143,13 @@ const TECNICAS := {
 	"muralha_de_musgo": {"nome": "Muralha de Musgo", "pm": 5, "tipo": "suporte", "efeito": "muralha",
 		"turnos": 3, "nivel": 6,
 		"descricao": "+30% de Defesa no grupo por 3 turnos."},
+	"analise": {"nome": "Análise", "pm": 1, "tipo": "suporte", "efeito": "analise", "alvo": "inimigo", "turnos": 3,
+		"descricao": "Mostra PV, elemento e truque de um inimigo. Ele leva +10% de dano por 3 turnos."},
+	"descarga": {"nome": "Descarga", "pm": 3, "tipo": "magico", "poder": 13,
+		"area": "unico", "elemento": "Raio", "visual": "projetil", "atrasa": 10,
+		"descricao": "Raio do braço-canhão. Atrasa um pouco o alvo."},
+	"corda_extra": {"nome": "Corda Extra", "pm": 4, "tipo": "suporte", "efeito": "corda", "alvo": "aliado", "nivel": 7,
+		"descricao": "Dá corda num aliado: a barra de tempo dele anda 40."},
 	# Técnicas de cristal (qualquer herói usa, se tiver o cristal equipado; ver CRISTAIS)
 	"brasa": {"nome": "Brasa", "pm": 3, "tipo": "magico", "poder": 11, "cristal": true,
 		"area": "unico", "elemento": "Fogo", "visual": "projetil",
@@ -150,6 +182,9 @@ const TECNICAS := {
 	"bosque_ancestral": {"nome": "ECO: Bosque Ancestral", "pm": 0, "tipo": "magico", "poder": 22,
 		"area": "todos", "elemento": "Terra", "cura_grupo": 0.2, "eco": true,
 		"descricao": "Terra em todos os inimigos e cura 20% do PV do grupo."},
+	"tempestade_de_arquivo": {"nome": "ECO: Tempestade de Arquivo", "pm": 0, "tipo": "magico", "poder": 23,
+		"area": "todos", "elemento": "Raio", "atrasa": 35, "eco": true,
+		"descricao": "Raio em todos os inimigos; atrasa muito a barra deles."},
 }
 
 # ------------------------------------------------------------------ inimigos
@@ -201,6 +236,14 @@ const INIMIGOS := {
 		"folha": "res://assets/personagens/ren_pose_batalha.png", "quadros": 5,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 4, "escala": 1.6,
 		"espelhar": true, "cor": Color(0.42, 0.42, 0.5, 0.85),
+	},
+	"guardiao_domo": {
+		"nome": "Guardião do Domo", "elemento": "Raio", "chefe": true,
+		"pv": 280, "pm": 0, "forca": 11, "magia": 9, "defesa": 14, "resistencia": 10,
+		"velocidade": 9, "sorte": 4, "arma": 6, "precisao": 95, "evasao": 0,
+		"xp": 190, "ouro": 150, "pt": 14, "itens": {"eter": 1.0, "tonico": 1.0, "placa_de_arquivo": 1.0, "cristal_faisca": 1.0}, "truque": "guardiao",
+		"folha": "res://assets/monstros/guardiao_domo_batalha.png", "quadros": 4,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
 	},
 	"gaivota": {
 		"nome": "Gaivota-Ladra", "elemento": "Vento",
@@ -314,6 +357,10 @@ const EQUIPAMENTOS := {
 	"montante_musgoso": {"nome": "Montante Musgoso", "parte": "arma", "quem": ["tobias"],
 		"bonus": {"arma": 2}, "descricao": "Espada longa coberta de musgo. Ataque +2."},
 	# --- armaduras
+	"braco_canhao": {"nome": "Braço-Canhão K-7", "parte": "arma", "quem": ["kiro"],
+		"bonus": {"arma": 2, "magia": 1}, "descricao": "O braço do Kiro vira canhão de faíscas. Ataque +2, Magia +1."},
+	"carcaca_k7": {"nome": "Carcaça K-7", "parte": "armadura", "quem": ["kiro"],
+		"bonus": {"defesa": 2, "resistencia": 1}, "descricao": "Placas brancas e azuis, riscadas de mil anos. Defesa +2, Resist. +1."},
 	"colete_de_oficina": {"nome": "Colete de Oficina", "parte": "armadura", "quem": ["ren", "lara"],
 		"bonus": {"defesa": 2}, "descricao": "Couro grosso com bolsos de ferramenta. Defesa +2."},
 	"jaqueta_de_lona": {"nome": "Jaqueta de Lona", "parte": "armadura", "quem": ["ren", "lara"],

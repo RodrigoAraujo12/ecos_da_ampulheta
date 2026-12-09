@@ -11,6 +11,7 @@ const GRUPO_INICIAL := {
 	"ren": {"nivel": 1, "xp": 0, "pv": -1, "pm": -1},
 	"lara": {"nivel": 1, "xp": 0, "pv": -1, "pm": -1},
 	"tobias": {"nivel": 4, "xp": 0, "pv": -1, "pm": -1},  # entra no Ato I já no nível 4
+	"kiro": {"nivel": 5, "xp": 0, "pv": -1, "pm": -1},    # acorda no Domo (Ato I, Parte 2) no nível 5
 }
 const ITENS_INICIAIS := {"tonico": 3, "eter": 1, "luvas_de_couro": 1}
 ## O que cada herói começa usando (partes: arma, armadura, capacete, acessorio; "" = nada).
@@ -18,6 +19,7 @@ const EQUIP_INICIAL := {
 	"ren": {"arma": "chave_de_corda", "armadura": "colete_de_oficina", "capacete": "", "acessorio": ""},
 	"lara": {"arma": "arpao_mecanico", "armadura": "jaqueta_de_lona", "capacete": "", "acessorio": ""},
 	"tobias": {"arma": "montante_musgoso", "armadura": "armadura_de_musgo", "capacete": "", "acessorio": ""},
+	"kiro": {"arma": "braco_canhao", "armadura": "carcaca_k7", "capacete": "", "acessorio": ""},
 }
 const ARQUIVO_CONFIG := "user://config.cfg"
 const CONFIG_PADRAO := {"musica": 80, "efeitos": 80, "brilho": 100, "tela_cheia": false}
@@ -437,6 +439,8 @@ func grupo_em_batalha(convidados: Array = []) -> Array:
 		ids.append("lara")
 	if na_equipe("tobias") or convidados.has("tobias"):
 		ids.append("tobias")
+	if na_equipe("kiro") or convidados.has("kiro"):
+		ids.append("kiro")
 	return ids
 
 

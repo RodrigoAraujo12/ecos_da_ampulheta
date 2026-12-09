@@ -126,8 +126,7 @@ position = Vector2(266, 196)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/futuro_domo.tscn"
 spawn_destino = "entrada"
-requer_flag = "domo_pronto"
-aviso_bloqueado = "A cúpula de vidro, ao norte. (Domo Abrigo: em construção)"
+requer_flag = "ato1_futuro"
 
 [node name="Forma" type="CollisionShape2D" parent="Saidas/Norte"]
 shape = SubResource("Ret_Norte")
