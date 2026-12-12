@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/gaivota_ladra.tscn" id="5_gaiv"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/pescador.tscn" id="6_pescador"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/profundidade.gd" id="23_prof"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/passagem_frente/pier_grade.png" id="24_pier"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(72.9, 218.6)
@@ -57,6 +59,19 @@ roteiro = "Pescador: O mar anda estranho, garoto. Ontem a maré subiu e desceu d
 Pescador: E desde que o relógio da torre parou, nem os peixes sabem que horas são.
 Ren: O Mestre Oren diz que as duas coisas estão ligadas. Eu achava que era história de velho...
 Pescador: Velho sabe das coisas. Vá com cuidado."
+
+[node name="Profundidade" type="Node2D" parent="Mundo"]
+y_sort_enabled = true
+script = ExtResource("23_prof")
+
+[node name="GradePier" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(23.9, 1371.1)
+scale = Vector2(1.49358, 1.49358)
+texture = ExtResource("24_pier")
+centered = false
+offset = Vector2(0, -425)
+metadata/sem_transparencia = true
 
 [node name="Frente" type="Node2D" parent="." unique_id=979957224]
 z_index = 10
