@@ -255,7 +255,7 @@ const INIMIGOS := {
 	},
 	"guardiao_domo": {
 		"nome": "Guardião do Domo", "elemento": "Raio", "chefe": true,
-		"pv": 335, "pm": 0, "forca": 11, "magia": 9, "defesa": 14, "resistencia": 10,
+		"pv": 470, "pm": 0, "forca": 13, "magia": 11, "defesa": 14, "resistencia": 10,
 		"velocidade": 9, "sorte": 4, "arma": 6, "precisao": 95, "evasao": 0,
 		"xp": 190, "ouro": 150, "pt": 14, "itens": {"eter": 1.0, "tonico": 1.0, "placa_de_arquivo": 1.0, "cristal_faisca": 1.0}, "truque": "guardiao",
 		"folha": "res://assets/monstros/guardiao_domo_batalha.png", "quadros": 4,
@@ -280,7 +280,7 @@ const INIMIGOS := {
 	},
 	"sentinela": {
 		"nome": "Sentinela da Torre", "elemento": "Luz", "chefe": true,
-		"pv": 385, "pm": 0, "forca": 7, "magia": 6, "defesa": 12, "resistencia": 10,
+		"pv": 500, "pm": 0, "forca": 9, "magia": 8, "defesa": 12, "resistencia": 10,
 		"velocidade": 8, "sorte": 4, "arma": 4, "precisao": 95, "evasao": 0,
 		"xp": 80, "ouro": 100, "pt": 10, "itens": {"tonico": 1.0, "eter": 1.0, "oculos_de_aviador": 1.0, "nucleo_de_bronze": 1.0, "cristal_centelha": 1.0}, "truque": "badalada",
 		"folha": "res://assets/monstros/sentinela_torre_batalha.png", "quadros": 4,
@@ -306,7 +306,7 @@ const INIMIGOS := {
 	},
 	"rainha_hoela": {
 		"nome": "Rainha Hoela", "elemento": "Vento", "chefe": true,
-		"pv": 360, "pm": 0, "forca": 11, "magia": 12, "defesa": 10, "resistencia": 12,
+		"pv": 500, "pm": 0, "forca": 13, "magia": 14, "defesa": 10, "resistencia": 12,
 		"velocidade": 12, "sorte": 6, "arma": 6, "precisao": 96, "evasao": 8,
 		"xp": 190, "ouro": 0, "pt": 14, "itens": {"pena_da_rainha": 1.0}, "truque": "voo",
 		"folha": "res://assets/monstros/hoela_batalha.png", "quadros": 4,
@@ -314,7 +314,7 @@ const INIMIGOS := {
 	},
 	"abade_olho": {
 		"nome": "Abade Morrow", "elemento": "Sombra", "chefe": true,
-		"pv": 310, "pm": 0, "forca": 9, "magia": 13, "defesa": 10, "resistencia": 13,
+		"pv": 430, "pm": 0, "forca": 10, "magia": 15, "defesa": 10, "resistencia": 13,
 		"velocidade": 11, "sorte": 5, "arma": 5, "precisao": 95, "evasao": 4,
 		"xp": 220, "ouro": 150, "pt": 16, "itens": {"rosario_partido": 1.0, "eter": 1.0}, "truque": "olho",
 		"folha": "res://assets/monstros/abade_batalha.png", "quadros": 4,
@@ -355,7 +355,7 @@ const INIMIGOS := {
 	},
 	"pendulo": {
 		"nome": "Pêndulo Colossal", "elemento": "Terra", "chefe": true,
-		"pv": 265, "pm": 0, "forca": 8, "magia": 4, "defesa": 14, "resistencia": 10,
+		"pv": 360, "pm": 0, "forca": 10, "magia": 6, "defesa": 14, "resistencia": 10,
 		"velocidade": 7, "sorte": 3, "arma": 5, "precisao": 95, "evasao": 0,
 		"xp": 60, "ouro": 40, "pt": 6, "itens": {"tonico": 1.0, "pingente_de_areia": 1.0, "peso_de_chumbo": 1.0, "cristal_estilhaco": 1.0}, "truque": "varredura",
 		"folha": "res://assets/monstros/pendulo_batalha.png", "quadros": 4,
@@ -363,7 +363,7 @@ const INIMIGOS := {
 	},
 	"abade": {
 		"nome": "Abade Morrow", "elemento": "Sombra", "chefe": true,
-		"pv": 230, "pm": 0, "forca": 7, "magia": 11, "defesa": 9, "resistencia": 12,
+		"pv": 320, "pm": 0, "forca": 8, "magia": 13, "defesa": 9, "resistencia": 12,
 		"velocidade": 10, "sorte": 5, "arma": 4, "precisao": 95, "evasao": 4,
 		"xp": 150, "ouro": 120, "pt": 12, "itens": {"eter": 1.0, "tonico": 1.0, "elmo_de_bronze": 1.0, "rosario_de_engrenagens": 1.0, "cristal_brasa": 1.0}, "truque": "hora_marcada",
 		"folha": "res://assets/monstros/abade_batalha.png", "quadros": 4,

@@ -1060,6 +1060,13 @@ func _turno_pendulo(e: Combatente, alvo: Combatente) -> void:
 		_pintar_campo("Terra")
 		e.sprite.frame = int(e.ficha["q_parado"])
 		e.extra["contagem"] = 3
+	elif randf() < 0.3:
+		await _avisar("O Pêndulo levanta uma ONDA DE AREIA!", 0.5)
+		await Jogo.piscar(Color("c8a060"), 0.2)
+		for h in herois.filter(func(x): return x.vivo):
+			await _aplicar_resultado(e, h, _calcular_magico(e, h, 10.0, "Terra"))
+		_pintar_campo("Terra")
+		e.extra["contagem"] = contagem - 1
 	else:
 		await _avisar("O Pêndulo Colossal desce num golpe!", 0.4)
 		e.sprite.frame = int(e.ficha["q_ataque"])
@@ -1112,7 +1119,15 @@ func _turno_abade(e: Combatente, alvo: Combatente) -> void:
 		alvo.numero("Hora Marcada", Color("c8a0ff"), true)
 		await _avisar("O Abade marcou %s! Em 2 turnos dele, vem um golpe enorme.\nUse Areia > Adiantar em %s para desfazer a marca!" % [alvo.nome, alvo.nome], 3.0)
 		return
-	# 4) Sombra
+	# 4) Sombra (às vezes em todo o grupo)
+	if randf() < 0.35:
+		await _avisar("Abade Morrow: NOITE SEM PONTEIROS!", 0.6)
+		await e.animar_tecnica(DadosBatalha.COR_ELEMENTO["Sombra"])
+		await Jogo.piscar(Color("5a3c8a"), 0.3)
+		for h in herois.filter(func(x): return x.vivo):
+			await _aplicar_resultado(e, h, _calcular_magico(e, h, 12.0, "Sombra"))
+		_pintar_campo("Sombra")
+		return
 	await _avisar("Abade Morrow lança Sombra!", 0.5)
 	await e.animar_tecnica(DadosBatalha.COR_ELEMENTO["Sombra"])
 	await e.lancar(alvo.ponto_mira(), "Sombra")
@@ -1134,23 +1149,28 @@ func _turno_hoela(e: Combatente, alvo: Combatente) -> void:
 			e.sprite.frame = int(e.ficha["q_parado"])
 			await _avisar("A Rainha Hoela levanta voo de novo!", 0.9)
 			return
-		await _avisar("A Rainha golpeia com as garras!", 0.4)
-		await e.avancar(alvo)
-		await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.1, "Vento"))
-		await e.voltar()
+		if randf() < 0.35:
+			await _avisar("A Rainha bate as asas: RAJADA CORTANTE!", 0.5)
+			await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 15.0, "Vento"))
+			_pintar_campo("Vento")
+		else:
+			await _avisar("A Rainha golpeia com as garras!", 0.4)
+			await e.avancar(alvo)
+			await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.25, "Vento"))
+			await e.voltar()
 		e.sprite.frame = int(e.ficha["q_pousada"])
 		return
-	if randf() < 0.5:
+	if randf() < 0.6:
 		e.sprite.frame = int(e.ficha["q_ataque"])
 		await _avisar("VENDAVAL!", 0.5)
 		for h in herois.filter(func(x): return x.vivo):
-			await _aplicar_resultado(e, h, _calcular_magico(e, h, 11.0, "Vento"))
+			await _aplicar_resultado(e, h, _calcular_magico(e, h, 13.0, "Vento"))
 		_pintar_campo("Vento")
 		e.sprite.frame = int(e.ficha["q_parado"])
 	else:
 		await _avisar("A Rainha mergulha do alto!", 0.4)
 		await e.avancar(alvo)
-		await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.2, "Vento"))
+		await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.35, "Vento"))
 		await e.voltar()
 
 
@@ -1181,8 +1201,15 @@ func _turno_abade_olho(e: Combatente, alvo: Combatente) -> void:
 			h.numero("Lento", Color("c8a0ff"), true)
 			e.sprite.frame = int(e.ficha["q_parado"])
 			return
-	await _avisar("O Abade lança uma esfera de Sombra!", 0.4)
-	await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 13.0, "Sombra"))
+	if randf() < 0.4:
+		e.sprite.frame = int(e.ficha["q_magia"])
+		await _avisar("O Olho se abre: CHUVA DE SOMBRAS!", 0.6)
+		for h in herois.filter(func(x): return x.vivo):
+			await _aplicar_resultado(e, h, _calcular_magico(e, h, 10.0, "Sombra"))
+		e.sprite.frame = int(e.ficha["q_parado"])
+	else:
+		await _avisar("O Abade lança uma esfera de Sombra!", 0.4)
+		await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 16.0, "Sombra"))
 	_pintar_campo("Sombra")
 
 
@@ -1199,16 +1226,25 @@ func _turno_guardiao(e: Combatente, alvo: Combatente) -> void:
 		await _avisar("VARREDURA DE SEGURANÇA!", 0.6)
 		await Jogo.piscar(Color("b070ff"), 0.3)
 		for h in herois.filter(func(x): return x.vivo):
-			var r := _calcular_magico(e, h, 16.0, "Raio")
+			var r := _calcular_magico(e, h, 19.0, "Raio")
 			await _aplicar_resultado(e, h, r)
 		_pintar_campo("Raio")
 		e.sprite.frame = int(e.ficha["q_parado"])
 		e.extra["contagem"] = 3
 	else:
-		await _avisar("O Guardião desce o punho de pistão!", 0.4)
-		await e.avancar(alvo)
-		await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Raio"))
-		await e.voltar()
+		if randf() < 0.4:
+			e.sprite.frame = int(e.ficha.get("q_magia", e.ficha["q_ataque"]))
+			await _avisar("O Guardião solta uma DESCARGA!", 0.5)
+			await e.lancar(alvo.ponto_mira(), "Raio")
+			e.efeito_em(alvo.ponto_mira(), DadosBatalha.COR_ELEMENTO["Raio"], "Raio")
+			await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 17.0, "Raio"))
+			_pintar_campo("Raio")
+			e.sprite.frame = int(e.ficha["q_parado"])
+		else:
+			await _avisar("O Guardião desce o punho de pistão!", 0.4)
+			await e.avancar(alvo)
+			await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Raio"))
+			await e.voltar()
 		e.extra["contagem"] = contagem - 1
 
 
@@ -1228,11 +1264,17 @@ func _turno_sentinela(e: Combatente, alvo: Combatente) -> void:
 		e.extra["contagem"] = _contagem_max(e)
 		e.extra["travas"] = 0
 	else:
-		await _avisar("A Sentinela golpeia com o braço-lâmina!", 0.4)
-		await e.avancar(alvo)
-		await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Luz"))
+		if randf() < 0.4:
+			await _avisar("A Sentinela dispara um RAIO DE LUZ!", 0.5)
+			await e.lancar(alvo.ponto_mira(), "Luz")
+			e.efeito_em(alvo.ponto_mira(), DadosBatalha.COR_ELEMENTO["Luz"], "Luz")
+			await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 16.0, "Luz"))
+		else:
+			await _avisar("A Sentinela golpeia com o braço-lâmina!", 0.4)
+			await e.avancar(alvo)
+			await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Luz"))
+			await e.voltar()
 		_pintar_campo("Luz")
-		await e.voltar()
 		e.extra["contagem"] = contagem - 1
 		e.extra["travas"] = 0
 		if contagem - 1 <= 1:
