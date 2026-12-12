@@ -9,12 +9,19 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/gaivota_ladra.tscn" id="8_gaiv"]
 [ext_resource type="Script" uid="uid://tid4jgbpwid6" path="res://scripts/evento_luta_praca.gd" id="9_luta"]
 [ext_resource type="Script" path="res://scripts/profundidade.gd" id="21_prof"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/poste_mercado.png" id="20_poste_mercado"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/mastro_estandartes.png" id="20_mastro_estandartes"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/poste_torre.png" id="20_poste_torre"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/poste_leste.png" id="20_poste_leste"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/poste_canteiro.png" id="20_poste_canteiro"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_casa_bandeira.png" id="30_0"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_poste_torre.png" id="30_1"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_arvore_caixas.png" id="30_2"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_barraca_casinha.png" id="30_3"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_poste_leste.png" id="30_4"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_canteiro.png" id="30_5"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_grade_pier_leste.png" id="30_6"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_muralha_portao.png" id="30_7"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_poste_mercado.png" id="30_8"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_mastro_bandeiras.png" id="30_9"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_rede_pier.png" id="30_10"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(81, 202.5)
@@ -83,39 +90,6 @@ velocidade = -1.1
 y_sort_enabled = true
 script = ExtResource("21_prof")
 
-[node name="PosteMercado" type="Sprite2D" parent="Mundo/Profundidade"]
-texture_filter = 2
-position = Vector2(980.0, 1001.7)
-scale = Vector2(1.66667, 1.66667)
-texture = ExtResource("20_poste_mercado")
-centered = false
-offset = Vector2(0, -114)
-
-[node name="MastroEstandartes" type="Sprite2D" parent="Mundo/Profundidade"]
-texture_filter = 2
-position = Vector2(1081.7, 1160.0)
-scale = Vector2(1.66667, 1.66667)
-texture = ExtResource("20_mastro_estandartes")
-centered = false
-offset = Vector2(0, -131)
-metadata/sem_transparencia = true
-
-[node name="PosteTorre" type="Sprite2D" parent="Mundo/Profundidade"]
-texture_filter = 2
-position = Vector2(1620.0, 816.7)
-scale = Vector2(1.66667, 1.66667)
-texture = ExtResource("20_poste_torre")
-centered = false
-offset = Vector2(0, -87)
-
-[node name="PosteLeste" type="Sprite2D" parent="Mundo/Profundidade"]
-texture_filter = 2
-position = Vector2(1615.0, 1001.7)
-scale = Vector2(1.66667, 1.66667)
-texture = ExtResource("20_poste_leste")
-centered = false
-offset = Vector2(0, -97)
-
 [node name="PosteCanteiro" type="Sprite2D" parent="Mundo/Profundidade"]
 texture_filter = 2
 position = Vector2(1386.7, 1186.7)
@@ -123,6 +97,94 @@ scale = Vector2(1.66667, 1.66667)
 texture = ExtResource("20_poste_canteiro")
 centered = false
 offset = Vector2(0, -87)
+
+[node name="CasaBandeira" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(466.7, 871.7)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("30_0")
+centered = false
+offset = Vector2(0, -159)
+
+[node name="PosteTorre" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1625.0, 818.3)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("30_1")
+centered = false
+offset = Vector2(0, -89)
+
+[node name="ArvoreCaixas" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(761.7, 996.7)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("30_2")
+centered = false
+offset = Vector2(0, -117)
+
+[node name="BarracaCasinha" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1655.0, 1076.7)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("30_3")
+centered = false
+offset = Vector2(0, -158)
+
+[node name="PosteLeste" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1615.0, 1005.0)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("30_4")
+centered = false
+offset = Vector2(0, -100)
+
+[node name="Canteiro" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1393.3, 1110.0)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("30_5")
+centered = false
+offset = Vector2(0, -52)
+
+[node name="GradePierLeste" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1813.3, 1706.7)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("30_6")
+centered = false
+offset = Vector2(0, -499)
+
+[node name="MuralhaPortao" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(396.7, 1471.7)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("30_7")
+centered = false
+offset = Vector2(0, -220)
+
+[node name="PosteMercado" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(978.3, 1006.7)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("30_8")
+centered = false
+offset = Vector2(0, -117)
+
+[node name="MastroBandeiras" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1080.0, 1163.3)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("30_9")
+centered = false
+offset = Vector2(0, -133)
+
+[node name="RedePier" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(2146.7, 1018.3)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("30_10")
+centered = false
+offset = Vector2(0, -48)
 
 [node name="Frente" type="Node2D" parent="." unique_id=1781451506]
 z_index = 10
