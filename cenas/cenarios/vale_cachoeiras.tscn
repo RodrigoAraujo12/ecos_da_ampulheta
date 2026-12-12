@@ -4,6 +4,19 @@
 [ext_resource type="Texture2D" uid="uid://cfgous3vjeqha" path="res://assets/cenarios/vale_cachoeiras.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
 [ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/vale_frente/arco.png" id="20_arco"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/vale_frente/portal.png" id="20_portal"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/vale_frente/coluna_alta.png" id="20_coluna_alta"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/vale_frente/colunas_duplas.png" id="20_colunas_duplas"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/vale_frente/coluna_frente.png" id="20_coluna_frente"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/vale_frente/estandarte_ponte_frente.png" id="20_estandarte_ponte_frente"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/vale_frente/estandarte_ponte_esq.png" id="20_estandarte_ponte_esq"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/vale_frente/cerca_estrada.png" id="20_cerca_estrada"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/vale_frente/arvore_estrada.png" id="20_arvore_estrada"]
+[ext_resource type="Script" path="res://scripts/profundidade.gd" id="21_prof"]
+[ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="23_agua"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/vale_frente/agua_cachoeiras.png" id="24_aguatex"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(98, 214.4)
@@ -23,6 +36,14 @@ texture_filter = 2
 scale = Vector2(1.5311, 1.5311)
 texture = ExtResource("2_fundo")
 centered = false
+
+[node name="AguaCorrente" type="Sprite2D" parent="."]
+texture_filter = 2
+position = Vector2(719.6, 0)
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("24_aguatex")
+centered = false
+script = ExtResource("23_agua")
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=2135120018]
 
@@ -45,6 +66,82 @@ y_sort_enabled = true
 
 [node name="Jogador" parent="Mundo" unique_id=348539081 instance=ExtResource("3_jogador")]
 position = Vector2(2112.9, 1247.8)
+
+[node name="Profundidade" type="Node2D" parent="Mundo"]
+y_sort_enabled = true
+script = ExtResource("21_prof")
+
+[node name="Arco" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(338.4, 531.3)
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("20_arco")
+centered = false
+offset = Vector2(0, -142)
+
+[node name="Portal" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(50.5, 535.9)
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("20_portal")
+centered = false
+offset = Vector2(0, -124)
+
+[node name="ColunaAlta" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(218.9, 459.3)
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("20_coluna_alta")
+centered = false
+offset = Vector2(0, -115)
+
+[node name="ColunasDuplas" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(130.1, 716.6)
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("20_colunas_duplas")
+centered = false
+offset = Vector2(0, -98)
+
+[node name="ColunaFrente" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(260.3, 806.9)
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("20_coluna_frente")
+centered = false
+offset = Vector2(0, -135)
+
+[node name="EstandartePonteFrente" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1344.3, 1056.5)
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("20_estandarte_ponte_frente")
+centered = false
+offset = Vector2(0, -113)
+
+[node name="EstandartePonteEsq" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(995.2, 967.7)
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("20_estandarte_ponte_esq")
+centered = false
+offset = Vector2(0, -112)
+
+[node name="CercaEstrada" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1875.6, 1531.1)
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("20_cerca_estrada")
+centered = false
+offset = Vector2(0, -217)
+
+[node name="ArvoreEstrada" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1796.0, 1531.1)
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("20_arvore_estrada")
+centered = false
+offset = Vector2(0, -282)
 
 [node name="Frente" type="Node2D" parent="." unique_id=487883693]
 z_index = 10
@@ -92,3 +189,11 @@ position = Vector2(479.2, 168.4)
 
 [node name="de_ruinas" type="Marker2D" parent="Spawns" unique_id=206289422]
 position = Vector2(444, 612.4)
+
+[node name="BrilhoFogueira" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(2207.8, 731.9)
+raio = 90
+cor = Color(1, 0.55, 0.2, 1)
+intensidade = 0.55
+tremor = 0.5

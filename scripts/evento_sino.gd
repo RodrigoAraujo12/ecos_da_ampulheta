@@ -59,7 +59,10 @@ func _rodar(jogador: Node2D) -> void:
 		e.derrotado()  # foge na confusão
 	var chefe := get_node_or_null(sentinela) as Sprite2D
 	var balanco: Tween
-	if chefe:
+	if Cinema.existe("sentinela"):
+		# a descida e a badalada estão no vídeo em CG
+		await Cinema.tocar("sentinela")
+	elif chefe:
 		# desce de dentro do sino, balançando nas correntes
 		var base := chefe.position
 		chefe.position = base - Vector2(0, 106)
@@ -86,10 +89,13 @@ func _rodar(jogador: Node2D) -> void:
 	var resultado := await Jogo.batalha(["sentinela"], {"sem_fuga": true, "historia": true})
 	if resultado != "vitoria":
 		return  # derrota: o cenário recomeça
-	if chefe:
+	if Cinema.existe("sentinela_fim"):
+		# a queda está no vídeo em CG
+		if balanco:
+			balanco.kill()
+		await Cinema.tocar("sentinela_fim")
+	elif chefe:
 		chefe.visible = true
-
-	if chefe:
 		# vencido: racha o mostrador, treme e despenca
 		chefe.frame = 3
 		await _tremer(jogador, 0.8)

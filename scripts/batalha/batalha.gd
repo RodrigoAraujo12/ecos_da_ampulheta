@@ -116,7 +116,7 @@ func iniciar(lista_inimigos: Array, p_opcoes: Dictionary, fundo: Texture2D) -> v
 		_espectador = _novo_espectador(String(opcoes["fase2"]["id"]))
 
 	var tem_chefe := inimigos.any(func(e): return e.ficha.get("chefe", false))
-	Som.musica("chefe" if tem_chefe else "batalha", true)
+	Som.musica(_musica_da_batalha(tem_chefe), true)
 
 	_montar_interface()
 	_atualizar_interface()
@@ -887,6 +887,9 @@ func _causar_dano(alvo: Combatente, valor: int, critico := false, cor := Color.W
 func _fase2() -> void:
 	var f: Dictionary = opcoes["fase2"]
 	opcoes.erase("fase2")
+	# cutscene em CG do segundo chefe (se o vídeo existir); depois a música do chefe recomeça
+	if Cinema.existe(f.get("video", "")):
+		await Cinema.tocar(f["video"], _musica_da_batalha(true))
 	if f.has("falas"):
 		await Dialogo.falar(Roteiro.ler(f["falas"]))
 	var pos := Vector2(330, 450)
@@ -1764,3 +1767,22 @@ func _mostrar_painel_fim(linhas: Array) -> void:
 	_modo_entrada = "confirmar"
 	_quadro_abriu = Engine.get_process_frames()
 	await _escolheu
+
+
+## Música própria de cada chefe (id do inimigo -> nome no som.gd). Chefe fora da
+## lista usa "chefe"; luta comum usa "batalha".
+const MUSICA_CHEFE := {
+	"sentinela": "chefe_sentinela",
+	"pendulo": "chefe_abade",
+	"abade": "chefe_abade",
+	"abade_olho": "chefe_abade",
+	"guardiao_domo": "chefe_guardiao",
+	"rainha_hoela": "chefe_hoela",
+}
+
+
+func _musica_da_batalha(tem_chefe: bool) -> String:
+	for e in inimigos:
+		if MUSICA_CHEFE.has(e.id):
+			return MUSICA_CHEFE[e.id]
+	return "chefe" if tem_chefe else "batalha"

@@ -24,6 +24,18 @@ const MUSICAS := {
 	"chefe": ["chefe.ogg", 10.714292],
 	"vilao": ["vilao.ogg", 0.333333],
 	"vitoria": ["vitoria.ogg", 2.285729],
+	# Parte 2 (Gemini/Lyria, 11/12): "Above the Leaf Line", "Crown of Painted Leaves",
+	# "The Pier Above the Clouds", "A Thousand Year Twilight"
+	"floresta_ninhos": ["floresta_ninhos.ogg", 28.999887],
+	"ninho_mae": ["ninho_mae.ogg", 8.043243],
+	"cais": ["cais_entre_horas.ogg", 15.201769],
+	"futuro": ["futuro_parado.ogg", 31.505986],
+	# Chefes (Gemini/Lyria, 11/12): "Awakening the Colossus", "Talons in the Wind",
+	# "Abbot's Pendulum", "The Pendulum Guardian"
+	"chefe_guardiao": ["chefe_guardiao.ogg", 14.547166],
+	"chefe_hoela": ["chefe_hoela.ogg", 12.942154],
+	"chefe_abade": ["chefe_abade.ogg", 8.099274],
+	"chefe_sentinela": ["chefe_sentinela.ogg", 20.383696],
 }
 
 ## Música de cada cenário (nome do arquivo .tscn sem extensão). "" = silêncio.
@@ -49,6 +61,14 @@ const MUSICA_DO_CENARIO := {
 	"coroas_nave": "tempo",
 	"coroas_sinos": "tempo",
 	"coroas_cripta": "tempo",
+	"coroas_floresta": "floresta_ninhos",
+	"coroas_ninho_mae": "ninho_mae",
+	"cais_entre_horas": "cais",
+	"futuro_mare_alta": "futuro",
+	"futuro_domo": "futuro",
+	"futuro_torre": "futuro",
+	"futuro_porto": "futuro",
+	"futuro_deposito": "futuro",
 }
 
 ## Volume em dB (0 = original). Ajuste aqui se a música estiver alta ou baixa.
@@ -132,7 +152,7 @@ func parar_musica(fade := DURACAO_FADE) -> void:
 
 ## Guarda a música atual (e o ponto onde está) para voltar depois, ex.: depois da batalha.
 func guardar_musica() -> void:
-	if tocando in ["batalha", "chefe", "vitoria"]:
+	if tocando in ["batalha", "chefe", "vitoria"] or tocando.begins_with("chefe_"):
 		return   # já está numa batalha: mantém a música do mapa guardada
 	_guardada = tocando
 	_guardada_pos = _player.get_playback_position() if _player.playing else 0.0

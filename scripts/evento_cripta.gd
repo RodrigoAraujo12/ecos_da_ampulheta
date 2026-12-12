@@ -81,10 +81,11 @@ func _rodar(jogador: Node2D) -> void:
 		e.olhar_para(jogador.global_position)
 	Som.musica("vilao")
 	await Dialogo.falar(Roteiro.ler(ANTES_2))
+	await Cinema.tocar("pendulo")
 
 	var resultado := await Jogo.batalha(["pendulo"], {
 		"sem_fuga": true, "historia": true, "fragmento": true,
-		"fase2": {"depois_de": "pendulo", "id": "abade", "falas": FASE_2, "areia": 100},
+		"fase2": {"depois_de": "pendulo", "id": "abade", "falas": FASE_2, "areia": 100, "video": "abade"},
 	})
 	if resultado != "vitoria":
 		return  # derrota: o cenário recomeça

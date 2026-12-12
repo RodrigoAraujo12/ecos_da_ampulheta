@@ -8,6 +8,13 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/encapuzado.tscn" id="7_enc"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/gaivota_ladra.tscn" id="8_gaiv"]
 [ext_resource type="Script" uid="uid://tid4jgbpwid6" path="res://scripts/evento_luta_praca.gd" id="9_luta"]
+[ext_resource type="Script" path="res://scripts/profundidade.gd" id="21_prof"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/poste_mercado.png" id="20_poste_mercado"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/mastro_estandartes.png" id="20_mastro_estandartes"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/poste_torre.png" id="20_poste_torre"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/poste_leste.png" id="20_poste_leste"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/poste_canteiro.png" id="20_poste_canteiro"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(81, 202.5)
@@ -71,6 +78,51 @@ raio = 170.0
 position = Vector2(1640, 1040)
 raio = 110.0
 velocidade = -1.1
+
+[node name="Profundidade" type="Node2D" parent="Mundo"]
+y_sort_enabled = true
+script = ExtResource("21_prof")
+
+[node name="PosteMercado" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(980.0, 1001.7)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("20_poste_mercado")
+centered = false
+offset = Vector2(0, -114)
+
+[node name="MastroEstandartes" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1081.7, 1160.0)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("20_mastro_estandartes")
+centered = false
+offset = Vector2(0, -131)
+metadata/sem_transparencia = true
+
+[node name="PosteTorre" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1620.0, 816.7)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("20_poste_torre")
+centered = false
+offset = Vector2(0, -87)
+
+[node name="PosteLeste" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1615.0, 1001.7)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("20_poste_leste")
+centered = false
+offset = Vector2(0, -97)
+
+[node name="PosteCanteiro" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1386.7, 1186.7)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("20_poste_canteiro")
+centered = false
+offset = Vector2(0, -87)
 
 [node name="Frente" type="Node2D" parent="." unique_id=1781451506]
 z_index = 10
@@ -138,3 +190,8 @@ position = Vector2(303.8, 256.2)
 
 [node name="de_torre" type="Marker2D" parent="Spawns" unique_id=2016769856]
 position = Vector2(1478.5, 870.9)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(1003.3, 853.3, 1641.7, 708.3, 1636.7, 878.3, 1405.0, 1061.7, 1400.0, 711.7, 1561.7, 711.7)
+raio = 55

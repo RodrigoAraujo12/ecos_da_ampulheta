@@ -1,57 +1,63 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dv60pax0pki0s"]
 
-[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/cais_entre_horas.png" id="2_fundo"]
+[ext_resource type="Script" uid="uid://bess6t4xp0gy3" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" uid="uid://c77tmeigrpi12" path="res://assets/cenarios/cais_entre_horas.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
-[ext_resource type="Script" path="res://scripts/evento_cais.gd" id="5_evento"]
+[ext_resource type="Script" uid="uid://c8lyk3m30dlbs" path="res://scripts/evento_cais.gd" id="5_evento"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="CircleShape2D" id="Circulo_fogo"]
 radius = 22.0
 
-[node name="CaisEntreHoras" type="Node2D"]
+[node name="CaisEntreHoras" type="Node2D" unique_id=1045766144]
 script = ExtResource("1_cenario")
 nome_cenario = "Cais Entre Horas"
 zoom_camera = 1.99
 escala_personagens = 0.7
 
-[node name="Fundo" type="Sprite2D" parent="."]
+[node name="Fundo" type="Sprite2D" parent="." unique_id=112599783]
 texture_filter = 2
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
 centered = false
 
-[node name="Colisoes" type="StaticBody2D" parent="."]
+[node name="Colisoes" type="StaticBody2D" parent="." unique_id=1907539238]
 
-[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes" unique_id=703165749]
 build_mode = 1
-polygon = PackedVector2Array(40, 262, 120, 255, 220, 235, 300, 220, 400, 205, 500, 198, 620, 185, 720, 178, 785, 185, 792, 240, 780, 292, 700, 305, 600, 322, 500, 338, 400, 352, 300, 365, 240, 372, 170, 340, 100, 318, 40, 300)
+polygon = PackedVector2Array(40, 262, 120, 255, 220, 235, 300, 220, 400, 205, 500, 198, 620, 185, 720, 178, 785, 185, 792, 240, 780, 292, 700, 305, 600, 322, 500, 338, 400, 352, 300, 365, 240, 372, 175, 389, 117, 463, 3, 518, 1, 440, 63, 417, 115, 359, 100, 318, 40, 300)
 
-[node name="Fogo" type="CollisionShape2D" parent="Colisoes"]
+[node name="Fogo" type="CollisionShape2D" parent="Colisoes" unique_id=3574694]
 position = Vector2(485, 262)
 shape = SubResource("Circulo_fogo")
 
-[node name="Mundo" type="Node2D" parent="."]
+[node name="Mundo" type="Node2D" parent="." unique_id=2120338385]
 y_sort_enabled = true
 
-[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+[node name="Jogador" parent="Mundo" unique_id=1234661144 instance=ExtResource("3_jogador")]
 position = Vector2(485, 320)
 
-[node name="Fogueira" type="Node2D" parent="Mundo"]
+[node name="Fogueira" type="Node2D" parent="Mundo" unique_id=1711482382]
 position = Vector2(485, 268)
 script = ExtResource("5_evento")
 pos_barqueiro = Vector2(272, -8)
 
-[node name="Frente" type="Node2D" parent="."]
+[node name="Frente" type="Node2D" parent="." unique_id=1760316761]
 z_index = 10
 
-[node name="Eventos" type="Node2D" parent="."]
+[node name="Eventos" type="Node2D" parent="." unique_id=41738816]
 
-[node name="Saidas" type="Node2D" parent="."]
+[node name="Saidas" type="Node2D" parent="." unique_id=38537482]
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=142635899]
 
-[node name="inicio" type="Marker2D" parent="Spawns"]
+[node name="inicio" type="Marker2D" parent="Spawns" unique_id=261760043]
 position = Vector2(485, 320)
 
-[node name="chegada" type="Marker2D" parent="Spawns"]
+[node name="chegada" type="Marker2D" parent="Spawns" unique_id=1118935070]
 position = Vector2(485, 320)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(63.8, 195.8, 244.2, 195.8, 380.6, 170.5, 508.2, 151.8, 629.2, 137.5, 765.6, 113.3, 886.6, 201.3, 668.8, 280.5, 250.8, 322.3)
+raio = 26

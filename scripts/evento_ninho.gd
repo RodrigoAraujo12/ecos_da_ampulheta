@@ -128,6 +128,7 @@ func _julgamento() -> void:
 	await t.finished
 	await Dialogo.falar(Roteiro.ler(JULGAMENTO))
 	Som.musica("vilao")
+	await Cinema.tocar("rainha_hoela")
 	Jogo.em_transicao = false
 	var r := await Jogo.batalha(["rainha_hoela"], {"sem_fuga": true, "historia": true,
 			"ate_pv": 0.3, "frase_fim": "Hoela pousa."})
@@ -173,6 +174,7 @@ func _abade() -> void:
 	Jogo.flags["fora_da_equipe"] = fora
 	Jogo.flags["tobias_na_equipe"] = true
 	Som.musica("chefe")
+	await Cinema.tocar("abade_olho")
 	Jogo.em_transicao = false
 	var r := await Jogo.batalha(["abade_olho"], {"convidados": ["hoela"], "sem_fuga": true, "historia": true})
 	if r != "vitoria":

@@ -133,6 +133,7 @@ func _acordar(jogador: Node2D) -> void:
 	await Jogo.piscar(Color("b070ff"), 0.3)
 	await Dialogo.falar(falas.slice(4))
 	Som.musica("vilao")
+	await Cinema.tocar("guardiao_domo")
 	Jogo.em_transicao = false
 	var resultado := await Jogo.batalha(["guardiao_domo"], {"convidados": ["kiro"], "sem_fuga": true, "historia": true})
 	if resultado != "vitoria":
