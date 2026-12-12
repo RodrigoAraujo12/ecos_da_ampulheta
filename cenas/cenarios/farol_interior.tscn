@@ -8,6 +8,11 @@
 [ext_resource type="Script" uid="uid://dlr0a7dng8apc" path="res://scripts/evento_falas.gd" id="6_evento"]
 [ext_resource type="Script" uid="uid://mthqevhmh3ve" path="res://scripts/ponto_salvar.gd" id="7_salvar"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/profundidade.gd" id="23_prof"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/farol_frente/coluna.png" id="24_coluna"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/farol_frente/porta.png" id="25_porta"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/farol_frente/caixas.png" id="26_caixas"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/farol_frente/caixa_esquerda.png" id="27_caixa_esq"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Porta"]
 size = Vector2(84.6, 21.2)
@@ -54,6 +59,42 @@ position = Vector2(204.5, 289.1)
 script = ExtResource("7_salvar")
 mensagem = "* Ren se deita um pouco na cama do farol.
 * PV e PM recuperados."
+
+[node name="Profundidade" type="Node2D" parent="Mundo"]
+y_sort_enabled = true
+script = ExtResource("23_prof")
+
+[node name="Coluna" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(309.1, 327.8)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("24_coluna")
+centered = false
+offset = Vector2(0, -596)
+
+[node name="Porta" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(347.6, 506.0)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("25_porta")
+centered = false
+offset = Vector2(0, -221)
+
+[node name="Caixas" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(644.05, 429.0)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("26_caixas")
+centered = false
+offset = Vector2(0, -224)
+
+[node name="CaixaEsquerda" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(114.4, 402.05)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("27_caixa_esq")
+centered = false
+offset = Vector2(0, -203)
 
 [node name="Frente" type="Node2D" parent="." unique_id=444778421]
 z_index = 10
