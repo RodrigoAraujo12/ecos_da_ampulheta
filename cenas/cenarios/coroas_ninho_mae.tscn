@@ -1,50 +1,51 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dnpbpvt5w1p1b"]
 
-[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/coroas_ninho_mae.png" id="2_fundo"]
+[ext_resource type="Script" uid="uid://bess6t4xp0gy3" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" uid="uid://bfqwvnqpvigbd" path="res://assets/cenarios/coroas_ninho_mae.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
-[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
-[ext_resource type="Script" path="res://scripts/evento_ninho.gd" id="5_evento"]
+[ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" uid="uid://bw0eooljeawsk" path="res://scripts/evento_ninho.gd" id="5_evento"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Escada"]
 size = Vector2(52, 14)
 
-[node name="CoroasNinhoMae" type="Node2D"]
+[node name="CoroasNinhoMae" type="Node2D" unique_id=1098116324]
 script = ExtResource("1_cenario")
 nome_cenario = "Ninho-Mãe"
 zoom_camera = 1.99
 escala_personagens = 0.7
 
-[node name="Fundo" type="Sprite2D" parent="."]
+[node name="Fundo" type="Sprite2D" parent="." unique_id=1273259180]
 texture_filter = 2
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
 centered = false
 
-[node name="Colisoes" type="StaticBody2D" parent="."]
+[node name="Colisoes" type="StaticBody2D" parent="." unique_id=1185257221]
 
-[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes" unique_id=635467442]
 build_mode = 1
-polygon = PackedVector2Array(484, 328, 484, 352, 432, 352, 432, 328, 429, 329, 398, 327, 369, 324, 341, 320, 315, 314, 292, 307, 271, 299, 254, 291, 240, 282, 230, 272, 224, 262, 222, 252, 224, 242, 230, 232, 240, 222, 254, 213, 271, 205, 292, 197, 315, 190, 341, 184, 369, 180, 398, 177, 429, 175, 460, 174, 491, 175, 522, 177, 551, 180, 579, 184, 605, 190, 628, 197, 649, 205, 666, 213, 680, 222, 690, 232, 696, 242, 698, 252, 696, 262, 690, 272, 680, 282, 666, 291, 649, 299, 628, 307, 605, 314, 579, 320, 551, 324, 522, 327, 491, 329)
+polygon = PackedVector2Array(495, 340, 493, 427, 415, 422, 415, 331, 401, 327, 385, 326, 369, 324, 341, 320, 315, 314, 292, 307, 271, 299, 254, 291, 240, 282, 230, 272, 224, 262, 222, 252, 224, 242, 230, 232, 240, 222, 254, 213, 271, 205, 292, 197, 315, 190, 341, 184, 369, 180, 398, 177, 429, 175, 460, 174, 491, 175, 522, 177, 551, 180, 579, 184, 605, 190, 628, 197, 649, 205, 666, 213, 680, 222, 690, 232, 696, 242, 698, 252, 696, 262, 690, 272, 680, 282, 666, 291, 649, 299, 628, 307, 605, 314, 579, 320, 551, 324, 530, 331, 508, 326)
 
-[node name="Mundo" type="Node2D" parent="."]
+[node name="Mundo" type="Node2D" parent="." unique_id=2054549496]
 y_sort_enabled = true
 
-[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
-position = Vector2(457, 318)
+[node name="Jogador" parent="Mundo" unique_id=1914333424 instance=ExtResource("3_jogador")]
+position = Vector2(456, 384)
 
-[node name="Frente" type="Node2D" parent="."]
+[node name="Frente" type="Node2D" parent="." unique_id=1841731985]
 z_index = 10
 
-[node name="Eventos" type="Node2D" parent="."]
+[node name="Eventos" type="Node2D" parent="." unique_id=1363950145]
 
-[node name="Ninho" type="Node2D" parent="Eventos"]
+[node name="Ninho" type="Node2D" parent="Eventos" unique_id=813885983]
 script = ExtResource("5_evento")
 
-[node name="Saidas" type="Node2D" parent="."]
+[node name="Saidas" type="Node2D" parent="." unique_id=1396850781]
 
-[node name="Escada" type="Area2D" parent="Saidas"]
-position = Vector2(458, 348)
+[node name="Escada" type="Area2D" parent="Saidas" unique_id=738033937]
+position = Vector2(451, 407)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/coroas_floresta.tscn"
 spawn_destino = "do_ninho"
@@ -52,13 +53,19 @@ requer_flag = "ato1_tregua"
 aviso_bloqueado = "Os guardas Vaerin fecham a escada de cipó."
 mostrar_brilho = false
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/Escada"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Escada" unique_id=1491026885]
+position = Vector2(-1, 0)
 shape = SubResource("Ret_Escada")
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=834301387]
 
-[node name="inicio" type="Marker2D" parent="Spawns"]
+[node name="inicio" type="Marker2D" parent="Spawns" unique_id=1967744130]
 position = Vector2(457, 318)
 
-[node name="entrada" type="Marker2D" parent="Spawns"]
-position = Vector2(457, 318)
+[node name="entrada" type="Marker2D" parent="Spawns" unique_id=1189401155]
+position = Vector2(462, 363)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(113.3, 137.0, 44.0, 243.1, 189.8, 46.8, 700.2, 55.6, 842.6, 30.3, 792.6, 118.8, 882.2, 233.8, 113.9, 419.7, 141.4, 416.4, 807.4, 441.7, 835.5, 444.4, 853.1, 440.6)
+raio = 24

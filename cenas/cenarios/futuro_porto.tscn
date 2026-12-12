@@ -1,15 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b2uc0hrpp3n4b"]
 
-[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/futuro_porto.png" id="2_fundo"]
+[ext_resource type="Script" uid="uid://bess6t4xp0gy3" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" uid="uid://kni8xdi5yc4q" path="res://assets/cenarios/futuro_porto.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
-[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
-[ext_resource type="Script" path="res://scripts/evento_falas.gd" id="5_falas"]
-[ext_resource type="Script" path="res://scripts/bau.gd" id="6_bau"]
+[ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" uid="uid://dlr0a7dng8apc" path="res://scripts/evento_falas.gd" id="5_falas"]
+[ext_resource type="Script" uid="uid://dicavrqspwimn" path="res://scripts/bau.gd" id="6_bau"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/drone_congelado_mapa.tscn" id="7_drone"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/gota_suspensa_mapa.tscn" id="8_gota"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/pescador.tscn" id="9_pescador"]
-[ext_resource type="Script" path="res://scripts/ponto_salvar.gd" id="10_salvar"]
+[ext_resource type="Script" uid="uid://mthqevhmh3ve" path="res://scripts/ponto_salvar.gd" id="10_salvar"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Oeste"]
 size = Vector2(22, 54)
@@ -17,76 +18,80 @@ size = Vector2(22, 54)
 [sub_resource type="RectangleShape2D" id="Ret_Deposito"]
 size = Vector2(40, 12)
 
-[node name="FuturoPorto" type="Node2D"]
+[node name="FuturoPorto" type="Node2D" unique_id=2117019173]
 script = ExtResource("1_cenario")
 nome_cenario = "Porto Congelado"
 zoom_camera = 1.99
 escala_personagens = 0.38
 
-[node name="Fundo" type="Sprite2D" parent="."]
+[node name="Fundo" type="Sprite2D" parent="." unique_id=1407051050]
 texture_filter = 2
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
 centered = false
 
-[node name="Colisoes" type="StaticBody2D" parent="."]
+[node name="Colisoes" type="StaticBody2D" parent="." unique_id=1915576466]
 
-[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes" unique_id=1887956391]
+position = Vector2(-1, 0)
 build_mode = 1
-polygon = PackedVector2Array(0, 203, 95, 200, 125, 222, 150, 240, 330, 238, 342, 200, 400, 190, 460, 186, 560, 195, 700, 200, 760, 196, 812, 202, 850, 206, 885, 214, 885, 240, 800, 252, 700, 268, 600, 286, 560, 300, 460, 292, 300, 332, 280, 352, 150, 392, 0, 452, -14, 452, -14, 398, 0, 398, 130, 362, 0, 272, -14, 272, -14, 212, 136, 322, 134, 318, 2, 204)
+polygon = PackedVector2Array(3, 208, 44, 189, 96, 194, 97, 216, 156, 247, 233, 237, 304, 228, 346, 205, 361, 183, 420, 162, 591, 224, 700, 200, 762, 189, 796, 176, 824, 196, 834, 201, 817, 212, 797, 234, 694, 242, 603, 263, 538, 279, 389, 322, 376, 303, 311, 298, 300, 332, 280, 352, 150, 392, 97, 413, 45, 435, 1, 452, 2, 396, 31, 387, 74, 372, 160, 333, -1, 244, -1, 215, 11, 219, 59, 237, 113, 266, 151, 282, 157, 277)
 
-[node name="Mundo" type="Node2D" parent="."]
+[node name="Mundo" type="Node2D" parent="." unique_id=129070985]
 y_sort_enabled = true
 
-[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
-position = Vector2(30, 252)
+[node name="Jogador" parent="Mundo" unique_id=163728631 instance=ExtResource("3_jogador")]
+position = Vector2(57, 421)
 
-[node name="Estivador" parent="Mundo" instance=ExtResource("9_pescador")]
+[node name="Estivador" parent="Mundo" unique_id=1293823322 instance=ExtResource("9_pescador")]
 position = Vector2(430, 222)
 nome = "Estivador"
-estatua = true
 roteiro = "* Um estivador de pedra, com uma caixa nos ombros que nunca chegou ao barco.
 * No crachá: TURNO DAS 11H ÀS 12H."
+estatua = true
 
-[node name="Drone1" parent="Mundo" instance=ExtResource("7_drone")]
-position = Vector2(90, 425)
+[node name="Drone1" parent="Mundo" unique_id=966454322 instance=ExtResource("7_drone")]
+position = Vector2(225, 352)
 id_flag = "futuro_porto_drone_1"
 
-[node name="Gota1" parent="Mundo" instance=ExtResource("8_gota")]
+[node name="Gota1" parent="Mundo" unique_id=643972662 instance=ExtResource("8_gota")]
 position = Vector2(540, 250)
 id_flag = "futuro_porto_gota_1"
 inimigos = Array[String](["gota_suspensa", "gota_suspensa", "drone_congelado"])
 
-[node name="Drone2" parent="Mundo" instance=ExtResource("7_drone")]
-position = Vector2(720, 232)
+[node name="Drone2" parent="Mundo" unique_id=240044678 instance=ExtResource("7_drone")]
+position = Vector2(692, 227)
 id_flag = "futuro_porto_drone_2"
 inimigos = Array[String](["drone_congelado", "drone_congelado"])
 
-[node name="Bau" type="Node2D" parent="Mundo"]
+[node name="Bau" type="Node2D" parent="Mundo" unique_id=602048218]
 position = Vector2(866, 226)
 script = ExtResource("6_bau")
 id_flag = "futuro_porto_bau"
-itens = {"eter": 2, "cristal_penumbra": 1}
+itens = {
+"cristal_penumbra": 1,
+"eter": 2
+}
 
-[node name="Cais" type="Node2D" parent="Mundo"]
+[node name="Cais" type="Node2D" parent="Mundo" unique_id=277853511]
 position = Vector2(380, 300)
 script = ExtResource("10_salvar")
 mensagem = "* O grupo senta na beira do cais. As ondas congeladas não fazem barulho nenhum.
 * PV e PM recuperados."
 
-[node name="Frente" type="Node2D" parent="."]
+[node name="Frente" type="Node2D" parent="." unique_id=688437014]
 z_index = 10
 
-[node name="Eventos" type="Node2D" parent="."]
+[node name="Eventos" type="Node2D" parent="." unique_id=502394466]
 
-[node name="Chegada" type="Node2D" parent="Eventos"]
+[node name="Chegada" type="Node2D" parent="Eventos" unique_id=1703965414]
 position = Vector2(30, 252)
 script = ExtResource("5_falas")
 id_flag = "futuro_porto_chegada"
 roteiro = "* O porto de Maré-Alta. As ondas pararam no meio do caminho, altas como casas.
 Iara: Mil anos... e o mar ainda está com raiva."
 
-[node name="Farol" type="Node2D" parent="Eventos"]
+[node name="Farol" type="Node2D" parent="Eventos" unique_id=1332633385]
 position = Vector2(838, 210)
 script = ExtResource("5_falas")
 id_flag = "futuro_porto_farol"
@@ -94,33 +99,42 @@ raio = 28.0
 roteiro = "* A porta do farol está coberta por uma camada de tempo parado, dura como vidro.
 * Lá dentro, a luz azul pisca devagar. Uma vez a cada minuto."
 
-[node name="Saidas" type="Node2D" parent="."]
+[node name="Saidas" type="Node2D" parent="." unique_id=1980355113]
 
-[node name="Oeste" type="Area2D" parent="Saidas"]
+[node name="Oeste" type="Area2D" parent="Saidas" unique_id=1039013338]
 position = Vector2(2, 239)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/futuro_mare_alta.tscn"
 spawn_destino = "do_porto"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/Oeste"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Oeste" unique_id=1523032754]
+position = Vector2(18, 182)
 shape = SubResource("Ret_Oeste")
 
-[node name="Deposito" type="Area2D" parent="Saidas"]
+[node name="Deposito" type="Area2D" parent="Saidas" unique_id=1230923247]
 position = Vector2(60, 203)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/futuro_deposito.tscn"
 spawn_destino = "do_porto"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/Deposito"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Deposito" unique_id=1519487781]
 shape = SubResource("Ret_Deposito")
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=412083446]
 
-[node name="inicio" type="Marker2D" parent="Spawns"]
-position = Vector2(30, 252)
+[node name="inicio" type="Marker2D" parent="Spawns" unique_id=926958694]
+position = Vector2(57, 410)
 
-[node name="da_praca" type="Marker2D" parent="Spawns"]
-position = Vector2(30, 252)
+[node name="da_praca" type="Marker2D" parent="Spawns" unique_id=1945953675]
+position = Vector2(45, 418)
 
-[node name="do_deposito" type="Marker2D" parent="Spawns"]
+[node name="do_deposito" type="Marker2D" parent="Spawns" unique_id=1387760829]
 position = Vector2(62, 226)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(405.9, 108.9, 132.0, 179.9, 150.2, 270.1, 289.3, 275.0, 567.6, 199.7, 744.2, 141.9, 842.1, 91.9)
+raio = 26
+cor = Color(0.45, 0.72, 1, 1)
+intensidade = 0.5
+tremor = 0.12

@@ -1,72 +1,81 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bx4svgvp4il5k"]
 
-[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/futuro_domo.png" id="2_fundo"]
+[ext_resource type="Script" uid="uid://bess6t4xp0gy3" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" uid="uid://dako8aqf41wwc" path="res://assets/cenarios/futuro_domo.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
-[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
-[ext_resource type="Script" path="res://scripts/evento_domo.gd" id="5_evento"]
-[ext_resource type="Script" path="res://scripts/ponto_salvar.gd" id="6_salvar"]
+[ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" uid="uid://nvaee7cb5nv4" path="res://scripts/evento_domo.gd" id="5_evento"]
+[ext_resource type="Script" uid="uid://mthqevhmh3ve" path="res://scripts/ponto_salvar.gd" id="6_salvar"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Porta"]
 size = Vector2(90, 20)
 
-[node name="FuturoDomo" type="Node2D"]
+[node name="FuturoDomo" type="Node2D" unique_id=1463063178]
 script = ExtResource("1_cenario")
 nome_cenario = "Domo Abrigo"
 zoom_camera = 1.99
 escala_personagens = 0.5
 
-[node name="Fundo" type="Sprite2D" parent="."]
+[node name="Fundo" type="Sprite2D" parent="." unique_id=1417282744]
 texture_filter = 2
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
 centered = false
 
-[node name="Colisoes" type="StaticBody2D" parent="."]
+[node name="Colisoes" type="StaticBody2D" parent="." unique_id=1279778449]
 
-[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes" unique_id=1117274219]
 build_mode = 1
-polygon = PackedVector2Array(240, 205, 330, 160, 400, 152, 530, 152, 610, 165, 700, 200, 755, 255, 740, 330, 690, 365, 600, 395, 515, 402, 515, 455, 415, 455, 415, 402, 300, 385, 230, 350, 215, 280)
+polygon = PackedVector2Array(126, 236, 277, 182, 274, 158, 376, 138, 400, 152, 532, 150, 623, 153, 700, 200, 760, 244, 793, 283, 740, 330, 690, 365, 685, 409, 532, 434, 515, 455, 415, 455, 309, 440, 219, 417, 241, 378, 195, 348, 89, 284)
 
-[node name="Capsula" type="CollisionPolygon2D" parent="Colisoes"]
-polygon = PackedVector2Array(400, 150, 530, 150, 548, 292, 382, 292)
+[node name="Capsula" type="CollisionPolygon2D" parent="Colisoes" unique_id=112112170]
+polygon = PackedVector2Array(400, 150, 519, 152, 516, 264, 409, 260)
 
-[node name="Mundo" type="Node2D" parent="."]
+[node name="Mundo" type="Node2D" parent="." unique_id=1977258871]
 y_sort_enabled = true
 
-[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+[node name="Jogador" parent="Mundo" unique_id=1254787362 instance=ExtResource("3_jogador")]
 position = Vector2(465, 420)
 
-[node name="Terminal" type="Node2D" parent="Mundo"]
+[node name="Terminal" type="Node2D" parent="Mundo" unique_id=1471879372]
 position = Vector2(280, 320)
 script = ExtResource("6_salvar")
 mensagem = "* Um terminal ainda ligado zumbe baixinho. O grupo descansa no calor das máquinas.
 * PV e PM recuperados."
 
-[node name="Frente" type="Node2D" parent="."]
+[node name="Frente" type="Node2D" parent="." unique_id=1286102831]
 z_index = 10
 
-[node name="Eventos" type="Node2D" parent="."]
+[node name="Eventos" type="Node2D" parent="." unique_id=1717566752]
 
-[node name="Domo" type="Node2D" parent="Eventos"]
+[node name="Domo" type="Node2D" parent="Eventos" unique_id=901942029]
 script = ExtResource("5_evento")
 
-[node name="Saidas" type="Node2D" parent="."]
+[node name="Saidas" type="Node2D" parent="." unique_id=583911169]
 
-[node name="Sul" type="Area2D" parent="Saidas"]
+[node name="Sul" type="Area2D" parent="Saidas" unique_id=2100912237]
 position = Vector2(465, 452)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/futuro_mare_alta.tscn"
 spawn_destino = "do_domo"
 requer_flag = "ato1_futuro"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/Sul"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Sul" unique_id=934834422]
 shape = SubResource("Ret_Porta")
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=1874828602]
 
-[node name="inicio" type="Marker2D" parent="Spawns"]
+[node name="inicio" type="Marker2D" parent="Spawns" unique_id=51732925]
 position = Vector2(465, 420)
 
-[node name="entrada" type="Marker2D" parent="Spawns"]
+[node name="entrada" type="Marker2D" parent="Spawns" unique_id=609020362]
 position = Vector2(465, 420)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(237.1, 415.8, 379.5, 429.0, 540.7, 429.0, 681.5, 418.0, 91.9, 129.2, 11.0, 253.6, 907.5, 255.2)
+raio = 26
+cor = Color(0.45, 0.72, 1, 1)
+intensidade = 0.5
+tremor = 0.12

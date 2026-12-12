@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://5btmxc332ke" path="res://assets/cenarios/vila_arvores.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
 [ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(245, 61.2)
@@ -55,3 +56,8 @@ position = Vector2(1551, 640)
 
 [node name="de_vale" type="Marker2D" parent="Spawns" unique_id=289350139]
 position = Vector2(1887.8, 1304.5)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(1677.4, 798.4, 1833.6, 833.6)
+raio = 50

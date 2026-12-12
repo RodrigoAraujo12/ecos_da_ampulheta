@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/gaivota_ladra.tscn" id="5_gaiv"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/pescador.tscn" id="6_pescador"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(72.9, 218.6)
@@ -116,3 +117,8 @@ position = Vector2(2319.5, 655.9)
 
 [node name="de_interior_farol" type="Marker2D" parent="Spawns" unique_id=909529101]
 position = Vector2(1530, 858)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(1517.5, 331.6, 2304.6, 531.7, 2406.2, 524.2)
+raio = 40

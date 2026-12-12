@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
 [ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="Script" path="res://scripts/evento_julgamento.gd" id="5_julg"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Porta"]
 size = Vector2(70.5, 21.2)
@@ -62,3 +63,8 @@ position = Vector2(458.3, 394.9)
 
 [node name="julgamento" type="Marker2D" parent="Spawns"]
 position = Vector2(458, 330)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(403.7, 108.9, 518.1, 112.2, 196.4, 221.1, 724.9, 221.1, 338.8, 453.8, 396.6, 454.9, 522.5, 454.3, 581.4, 453.8, 211.2, 156.8, 710.6, 158.4)
+raio = 26

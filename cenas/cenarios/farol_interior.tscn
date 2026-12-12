@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/crianca.tscn" id="5_crianca"]
 [ext_resource type="Script" uid="uid://dlr0a7dng8apc" path="res://scripts/evento_falas.gd" id="6_evento"]
 [ext_resource type="Script" uid="uid://mthqevhmh3ve" path="res://scripts/ponto_salvar.gd" id="7_salvar"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Porta"]
 size = Vector2(84.6, 21.2)
@@ -99,3 +100,8 @@ position = Vector2(465.4, 398.4)
 
 [node name="do_topo" type="Marker2D" parent="Spawns" unique_id=1712068699]
 position = Vector2(736.9, 299.7)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(326.7, 74.8, 567.1, 76.5, 707.3, 105.1, 136.4, 325.6, 874.0, 297.0, 382.3, 440.6, 536.2, 450.5)
+raio = 26

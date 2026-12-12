@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/pescador.tscn" id="9_npc"]
 [ext_resource type="Script" uid="uid://7nygrl4dk0ig" path="res://scripts/gotas_paradas.gd" id="10_gotas"]
 [ext_resource type="Script" uid="uid://v88vhcnmb5j4" path="res://scripts/evento_batalha.gd" id="11_bat"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Porta"]
 size = Vector2(70, 20)
@@ -139,3 +140,11 @@ position = Vector2(461, 400)
 
 [node name="da_praca" type="Marker2D" parent="Spawns" unique_id=586995442]
 position = Vector2(461, 400)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(363.6, 441.1, 556.6, 443.9, 111.7, 321.8)
+raio = 26
+cor = Color(0.45, 0.72, 1, 1)
+intensidade = 0.5
+tremor = 0.12

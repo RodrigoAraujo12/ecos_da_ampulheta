@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/torre_interior.png" id="2_fundo"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/encapuzado.tscn" id="5_enc"]
 [ext_resource type="Script" path="res://scripts/evento_falas.gd" id="6_evento"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/caranguejo_relogio.tscn" id="7_car"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_porta"]
 size = Vector2(91.7, 21.2)
@@ -103,3 +104,8 @@ position = Vector2(349, 451.3)
 
 [node name="do_sino" type="Marker2D" parent="Spawns"]
 position = Vector2(768.6, 296.2)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(308.6, 125.4, 210.1, 176.0, 738.7, 187.0, 277.2, 424.6, 391.1, 442.8)
+raio = 26

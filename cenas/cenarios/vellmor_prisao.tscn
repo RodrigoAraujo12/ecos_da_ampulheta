@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://mthqevhmh3ve" path="res://scripts/ponto_salvar.gd" id="7_salvar"]
 [ext_resource type="Texture2D" path="res://assets/objetos/cela_grades.png" id="8_grades"]
 [ext_resource type="Texture2D" path="res://assets/objetos/cela_porta.png" id="9_porta"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Porta"]
 size = Vector2(77, 21.2)
@@ -109,3 +110,8 @@ position = Vector2(165, 412)
 
 [node name="cela" type="Marker2D" parent="Spawns" unique_id=1636058287]
 position = Vector2(165, 412)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(321.2, 39.1, 512.1, 30.8, 247.0, 160.1, 671.6, 160.1, 95.2, 173.2, 823.9, 173.2, 232.7, 260.7, 686.4, 260.7, 53.4, 282.2, 865.7, 281.1, 217.3, 376.8, 397.7, 368.5, 523.1, 368.5, 700.2, 375.7)
+raio = 26

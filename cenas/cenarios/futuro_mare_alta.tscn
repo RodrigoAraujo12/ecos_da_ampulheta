@@ -1,125 +1,128 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bd0cmrsj42uhb"]
 
-[ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/futuro_mare_alta.png" id="2_fundo"]
+[ext_resource type="Script" uid="uid://bess6t4xp0gy3" path="res://scripts/cenario.gd" id="1_cenario"]
+[ext_resource type="Texture2D" uid="uid://cstwe7oopgiq1" path="res://assets/cenarios/futuro_mare_alta.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
-[ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
-[ext_resource type="Script" path="res://scripts/evento_futuro.gd" id="5_evento"]
-[ext_resource type="Script" path="res://scripts/ponto_salvar.gd" id="6_salvar"]
-[ext_resource type="Script" path="res://scripts/gotas_paradas.gd" id="7_gotas"]
-[ext_resource type="Script" path="res://scripts/bau.gd" id="8_bau"]
+[ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" uid="uid://b07i5u4up0gcx" path="res://scripts/evento_futuro.gd" id="5_evento"]
+[ext_resource type="Script" uid="uid://mthqevhmh3ve" path="res://scripts/ponto_salvar.gd" id="6_salvar"]
+[ext_resource type="Script" uid="uid://7nygrl4dk0ig" path="res://scripts/gotas_paradas.gd" id="7_gotas"]
+[ext_resource type="Script" uid="uid://dicavrqspwimn" path="res://scripts/bau.gd" id="8_bau"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/drone_congelado_mapa.tscn" id="9_drone"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/gota_suspensa_mapa.tscn" id="10_gota"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/eco_cinzento_mapa.tscn" id="11_eco"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/pescador.tscn" id="12_pescador"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/camponesa.tscn" id="13_camponesa"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/crianca.tscn" id="14_crianca"]
-
-[sub_resource type="RectangleShape2D" id="Ret_Torre"]
-size = Vector2(30, 12)
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Norte"]
 size = Vector2(54, 16)
 
+[sub_resource type="RectangleShape2D" id="Ret_Torre"]
+size = Vector2(30, 12)
+
 [sub_resource type="RectangleShape2D" id="Ret_Leste"]
 size = Vector2(16, 50)
 
-[node name="FuturoMareAlta" type="Node2D"]
+[node name="FuturoMareAlta" type="Node2D" unique_id=476679204]
 script = ExtResource("1_cenario")
 nome_cenario = "Maré-Alta, ano 13.000"
 zoom_camera = 1.99
 escala_personagens = 0.38
 
-[node name="Fundo" type="Sprite2D" parent="."]
+[node name="Fundo" type="Sprite2D" parent="." unique_id=1013350461]
 texture_filter = 2
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
 centered = false
 
-[node name="Colisoes" type="StaticBody2D" parent="."]
+[node name="Colisoes" type="StaticBody2D" parent="." unique_id=463942566]
 
-[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
+[node name="Contorno" type="CollisionPolygon2D" parent="Colisoes" unique_id=1809886604]
 build_mode = 1
-polygon = PackedVector2Array(228, 96, 284, 92, 350, 210, 400, 230, 470, 246, 495, 250, 505, 236, 540, 236, 552, 250, 600, 252, 640, 266, 700, 268, 760, 256, 850, 232, 922, 218, 922, 272, 850, 282, 760, 300, 700, 306, 645, 326, 622, 352, 560, 364, 470, 366, 400, 360, 376, 342, 376, 290, 340, 270, 305, 242, 292, 220)
+polygon = PackedVector2Array(228, 96, 284, 92, 350, 210, 400, 230, 470, 246, 495, 250, 505, 236, 540, 236, 552, 250, 600, 252, 640, 266, 700, 268, 760, 256, 850, 232, 922, 218, 922, 272, 850, 282, 760, 300, 705, 332, 641, 367, 540, 397, 482, 384, 477, 373, 442, 377, 441, 400, 400, 395, 370, 375, 368, 318, 337, 289, 296, 274, 281, 270, 276, 236, 300, 221)
 
-[node name="Mundo" type="Node2D" parent="."]
+[node name="Mundo" type="Node2D" parent="." unique_id=1884287984]
 y_sort_enabled = true
 
-[node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
+[node name="Jogador" parent="Mundo" unique_id=887779141 instance=ExtResource("3_jogador")]
 position = Vector2(480, 300)
 
-[node name="Pescador" parent="Mundo" instance=ExtResource("12_pescador")]
+[node name="Pescador" parent="Mundo" unique_id=334297810 instance=ExtResource("12_pescador")]
 position = Vector2(415, 290)
-nome = "Pescador"
-estatua = true
 roteiro = "* Um pescador de pedra cinza, com a vara erguida.
 * A boca parada no meio de uma frase: \"...amanhã tem festival?\""
+estatua = true
 
-[node name="Vendedora" parent="Mundo" instance=ExtResource("13_camponesa")]
+[node name="Vendedora" parent="Mundo" unique_id=570789006 instance=ExtResource("13_camponesa")]
 position = Vector2(598, 332)
 nome = "Vendedora"
 distancia_conversa = 70.0
-estatua = true
 roteiro = "* Uma vendedora congelada, oferecendo uma fruta que nunca vai cair da mão.
 * \"Leva duas, que hoje o sol vai abrir!\""
+estatua = true
 
-[node name="Menina" parent="Mundo" instance=ExtResource("14_crianca")]
+[node name="Menina" parent="Mundo" unique_id=1322112402 instance=ExtResource("14_crianca")]
 position = Vector2(440, 342)
 nome = "Menina"
 distancia_conversa = 70.0
-estatua = true
 roteiro = "* É a menina do farol. Ou a neta da neta dela.
 * Ela segura um barquinho de madeira, parado no ar.
 Ren: ..."
+estatua = true
 
-[node name="Banco" type="Node2D" parent="Mundo"]
+[node name="Banco" type="Node2D" parent="Mundo" unique_id=2064327219]
 position = Vector2(392, 255)
 script = ExtResource("6_salvar")
 mensagem = "* Um banco de metal frio. Aqui, pelo menos, nada se mexe para atacar.
 * PV e PM recuperados."
 
-[node name="Drone1" parent="Mundo" instance=ExtResource("9_drone")]
+[node name="Drone1" parent="Mundo" unique_id=1641051084 instance=ExtResource("9_drone")]
 position = Vector2(395, 322)
 id_flag = "futuro_drone_1"
 
-[node name="Drone2" parent="Mundo" instance=ExtResource("9_drone")]
+[node name="Drone2" parent="Mundo" unique_id=1714113826 instance=ExtResource("9_drone")]
 position = Vector2(790, 270)
 id_flag = "futuro_drone_2"
 
-[node name="Gota1" parent="Mundo" instance=ExtResource("10_gota")]
+[node name="Gota1" parent="Mundo" unique_id=640669502 instance=ExtResource("10_gota")]
 position = Vector2(318, 232)
 id_flag = "futuro_gota_1"
 inimigos = Array[String](["gota_suspensa", "drone_congelado"])
 
-[node name="Eco" parent="Mundo" instance=ExtResource("11_eco")]
+[node name="Eco" parent="Mundo" unique_id=717867267 instance=ExtResource("11_eco")]
 position = Vector2(610, 282)
 id_flag = "futuro_eco"
 raio_perseguir = 70.0
 
-[node name="GotasLeste" type="StaticBody2D" parent="Mundo"]
+[node name="GotasLeste" type="StaticBody2D" parent="Mundo" unique_id=346076315]
 position = Vector2(700, 300)
 script = ExtResource("7_gotas")
 tamanho = Vector2(40, 60)
 quebravel = true
 id_flag = "futuro_gotas_leste"
 
-[node name="Bau" type="Node2D" parent="Mundo"]
+[node name="Bau" type="Node2D" parent="Mundo" unique_id=499949018]
 position = Vector2(640, 340)
 script = ExtResource("8_bau")
 id_flag = "futuro_bau_leste"
-itens = {"cristal_faisca": 1, "eter": 1}
+itens = {
+"cristal_faisca": 1,
+"eter": 1
+}
 
-[node name="Frente" type="Node2D" parent="."]
+[node name="Frente" type="Node2D" parent="." unique_id=1167118588]
 z_index = 10
 
-[node name="Eventos" type="Node2D" parent="."]
+[node name="Eventos" type="Node2D" parent="." unique_id=1181111649]
 
-[node name="Futuro" type="Node2D" parent="Eventos"]
+[node name="Futuro" type="Node2D" parent="Eventos" unique_id=1257809720]
 script = ExtResource("5_evento")
 
-[node name="Saidas" type="Node2D" parent="."]
+[node name="Saidas" type="Node2D" parent="." unique_id=134616198]
 
-[node name="Norte" type="Area2D" parent="Saidas"]
+[node name="Norte" type="Area2D" parent="Saidas" unique_id=1945604517]
 position = Vector2(256, 100)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/futuro_domo.tscn"
@@ -127,40 +130,48 @@ spawn_destino = "entrada"
 requer_flag = "futuro_torre_livre"
 aviso_bloqueado = "Um portão de luz azul fecha a escadaria. No painel: CARTÃO DO ABRIGO."
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/Norte"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Norte" unique_id=1754272546]
 shape = SubResource("Ret_Norte")
 
-[node name="Torre" type="Area2D" parent="Saidas"]
+[node name="Torre" type="Area2D" parent="Saidas" unique_id=622007101]
 position = Vector2(522, 242)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/futuro_torre.tscn"
 spawn_destino = "da_praca"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/Torre"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Torre" unique_id=710553773]
 shape = SubResource("Ret_Torre")
 
-[node name="Leste" type="Area2D" parent="Saidas"]
+[node name="Leste" type="Area2D" parent="Saidas" unique_id=1362308987]
 position = Vector2(922, 245)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/futuro_porto.tscn"
 spawn_destino = "da_praca"
 
-[node name="Forma" type="CollisionShape2D" parent="Saidas/Leste"]
+[node name="Forma" type="CollisionShape2D" parent="Saidas/Leste" unique_id=1792084854]
 shape = SubResource("Ret_Leste")
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=453905364]
 
-[node name="inicio" type="Marker2D" parent="Spawns"]
+[node name="inicio" type="Marker2D" parent="Spawns" unique_id=1089249788]
 position = Vector2(480, 300)
 
-[node name="fenda" type="Marker2D" parent="Spawns"]
+[node name="fenda" type="Marker2D" parent="Spawns" unique_id=1797862869]
 position = Vector2(480, 300)
 
-[node name="do_domo" type="Marker2D" parent="Spawns"]
+[node name="do_domo" type="Marker2D" parent="Spawns" unique_id=1070796236]
 position = Vector2(266, 128)
 
-[node name="da_torre" type="Marker2D" parent="Spawns"]
+[node name="da_torre" type="Marker2D" parent="Spawns" unique_id=632006200]
 position = Vector2(522, 266)
 
-[node name="do_porto" type="Marker2D" parent="Spawns"]
+[node name="do_porto" type="Marker2D" parent="Spawns" unique_id=1831495586]
 position = Vector2(895, 246)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(365.2, 249.2, 389.4, 207.9, 410.3, 300.9, 594.6, 193.6, 594.6, 251.9, 621.5, 304.2, 292.6, 181.5, 351.5, 178.8)
+raio = 24
+cor = Color(0.45, 0.72, 1, 1)
+intensidade = 0.5
+tremor = 0.12

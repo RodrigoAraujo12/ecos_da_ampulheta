@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://p8p2fnghquun" path="res://assets/cenarios/campos_moinho.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
 [ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(275.6, 61.2)
@@ -83,3 +84,8 @@ position = Vector2(790, 150)
 
 [node name="de_serra" type="Marker2D" parent="Spawns" unique_id=1134600174]
 position = Vector2(2319.6, 543.5)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(1149.9, 785.5, 2423.7, 604.8)
+raio = 55

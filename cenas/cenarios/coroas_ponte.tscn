@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://mthqevhmh3ve" path="res://scripts/ponto_salvar.gd" id="12_salvar"]
 [ext_resource type="Script" uid="uid://tfpp4ardlyam" path="res://scripts/fogueira.gd" id="13_fogo"]
 [ext_resource type="Script" path="res://scripts/evento_volta_coroas.gd" id="20_volta"]
+[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 
 [sub_resource type="RectangleShape2D" id="Ret_EstradaMare"]
 size = Vector2(98, 214.4)
@@ -162,3 +163,11 @@ position = Vector2(2112, 1150)
 
 [node name="da_floresta" type="Marker2D" parent="Spawns"]
 position = Vector2(245, 505)
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(2210.9, 695.1)
+raio = 70
+cor = Color(1, 0.55, 0.2, 1)
+intensidade = 0.55
+tremor = 0.5
