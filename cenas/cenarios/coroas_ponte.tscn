@@ -15,6 +15,8 @@
 [ext_resource type="Script" uid="uid://tfpp4ardlyam" path="res://scripts/fogueira.gd" id="13_fogo"]
 [ext_resource type="Script" path="res://scripts/evento_volta_coroas.gd" id="20_volta"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/agua/coroas_ponte.png" id="41_aguatex"]
 
 [sub_resource type="RectangleShape2D" id="Ret_EstradaMare"]
 size = Vector2(98, 214.4)
@@ -34,6 +36,17 @@ texture_filter = 2
 scale = Vector2(1.5311, 1.5311)
 texture = ExtResource("2_fundo")
 centered = false
+
+[node name="AguaViva" type="Sprite2D" parent="."]
+texture_filter = 2
+position = Vector2(372.1, 0.0)
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("41_aguatex")
+centered = false
+script = ExtResource("40_aguaviva")
+velocidade = 18.0
+forca = 0.35
+ondulacao = 1.5
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=1193471232]
 

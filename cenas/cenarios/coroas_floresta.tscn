@@ -17,6 +17,8 @@
 [ext_resource type="Texture2D" uid="uid://cwplokfoah2g2" path="res://assets/objetos/floresta_haste_3.png" id="15_haste3"]
 [ext_resource type="Texture2D" uid="uid://cp8ch5gdpxvp0" path="res://assets/objetos/parede_cipo_baixo.png" id="16_parede_baixo"]
 [ext_resource type="Texture2D" uid="uid://khd11knr0pry" path="res://assets/objetos/parede_cipo_alto.png" id="17_parede_alto"]
+[ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/agua/coroas_floresta.png" id="41_aguatex"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Oeste"]
 size = Vector2(24, 90)
@@ -32,6 +34,17 @@ texture_filter = 2
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
 centered = false
+
+[node name="AguaViva" type="Sprite2D" parent="."]
+texture_filter = 2
+position = Vector2(0.0, 337.7)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("41_aguatex")
+centered = false
+script = ExtResource("40_aguaviva")
+velocidade = 18.0
+forca = 0.35
+ondulacao = 1.5
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=1913992369]
 

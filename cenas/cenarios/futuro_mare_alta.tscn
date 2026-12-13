@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/camponesa.tscn" id="13_camponesa"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/crianca.tscn" id="14_crianca"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/agua/futuro_mare_alta.png" id="41_aguatex"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Norte"]
 size = Vector2(54, 16)
@@ -36,6 +38,17 @@ texture_filter = 2
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
 centered = false
+
+[node name="AguaViva" type="Sprite2D" parent="."]
+texture_filter = 2
+position = Vector2(382.3, 0.0)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("41_aguatex")
+centered = false
+script = ExtResource("40_aguaviva")
+velocidade = 14.0
+forca = 0.25
+ondulacao = 1.5
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=463942566]
 

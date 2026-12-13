@@ -8,26 +8,28 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/encapuzado.tscn" id="7_enc"]
 [ext_resource type="PackedScene" path="res://cenas/monstros/gaivota_ladra.tscn" id="8_gaiv"]
 [ext_resource type="Script" uid="uid://tid4jgbpwid6" path="res://scripts/evento_luta_praca.gd" id="9_luta"]
-[ext_resource type="Script" path="res://scripts/profundidade.gd" id="21_prof"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/poste_canteiro.png" id="20_poste_canteiro"]
-[ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_casa_bandeira.png" id="30_0"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_poste_torre.png" id="30_1"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_arvore_caixas.png" id="30_2"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_barraca_casinha.png" id="30_3"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_poste_leste.png" id="30_4"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_canteiro.png" id="30_5"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_grade_pier_leste.png" id="30_6"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_muralha_portao.png" id="30_7"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_poste_mercado.png" id="30_8"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_mastro_bandeiras.png" id="30_9"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/praca_frente/m_rede_pier.png" id="30_10"]
+[ext_resource type="Texture2D" uid="uid://d27118rb3vxnn" path="res://assets/cenarios/praca_frente/poste_canteiro.png" id="20_poste_canteiro"]
+[ext_resource type="Script" uid="uid://cfb8asqknfj8l" path="res://scripts/profundidade.gd" id="21_prof"]
+[ext_resource type="Script" uid="uid://utl3jpi0e5x8" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Texture2D" uid="uid://cfm0pmlq6abq2" path="res://assets/cenarios/praca_frente/m_casa_bandeira.png" id="30_0"]
+[ext_resource type="Texture2D" uid="uid://bvsjwqugtoe06" path="res://assets/cenarios/praca_frente/m_poste_torre.png" id="30_1"]
+[ext_resource type="Texture2D" uid="uid://cvrwndscldmg4" path="res://assets/cenarios/praca_frente/m_arvore_caixas.png" id="30_2"]
+[ext_resource type="Texture2D" uid="uid://cse7s6qw6pp70" path="res://assets/cenarios/praca_frente/m_barraca_casinha.png" id="30_3"]
+[ext_resource type="Texture2D" uid="uid://4vp1g0y7kmlj" path="res://assets/cenarios/praca_frente/m_poste_leste.png" id="30_4"]
+[ext_resource type="Texture2D" uid="uid://dsiqgal44m8n7" path="res://assets/cenarios/praca_frente/m_canteiro.png" id="30_5"]
+[ext_resource type="Texture2D" uid="uid://cx65o51hm3iw" path="res://assets/cenarios/praca_frente/m_grade_pier_leste.png" id="30_6"]
+[ext_resource type="Texture2D" uid="uid://gu5mxtp5wy2e" path="res://assets/cenarios/praca_frente/m_muralha_portao.png" id="30_7"]
+[ext_resource type="Texture2D" uid="uid://dbrhntmhn4hx5" path="res://assets/cenarios/praca_frente/m_poste_mercado.png" id="30_8"]
+[ext_resource type="Texture2D" uid="uid://dj70du1oyu6ex" path="res://assets/cenarios/praca_frente/m_mastro_bandeiras.png" id="30_9"]
+[ext_resource type="Texture2D" uid="uid://cpurui0q218gk" path="res://assets/cenarios/praca_frente/m_rede_pier.png" id="30_10"]
+[ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/agua/praca_mare_alta.png" id="41_aguatex"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(81, 202.5)
 
 [sub_resource type="RectangleShape2D" id="Ret_1"]
-size = Vector2(162, 60.8)
+size = Vector2(162, 63.4)
 
 [sub_resource type="RectangleShape2D" id="Ret_2"]
 size = Vector2(222.8, 60.8)
@@ -45,12 +47,23 @@ scale = Vector2(1.66667, 1.66667)
 texture = ExtResource("2_fundo")
 centered = false
 
+[node name="AguaViva" type="Sprite2D" parent="."]
+texture_filter = 2
+position = Vector2(0.0, 0.0)
+scale = Vector2(1.66667, 1.66667)
+texture = ExtResource("41_aguatex")
+centered = false
+script = ExtResource("40_aguaviva")
+velocidade = 18.0
+forca = 0.35
+ondulacao = 1.5
+
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=1623874341]
 
 [node name="Contorno" type="CollisionPolygon2D" parent="Colisoes" unique_id=455553957]
 position = Vector2(2, 2)
 build_mode = 1
-polygon = PackedVector2Array(50, 0, 75, 125, 150, 250, 287, 350, 375, 412, 412, 512, 525, 625, 594, 736, 662, 812, 764, 919, 875, 987, 993, 1020, 1025, 1175, 1115, 1195, 1120, 1390, 1250, 1390, 1255, 1195, 1479, 1240, 1519, 1325, 1954, 1462, 2059, 1386, 1812, 1300, 2303, 1010, 2432, 940, 2560, 912, 2560, 812, 2094, 1026, 1687, 1240, 1582, 1203, 1674, 1145, 1781, 1082, 1718, 997, 1629, 919, 1794, 839, 1734, 804, 1601, 827, 1575, 765, 1450, 765, 1430, 830, 1335, 830, 1335, 920, 1050, 920, 1038, 778, 773, 810, 700, 737, 623, 607, 537, 537, 462, 475, 412, 375, 375, 250, 212, 125, 137, 0)
+polygon = PackedVector2Array(50, 0, 75, 125, 150, 250, 287, 350, 375, 412, 412, 512, 525, 625, 594, 736, 662, 812, 645, 848, 741, 885, 783, 934, 896, 985, 1012, 1046, 1007, 1141, 863, 1203, 627, 1086, 514, 1063, 346, 1178, 481, 1211, 487, 1260, 490, 1298, 439, 1333, 354, 1328, 203, 1407, 437, 1466, 605, 1471, 612, 1402, 514, 1353, 518, 1324, 525, 1285, 569, 1285, 788, 1298, 928, 1309, 999, 1357, 1120, 1390, 1250, 1390, 1303, 1275, 1459, 1262, 1481, 1324, 1919, 1453, 2022, 1403, 1755, 1326, 1790, 1282, 2303, 1010, 2432, 940, 2560, 912, 2560, 812, 2285, 934, 2219, 971, 2215, 1004, 2180, 1026, 2141, 1014, 2089, 1047, 1695, 1244, 1582, 1203, 1674, 1145, 1814, 1088, 1755, 997, 1656, 933, 1695, 860, 1734, 804, 1674, 741, 1556, 734, 1410, 743, 1430, 830, 1335, 830, 1309, 864, 1120, 886, 1038, 778, 773, 810, 700, 737, 623, 607, 537, 537, 462, 475, 412, 375, 375, 250, 212, 125, 137, 0)
 
 [node name="Canteiro" type="CollisionPolygon2D" parent="Colisoes" unique_id=863277533]
 polygon = PackedVector2Array(1368, 1102, 1440, 1049, 1524, 1024, 1584, 1069, 1594, 1102, 1475, 1139)
@@ -86,11 +99,11 @@ position = Vector2(1640, 1040)
 raio = 110.0
 velocidade = -1.1
 
-[node name="Profundidade" type="Node2D" parent="Mundo"]
+[node name="Profundidade" type="Node2D" parent="Mundo" unique_id=1492308114]
 y_sort_enabled = true
 script = ExtResource("21_prof")
 
-[node name="PosteCanteiro" type="Sprite2D" parent="Mundo/Profundidade"]
+[node name="PosteCanteiro" type="Sprite2D" parent="Mundo/Profundidade" unique_id=270697204]
 texture_filter = 2
 position = Vector2(1386.7, 1186.7)
 scale = Vector2(1.66667, 1.66667)
@@ -98,7 +111,7 @@ texture = ExtResource("20_poste_canteiro")
 centered = false
 offset = Vector2(0, -87)
 
-[node name="CasaBandeira" type="Sprite2D" parent="Mundo/Profundidade"]
+[node name="CasaBandeira" type="Sprite2D" parent="Mundo/Profundidade" unique_id=105296630]
 texture_filter = 2
 position = Vector2(466.7, 871.7)
 scale = Vector2(1.66667, 1.66667)
@@ -106,15 +119,15 @@ texture = ExtResource("30_0")
 centered = false
 offset = Vector2(0, -159)
 
-[node name="PosteTorre" type="Sprite2D" parent="Mundo/Profundidade"]
+[node name="PosteTorre" type="Sprite2D" parent="Mundo/Profundidade" unique_id=630035595]
 texture_filter = 2
-position = Vector2(1625.0, 818.3)
+position = Vector2(1625, 818.3)
 scale = Vector2(1.66667, 1.66667)
 texture = ExtResource("30_1")
 centered = false
 offset = Vector2(0, -89)
 
-[node name="ArvoreCaixas" type="Sprite2D" parent="Mundo/Profundidade"]
+[node name="ArvoreCaixas" type="Sprite2D" parent="Mundo/Profundidade" unique_id=1635847860]
 texture_filter = 2
 position = Vector2(761.7, 996.7)
 scale = Vector2(1.66667, 1.66667)
@@ -122,31 +135,31 @@ texture = ExtResource("30_2")
 centered = false
 offset = Vector2(0, -117)
 
-[node name="BarracaCasinha" type="Sprite2D" parent="Mundo/Profundidade"]
+[node name="BarracaCasinha" type="Sprite2D" parent="Mundo/Profundidade" unique_id=389135335]
 texture_filter = 2
-position = Vector2(1655.0, 1076.7)
+position = Vector2(1655, 1076.7)
 scale = Vector2(1.66667, 1.66667)
 texture = ExtResource("30_3")
 centered = false
 offset = Vector2(0, -158)
 
-[node name="PosteLeste" type="Sprite2D" parent="Mundo/Profundidade"]
+[node name="PosteLeste" type="Sprite2D" parent="Mundo/Profundidade" unique_id=928526222]
 texture_filter = 2
-position = Vector2(1615.0, 1005.0)
+position = Vector2(1615, 1005)
 scale = Vector2(1.66667, 1.66667)
 texture = ExtResource("30_4")
 centered = false
 offset = Vector2(0, -100)
 
-[node name="Canteiro" type="Sprite2D" parent="Mundo/Profundidade"]
+[node name="Canteiro" type="Sprite2D" parent="Mundo/Profundidade" unique_id=774241326]
 texture_filter = 2
-position = Vector2(1393.3, 1110.0)
+position = Vector2(1393.3, 1110)
 scale = Vector2(1.66667, 1.66667)
 texture = ExtResource("30_5")
 centered = false
 offset = Vector2(0, -52)
 
-[node name="GradePierLeste" type="Sprite2D" parent="Mundo/Profundidade"]
+[node name="GradePierLeste" type="Sprite2D" parent="Mundo/Profundidade" unique_id=1357094800]
 texture_filter = 2
 position = Vector2(1813.3, 1706.7)
 scale = Vector2(1.66667, 1.66667)
@@ -154,7 +167,7 @@ texture = ExtResource("30_6")
 centered = false
 offset = Vector2(0, -499)
 
-[node name="MuralhaPortao" type="Sprite2D" parent="Mundo/Profundidade"]
+[node name="MuralhaPortao" type="Sprite2D" parent="Mundo/Profundidade" unique_id=1823438538]
 texture_filter = 2
 position = Vector2(396.7, 1471.7)
 scale = Vector2(1.66667, 1.66667)
@@ -162,7 +175,7 @@ texture = ExtResource("30_7")
 centered = false
 offset = Vector2(0, -220)
 
-[node name="PosteMercado" type="Sprite2D" parent="Mundo/Profundidade"]
+[node name="PosteMercado" type="Sprite2D" parent="Mundo/Profundidade" unique_id=2097354835]
 texture_filter = 2
 position = Vector2(978.3, 1006.7)
 scale = Vector2(1.66667, 1.66667)
@@ -170,15 +183,15 @@ texture = ExtResource("30_8")
 centered = false
 offset = Vector2(0, -117)
 
-[node name="MastroBandeiras" type="Sprite2D" parent="Mundo/Profundidade"]
+[node name="MastroBandeiras" type="Sprite2D" parent="Mundo/Profundidade" unique_id=114783530]
 texture_filter = 2
-position = Vector2(1080.0, 1163.3)
+position = Vector2(1080, 1163.3)
 scale = Vector2(1.66667, 1.66667)
 texture = ExtResource("30_9")
 centered = false
 offset = Vector2(0, -133)
 
-[node name="RedePier" type="Sprite2D" parent="Mundo/Profundidade"]
+[node name="RedePier" type="Sprite2D" parent="Mundo/Profundidade" unique_id=2054925590]
 texture_filter = 2
 position = Vector2(2146.7, 1018.3)
 scale = Vector2(1.66667, 1.66667)
@@ -188,6 +201,10 @@ offset = Vector2(0, -48)
 
 [node name="Frente" type="Node2D" parent="." unique_id=1781451506]
 z_index = 10
+
+[node name="BrilhoLampioes" type="Node2D" parent="Frente" unique_id=230163359]
+script = ExtResource("22_brilho")
+raio = 55
 
 [node name="Eventos" type="Node2D" parent="." unique_id=409020708]
 
@@ -208,12 +225,13 @@ spawn_destino = "de_praca"
 shape = SubResource("Ret_0")
 
 [node name="PortaoSul" type="Area2D" parent="Saidas" unique_id=1741056830]
-position = Vector2(1183.8, 1346.8)
+position = Vector2(389, 1431)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/vale_cachoeiras.tscn"
 spawn_destino = "de_praca"
 
 [node name="Forma" type="CollisionShape2D" parent="Saidas/PortaoSul" unique_id=680530160]
+position = Vector2(-8, -34.30005)
 shape = SubResource("Ret_1")
 
 [node name="EstradaNorte" type="Area2D" parent="Saidas" unique_id=1271618606]
@@ -245,15 +263,10 @@ position = Vector2(1378.2, 970.1)
 position = Vector2(2329.1, 967.1)
 
 [node name="de_vale" type="Marker2D" parent="Spawns" unique_id=1041101358]
-position = Vector2(1183.8, 1088.6)
+position = Vector2(572, 1216)
 
 [node name="de_campos" type="Marker2D" parent="Spawns" unique_id=2098629036]
 position = Vector2(303.8, 256.2)
 
 [node name="de_torre" type="Marker2D" parent="Spawns" unique_id=2016769856]
 position = Vector2(1478.5, 870.9)
-
-[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
-script = ExtResource("22_brilho")
-pontos = PackedVector2Array(1003.3, 853.3, 1641.7, 708.3, 1636.7, 878.3, 1405.0, 1061.7, 1400.0, 711.7, 1561.7, 711.7)
-raio = 55

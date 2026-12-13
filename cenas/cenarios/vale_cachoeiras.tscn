@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="23_agua"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/vale_frente/agua_cachoeiras.png" id="24_aguatex"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/agua/vale_cachoeiras.png" id="41_aguatex"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(98, 214.4)
@@ -36,6 +38,17 @@ texture_filter = 2
 scale = Vector2(1.5311, 1.5311)
 texture = ExtResource("2_fundo")
 centered = false
+
+[node name="AguaViva" type="Sprite2D" parent="."]
+texture_filter = 2
+position = Vector2(361.3, 0.0)
+scale = Vector2(1.5311, 1.5311)
+texture = ExtResource("41_aguatex")
+centered = false
+script = ExtResource("40_aguaviva")
+velocidade = 18.0
+forca = 0.35
+ondulacao = 1.5
 
 [node name="AguaCorrente" type="Sprite2D" parent="."]
 texture_filter = 2
