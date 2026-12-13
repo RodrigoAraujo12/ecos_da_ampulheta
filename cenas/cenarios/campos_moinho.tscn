@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 [ext_resource type="Script" uid="uid://ckjhfkdpvfu5x" path="res://scripts/fumaca_viva.gd" id="52_fumaca"]
+[ext_resource type="Script" path="res://scripts/gira.gd" id="53_gira"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/campos_moinho_pas.png" id="54_pas"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(275.6, 61.2)
@@ -33,6 +35,12 @@ centered = false
 [node name="FumacaViva" type="Node2D" parent="Fundo"]
 script = ExtResource("52_fumaca")
 retangulos = Array[Rect2]([Rect2(443, 193, 84, 64), Rect2(1100, 32, 42, 48)])
+
+[node name="PasMoinho" type="Sprite2D" parent="Fundo"]
+texture_filter = 2
+position = Vector2(1070, 192)
+texture = ExtResource("54_pas")
+script = ExtResource("53_gira")
 
 [node name="AguaViva" type="Sprite2D" parent="."]
 texture_filter = 2
