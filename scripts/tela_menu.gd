@@ -99,6 +99,7 @@ func _process(_delta: float) -> void:
 	elif ok:
 		_confirmar()
 	elif volta:
+		Som.efeito("cancelar", -6.0, 0.0)
 		_voltar()
 
 

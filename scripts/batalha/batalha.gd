@@ -1474,6 +1474,7 @@ func _tratar_entrada() -> void:
 			_modo_entrada = ""
 			_escolheu.emit(_lista_itens[_lista_indice]["id"])
 		elif volta:
+			Som.efeito("cancelar", -6.0, 0.0)
 			_modo_entrada = ""
 			_escolheu.emit(null)
 	elif _modo_entrada == "alvo":
@@ -1485,6 +1486,7 @@ func _tratar_entrada() -> void:
 			_modo_entrada = ""
 			_escolheu.emit([_alvos[_alvo_indice]])
 		elif volta:
+			Som.efeito("cancelar", -6.0, 0.0)
 			_modo_entrada = ""
 			_escolheu.emit(null)
 	elif _modo_entrada == "confirmar" and ok:

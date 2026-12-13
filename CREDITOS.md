@@ -7,14 +7,15 @@ Battle Theme, Boss Battle, Evil Gloating e Victory Fanfare (em `assets/audio/mus
 convertidas para OGG e com introdução + loop unidos).
 
 ## Efeitos sonoros
-- **RPG Audio**, de **Kenney** (www.kenney.nl). Licença CC0 (domínio público).
-  Arquivos em `assets/audio/sfx/`: golpe1-3, critico, bloqueio, errou, sacar, porta_abre,
-  porta_fecha, bau, moedas, pagina, queda, rangido.
+- **400 Sounds Pack** (com os **96 Extra SFX**), de **Chequered Ink** (https://ci.itch.io/400-sounds-pack).
+  Licença CC0 (domínio público). Arquivos em `assets/audio/sfx/`: cursor, confirmar, cancelar,
+  golpe1-3, critico, bloqueio, errou, sacar, porta_abre, porta_fecha, bau, moedas, pagina,
+  cura, salvar, queda, rangido e passo1-4 (volume ajustado para o jogo).
 - **80 CC0 RPG SFX**, de **rubberduck** (OpenGameArt). Licença CC0. Usados (às vezes
   mixados, com altura mudada ou ao contrário) em magia, magia_fogo, magia_terra, magia_agua,
-  magia_luz, magia_sombra, cura e explosao.
-- **Impact Sounds** e **Interface Sounds**, de **Kenney**. Licença CC0. Usados em sino,
-  passo1-5 (grama), magia_terra (mistura), cursor, confirmar, salvar e cura (mistura).
+  magia_luz, magia_sombra e explosao.
+- **Impact Sounds** e **Interface Sounds**, de **Kenney**. Licença CC0. Usados em sino e
+  magia_terra (mistura).
 - Sons sintetizados para o jogo (areia, fenda e a rajada de magia_vento): feitos com o
   ffmpeg e numpy, sem amostras de terceiros.
 

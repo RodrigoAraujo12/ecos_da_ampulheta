@@ -77,6 +77,7 @@ func _process(_delta: float) -> void:
 	elif Input.is_action_just_pressed("interagir"):
 		_confirmar()
 	elif Input.is_action_just_pressed("cancelar"):
+		Som.efeito("cancelar", -6.0, 0.0)
 		_fechar()
 
 
