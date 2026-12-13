@@ -117,15 +117,28 @@ func _esperar_livre() -> void:
 		await get_tree().process_frame
 
 
+## Desce em direção à câmera trocando os quadros de passo da linha da frente (0 a 3),
+## e para no quadro parado de frente (4).
+func _andar_de_frente(npc: Node2D, alvo: Vector2, dur: float) -> void:
+	var spr := npc.get_node("Sprite") as Sprite2D
+	spr.flip_h = false
+	var t := create_tween()
+	t.tween_property(npc, "position", alvo, dur)
+	var tempo := 0.0
+	while t.is_running():
+		tempo += get_process_delta_time()
+		spr.frame = int(tempo * 6.0) % 4
+		await get_tree().process_frame
+	spr.frame = 4
+
+
 func _julgamento() -> void:
 	_rodando = true
 	await _esperar_livre()
 	Jogo.em_transicao = true
 	Jogo.flags["ato1_ninho"] = true
 	await Jogo.mostrar_titulo("Ninho-Mãe", 2.5)
-	var t := create_tween()
-	t.tween_property(_hoela, "position", POS_HOELA, 1.2)
-	await t.finished
+	await _andar_de_frente(_hoela, POS_HOELA, 1.2)
 	await Dialogo.falar(Roteiro.ler(JULGAMENTO))
 	Som.musica("vilao")
 	await Cinema.tocar("rainha_hoela")
