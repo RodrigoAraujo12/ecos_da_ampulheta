@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
 [ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="44_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(111.6, 55.8)
@@ -83,3 +84,10 @@ position = Vector2(2308.8, 785.1)
 script = ExtResource("22_brilho")
 pontos = PackedVector2Array(314.4, 233.5, 499.5, 283.7, 993.5, 481.9, 241.9, 616.7, 531.2, 726.5, 2200.0, 205.6, 910.7, 1135.8)
 raio = 40
+
+[node name="Brasas" type="Node2D" parent="Frente"]
+script = ExtResource("44_ambiente")
+efeito = "rising-embers"
+quantidade = 8
+tamanho = 2.0
+semente = 3

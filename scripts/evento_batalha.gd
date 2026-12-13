@@ -43,6 +43,10 @@ func _rodar(jogador: Node2D) -> void:
 		var s := get_node_or_null(caminho)
 		if s and s.has_method("olhar_para"):
 			s.olhar_para(jogador.global_position)
+		if s is Node2D:
+			Pvfx.emocao(s, "alert-exclaim")
+	Pvfx.emocao(jogador, "alert-exclaim")
+	await get_tree().create_timer(0.8).timeout
 	if roteiro_antes != "":
 		await Dialogo.falar(Roteiro.ler(roteiro_antes))
 	var resultado := await Jogo.batalha(inimigos, {"sem_fuga": sem_fuga, "historia": true})

@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/encapuzado.tscn" id="6_enc"]
 [ext_resource type="Script" path="res://scripts/evento_cripta.gd" id="7_cripta"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="44_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Escada"]
 size = Vector2(90, 14)
@@ -78,3 +79,11 @@ position = Vector2(460, 460)
 script = ExtResource("22_brilho")
 pontos = PackedVector2Array(185.4, 176.6, 274.5, 148.0, 393.3, 115.5, 533.0, 116.6, 633.6, 143.6, 733.7, 177.1, 78.1, 247.5, 841.0, 247.5, 117.2, 331.7, 798.1, 332.2, 317.4, 397.7, 601.2, 398.2)
 raio = 26
+
+[node name="Particulas" type="Node2D" parent="Frente"]
+script = ExtResource("44_ambiente")
+efeito = "magic-motes"
+quantidade = 5
+tamanho = 2.0
+cor = Color(0.8, 0.7, 1, 0.8)
+semente = 3

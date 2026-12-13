@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/gota_suspensa_mapa.tscn" id="8_gota"]
 [ext_resource type="Script" uid="uid://v88vhcnmb5j4" path="res://scripts/evento_batalha.gd" id="11_bat"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="44_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Porta"]
 size = Vector2(64, 16)
@@ -122,3 +123,11 @@ raio = 26
 cor = Color(0.45, 0.72, 1, 1)
 intensidade = 0.5
 tremor = 0.12
+
+[node name="Particulas" type="Node2D" parent="Frente"]
+script = ExtResource("44_ambiente")
+efeito = "magic-motes"
+quantidade = 5
+tamanho = 2.0
+cor = Color(0.6, 0.85, 1, 0.8)
+semente = 3

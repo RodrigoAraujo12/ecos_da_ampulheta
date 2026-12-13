@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="Script" uid="uid://bw0eooljeawsk" path="res://scripts/evento_ninho.gd" id="5_evento"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="44_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Escada"]
 size = Vector2(52, 14)
@@ -69,3 +70,11 @@ position = Vector2(462, 363)
 script = ExtResource("22_brilho")
 pontos = PackedVector2Array(113.3, 137.0, 44.0, 243.1, 189.8, 46.8, 700.2, 55.6, 842.6, 30.3, 792.6, 118.8, 882.2, 233.8, 113.9, 419.7, 141.4, 416.4, 807.4, 441.7, 835.5, 444.4, 853.1, 440.6)
 raio = 24
+
+[node name="Folhas" type="Node2D" parent="Frente"]
+script = ExtResource("44_ambiente")
+efeito = "falling-leaves"
+quantidade = 4
+tamanho = 1.6
+luz = false
+semente = 3

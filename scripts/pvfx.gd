@@ -39,7 +39,8 @@ const DADOS := {
 @export var luz := false
 ## Segundos parado entre uma volta e outra (só nos efeitos em laço). 0 = direto.
 @export var pausa := 0.0
-## Se > 0, o efeito em laço some sozinho depois desse tempo (segundos).
+## Se > 0, o efeito some sozinho depois desse tempo (segundos). Num efeito
+## sem laço, o último quadro fica parado até lá (usado nos balões de emoção).
 var duracao := 0.0
 
 var _quadros := 1
@@ -60,6 +61,23 @@ static func tocar(pai: Node, nome: String, pos: Vector2, escala := 2.0, cor := C
 	e.modulate = cor
 	pai.add_child(e)
 	e.global_position = pos
+	return e
+
+
+## Balão de emoção em cima de um personagem (segue ele enquanto anda).
+## `nome`: "alert-exclaim" (!), "question-mark" (?), "thinking-dots" (...),
+## "music-notes", "sweat-drop" ou "anger-vein". Os de laço somem após `segundos`.
+static func emocao(alvo: Node2D, nome := "alert-exclaim", altura := 130.0, segundos := 1.6) -> Pvfx:
+	if alvo == null or not DADOS.has(nome):
+		return null
+	var e := Pvfx.new()
+	e.efeito = nome
+	e.fase_aleatoria = false
+	e.duracao = segundos
+	e.scale = Vector2.ONE * 2.0
+	e.z_index = 30
+	e.position = Vector2(0, -altura)
+	alvo.add_child(e)
 	return e
 
 
@@ -90,7 +108,7 @@ func _process(delta: float) -> void:
 	_tempo += delta
 	_vida += delta
 	var volta := _quadros * _ms / 1000.0 + (pausa if _laco else 0.0)
-	if not _laco and _tempo >= volta:
+	if not _laco and _tempo >= volta and duracao <= 0.0:
 		queue_free()
 		return
 	if duracao > 0.0 and _vida >= duracao:
@@ -98,5 +116,13 @@ func _process(delta: float) -> void:
 		return
 	var t := fmod(_tempo, volta) if _laco else _tempo
 	var q := int(t * 1000.0 / _ms)
-	visible = q < _quadros
+	if not _laco and duracao > 0.0:
+		# balão: entra, segura um quadro cheio e só faz a saída no fim
+		var segura := maxi(0, _quadros - 5)
+		var saida := (_quadros - segura - 1) * _ms / 1000.0
+		if _vida < duracao - saida:
+			q = mini(q, segura)
+		else:
+			q = segura + 1 + int((_vida - (duracao - saida)) * 1000.0 / _ms)
+	visible = q < _quadros or not _laco
 	frame = clampi(q, 0, _quadros - 1)

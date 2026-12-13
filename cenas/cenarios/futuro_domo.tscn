@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://nvaee7cb5nv4" path="res://scripts/evento_domo.gd" id="5_evento"]
 [ext_resource type="Script" uid="uid://mthqevhmh3ve" path="res://scripts/ponto_salvar.gd" id="6_salvar"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="44_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Porta"]
 size = Vector2(90, 20)
@@ -79,3 +80,11 @@ raio = 26
 cor = Color(0.45, 0.72, 1, 1)
 intensidade = 0.5
 tremor = 0.12
+
+[node name="Particulas" type="Node2D" parent="Frente"]
+script = ExtResource("44_ambiente")
+efeito = "magic-motes"
+quantidade = 5
+tamanho = 2.0
+cor = Color(0.6, 0.85, 1, 0.8)
+semente = 3

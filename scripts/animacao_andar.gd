@@ -40,5 +40,20 @@ func atualizar(sprite: Sprite2D, movimento: Vector2, delta: float) -> void:
 	var q := int(_tempo * quadros_por_segundo) % QUADROS_ANDAR
 	if som_passos and q != _ultimo_quadro and (q == 0 or q == 2):
 		Som.efeito("passo", -18.0, 0.1)
+		_poeira(sprite)
 	_ultimo_quadro = q
 	sprite.frame = linha * sprite.hframes + q
+
+
+## Poeirinha no pé a cada passo (efeito "footstep-puff" do PVFX).
+func _poeira(sprite: Sprite2D) -> void:
+	var corpo := sprite.get_parent() as Node2D
+	if corpo == null or corpo.get_parent() == null:
+		return
+	var p := Pvfx.new()
+	p.efeito = "footstep-puff"
+	p.fase_aleatoria = false
+	p.scale = Vector2.ONE * 1.3
+	p.modulate = Color(1, 1, 1, 0.55)
+	corpo.get_parent().add_child(p)
+	p.global_position = corpo.global_position + Vector2(randf_range(-6.0, 6.0), -2.0)

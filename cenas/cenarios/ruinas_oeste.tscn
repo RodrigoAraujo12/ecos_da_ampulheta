@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/ruinas_oeste.png" id="41_aguatex"]
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="44_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(59.5, 167.4)
@@ -78,3 +79,10 @@ position = Vector2(2325.6, 1004.7)
 script = ExtResource("22_brilho")
 pontos = PackedVector2Array(1187.9, 376.7, 1524.6, 507.9, 1830.7, 577.7)
 raio = 40
+
+[node name="VagaLumes" type="Node2D" parent="Frente"]
+script = ExtResource("44_ambiente")
+efeito = "fireflies"
+quantidade = 5
+tamanho = 2.0
+semente = 3
