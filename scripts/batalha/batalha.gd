@@ -564,6 +564,7 @@ func _ataque_fisico(at: Combatente, alvo: Combatente) -> void:
 		await _avisar("%s recuou: golpes físicos não alcançam. Use técnicas mágicas!" % alvo.nome, 1.2)
 		return
 	await at.avancar(alvo)
+	at.fx_lista(at.ficha.get("fx_golpe", []), alvo)
 	var r := _calcular_fisico(at, alvo, 1.0, at.ficha.get("elemento", ""))
 	await _aplicar_resultado(at, alvo, r)
 	# ataque básico não pinta o campo: só técnicas pintam (pedido do usuário, 08/12)
@@ -608,8 +609,11 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 	elif t["tipo"] == "fisico":
 		await at.avancar(alvo)
 		for a in alvos:
-			if elemento != "":
+			if elemento != "" and not t.get("fx_troca", false):
 				at.efeito_em(a.ponto_mira(), cor, elemento)
+			elif elemento != "":
+				Som.efeito_elemento(elemento)
+			at.fx_lista(t.get("fx", []), a)
 			var r := _calcular_fisico(at, a, float(t.get("mult", 1.0)), elemento)
 			r["tecnica"] = tid
 			await _aplicar_resultado(at, a, r)
@@ -631,7 +635,13 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 			elif visual == "projetil" or visual == "arco":
 				await at.lancar(alvo.ponto_mira(), elemento, visual == "arco")
 			for a in alvos:
-				at.efeito_em(a.ponto_mira(), cor, elemento)
+				if t.get("fx_troca", false):
+					Som.efeito_elemento(elemento)
+				else:
+					at.efeito_em(a.ponto_mira(), cor, elemento)
+				at.fx_lista(t.get("fx", []), a)
+			if t.has("som"):
+				Som.efeito(String(t["som"]), -2.0)
 		await get_tree().create_timer(0.25).timeout
 		for a in alvos:
 			var r := _calcular_magico(at, a, float(t["poder"]), elemento)

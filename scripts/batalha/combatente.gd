@@ -317,6 +317,29 @@ func laser(destino: Vector2, segundos := 0.55) -> void:
 	fx("laser-impact", destino, 2.4)
 
 
+## Efeitos que têm direção (saem de quem ataca).
+const DIRECIONAIS := ["sonic-boom", "lightning-whip", "wind-blade", "air-burst", "hammer-smash"]
+
+
+## Lista de efeitos próprios de uma técnica ou de um golpe: [[nome, escala, "chao" ou "meio"], ...].
+func fx_lista(lista: Array, alvo: Combatente) -> void:
+	for item in lista:
+		var onde: Vector2 = alvo.ponto_mira()
+		if item.size() > 2 and item[2] == "chao":
+			onde = _pe_de(alvo.ponto_mira())
+		if item[0] in ["sonic-boom", "lightning-whip"]:
+			# saem de quem ataca: a ponta do efeito cai no alvo
+			var q: Array = Pvfx.DADOS[item[0]]
+			onde.x += (1.0 if not e_inimigo else -1.0) * (float(q[0]) - float(q[7])) * float(item[1]) * 0.8
+		var e := fx(item[0], onde, float(item[1]))
+		if item[0] in DIRECIONAIS and not e_inimigo:
+			# a folha vai para a direita; os heróis atacam para a esquerda
+			e.flip_h = true
+			e.offset.x = -e.offset.x
+		if item.size() > 3:
+			e.modulate = item[3]
+
+
 ## Círculo de magia no chão, embaixo de quem lança (Ecos, Hora Marcada).
 func circulo_magico() -> void:
 	var c := fx("magic-circle", global_position + Vector2(0, 8), clampf(altura_corpo() / 45.0, 2.4, 4.0))

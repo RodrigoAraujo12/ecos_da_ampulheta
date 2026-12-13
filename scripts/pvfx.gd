@@ -78,6 +78,18 @@ const DADOS := {
 	"poisoned": [64, 80, 8, 3, 18, 80, true, 32, 72],
 	"arrow-flight": [51, 15, 8, 1, 8, 60, true, 45, 7],
 	"arrow-impact": [64, 32, 8, 3, 17, 60, false, 50, 17],
+	# golpes dos heróis
+	"holy-sword-fall": [104, 112, 8, 2, 14, 60, false, 52, 100],
+	"hammer-smash": [84, 56, 8, 2, 15, 60, false, 44, 44],
+	"ground-slam": [128, 64, 8, 3, 19, 70, false, 64, 44],
+	"shockwave-ring": [120, 52, 8, 2, 16, 70, false, 60, 30],
+	"fire-nova": [96, 64, 8, 3, 19, 60, false, 48, 44],
+	"fire-pillar": [64, 112, 8, 3, 24, 70, false, 32, 102],
+	"rock-shatter": [64, 56, 8, 3, 18, 60, false, 30, 44],
+	"hex-sigil": [64, 66, 8, 3, 22, 70, false, 32, 36],
+	"water-bolt-impact": [72, 52, 8, 3, 18, 70, false, 50, 26],
+	"sonic-boom": [128, 96, 8, 2, 16, 60, false, 44, 48],
+	"lightning-whip": [138, 88, 8, 2, 14, 60, false, 14, 44],
 	# círculos de magia
 	"magic-circle": [96, 64, 8, 3, 20, 80, false, 48, 47],
 	"rune-trap": [64, 48, 8, 3, 19, 65, false, 32, 39],
