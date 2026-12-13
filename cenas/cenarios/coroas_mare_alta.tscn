@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 [ext_resource type="Script" path="res://scripts/bandeira_vento.gd" id="51_bandeira"]
+[ext_resource type="Script" path="res://scripts/fumaca_viva.gd" id="52_fumaca"]
 
 [sub_resource type="RectangleShape2D" id="Ret_PortaoOeste"]
 size = Vector2(162, 60.8)
@@ -165,9 +166,9 @@ position = Vector2(1183.8, 1088.6)
 [node name="Chamines" type="Node2D" parent="Frente"]
 script = ExtResource("50_ambiente")
 efeito = "chimney-smoke"
-tamanho = 2.0
+tamanho = 2.5
 cor = Color(0.9, 0.9, 0.9, 0.52)
-pontos = PackedVector2Array(262, 467, 668, 275, 2005, 483)
+pontos = PackedVector2Array(262, 467, 655, 322, 2005, 483)
 
 [node name="Polen" type="Node2D" parent="Frente"]
 script = ExtResource("50_ambiente")
@@ -180,3 +181,7 @@ faixa = Rect2(0, 0, 0.6, 1)
 [node name="Bandeiras" type="Node2D" parent="Fundo"]
 script = ExtResource("51_bandeira")
 retangulos = Array[Rect2]([Rect2(629, 500, 32, 70), Rect2(705, 560, 35, 79), Rect2(1004, 500, 30, 65), Rect2(1060, 250, 40, 88)])
+
+[node name="FumacaViva" type="Node2D" parent="Fundo"]
+script = ExtResource("52_fumaca")
+retangulos = Array[Rect2]([Rect2(220, 0, 145, 140), Rect2(378, 60, 72, 140)])
