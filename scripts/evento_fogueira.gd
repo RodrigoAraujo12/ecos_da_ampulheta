@@ -112,7 +112,12 @@ func _figurante(tex: Texture2D, pos: Vector2, olhar: Vector2, offset_y := -62.0)
 	else:
 		s.frame = (2 if d.y < 0.0 else 0) * 5 + 4
 	s.position = pos
-	get_tree().current_scene.get_node("Mundo").add_child(s)
+	# mesmo tamanho dos personagens deste cenário (o Cais usa 0,7)
+	var cena := get_tree().current_scene
+	if "escala_personagens" in cena:
+		s.scale = Vector2.ONE * float(cena.escala_personagens)
+		s.set_meta("escala_cenario", cena.escala_personagens)
+	cena.get_node("Mundo").add_child(s)
 	_figurantes.append(s)
 	return s
 
