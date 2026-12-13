@@ -85,6 +85,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_tempo += delta
+	_atualizar_auras()
 	if not vivo or sprite == null:
 		return
 	# respiração / bater de asas / balanço nas correntes
@@ -145,6 +146,9 @@ func mult_velocidade() -> float:
 
 ## Avança até perto do alvo (para um golpe corpo a corpo).
 func avancar(alvo: Combatente) -> void:
+	if ficha.get("arqueira", false):
+		await atirar_flecha(alvo)
+		return
 	var direcao := 1.0 if e_inimigo else -1.0
 	var destino := alvo.global_position + Vector2(-direcao * float(ficha.get("alcance", 130.0)), 0)
 	if alvo.ficha.get("pendurado", false):
@@ -158,6 +162,33 @@ func avancar(alvo: Combatente) -> void:
 	await ida.finished
 	if not e_inimigo:
 		_corte(alvo.ponto_mira())
+
+
+## Arqueiros (os Vaerin): atiram uma flecha de onde estão em vez de ir até o alvo.
+func atirar_flecha(alvo: Combatente) -> void:
+	if ficha.has("q_ataque"):
+		sprite.frame = int(ficha["q_ataque"])
+	Som.efeito("errou", -4.0)   # zunido da corda
+	var origem := ponto_mira() + Vector2(-50 if not e_inimigo else 50, -10)
+	var destino := alvo.ponto_mira()
+	var flecha := fx("arrow-flight", origem, 3.4)
+	flecha.offset.y = 0.0
+	var dur := clampf(origem.distance_to(destino) / 1000.0, 0.3, 0.5)
+	var t := create_tween()
+	t.tween_method(func(f: float) -> void:
+		if is_instance_valid(flecha):
+			var p := origem.lerp(destino, f) + Vector2(0, -sin(f * PI) * 40.0)
+			var dir := p - flecha.global_position
+			if dir.length() > 0.5:
+				flecha.rotation = dir.angle()
+				flecha.flip_v = dir.x < 0.0
+			flecha.global_position = p, 0.0, 1.0, dur)
+	await t.finished
+	if is_instance_valid(flecha):
+		flecha.queue_free()
+	var imp := fx("arrow-impact", destino, 2.4)
+	imp.flip_h = not e_inimigo
+	imp.offset.x = -imp.offset.x if imp.flip_h else imp.offset.x
 
 
 ## Volta para o lugar depois do golpe.
@@ -195,49 +226,144 @@ func animar_tecnica(cor: Color) -> void:
 	extra["piscando"] = false
 
 
-## Efeito visual de cada elemento (folhas de assets/efeitos/, Free Pixel Effects, CC0).
-const EFEITO_MAGIA := {
-	"Fogo": "fx_fogo", "Luz": "fx_luz", "Terra": "fx_terra",
-	"Sombra": "fx_sombra", "Água": "fx_agua", "Vento": "fx_vento",
+## Efeitos de batalha do pacote PVFX Foundry (CC0, assets/efeitos/pvfx/).
+## Impacto de cada elemento no alvo; o dos Ecos é a versão grande.
+const IMPACTO := {
+	"Fogo": "fireball-impact", "Luz": "holy-smite", "Terra": "earth-spike",
+	"Vento": "air-burst", "Água": "water-splash", "Raio": "lightning-strike",
+	"Sombra": "shadow-burst",
 }
-## Folhas antigas (Free Pixel Effects), usadas se a nova não existir.
-const EFEITO_MAGIA_ANTIGO := {
-	"Fogo": "explosion-fire-64-a", "Luz": "magic-holy-48", "Terra": "explosion-gold-48",
-	"Sombra": "magic-arcane-64", "Água": "explosion-frost-64", "Vento": "magic-ice-48",
+const IMPACTO_ECO := {
+	"Fogo": "big-explosion", "Luz": "holy-nova", "Terra": "rockfall",
+	"Vento": "wind-blade", "Água": "tidal-wave", "Raio": "thunderclap",
+	"Sombra": "shadow-burst",
 }
-const FAISCA := {
-	"Luz": "hit-spark-white-32", "Terra": "hit-spark-48",
-	"Fogo": "hit-spark-fire-48", "Sombra": "hit-spark-arcane-32", "Água": "hit-spark-frost-32",
-	"Vento": "hit-spark-white-32",
-}
-
-
-## Sprite que voa até o alvo em cada elemento.
+## Efeitos que nascem do chão (raio, pilar de luz, espinhos): ficam nos pés do alvo.
+const NO_CHAO := ["holy-smite", "earth-spike", "lightning-strike", "rockfall", "big-explosion", "water-splash", "tidal-wave"]
+## Bola que voa até o alvo.
 const PROJETIL := {
-	"Fogo": "magic-fire-48", "Luz": "magic-holy-48", "Terra": "explosion-gold-48",
-	"Sombra": "magic-arcane-48", "Água": "magic-ice-48", "Vento": "magic-ice-48",
+	"Fogo": "fireball-flight", "Luz": "holy-lance-flight", "Terra": "thorn-shot-flight",
+	"Sombra": "shadow-bolt-flight", "Água": "water-bolt-flight", "Raio": "lightning-bolt-flight",
+	"Vento": "arcane-bolt-flight",
 }
+## Círculo de conjuração em volta de quem lança.
+const CONJURO := {
+	"Fogo": "fire-cast", "Luz": "holy-cast", "Terra": "nature-cast", "Vento": "nature-cast",
+	"Água": "water-cast", "Raio": "lightning-cast", "Sombra": "shadow-cast",
+}
+## Aura de cada estado: [efeito, onde ("pe", "meio" ou "cabeca"), transparência].
+const AURA := {
+	"queimadura": ["burning-aura", "pe", 0.9],
+	"lento": ["slowed", "pe", 0.85],
+	"rapido": ["haste", "pe", 0.8],
+	"analisado": ["target-mark", "meio", 0.8],
+	"marcado": ["target-mark", "meio", 0.9],
+	"juramento": ["blessed", "pe", 0.85],
+	"muralha": ["shield-bubble", "pe", 0.55],
+	"atordoado": ["stun-stars", "cabeca", 1.0],
+	"gelo": ["frost-armor", "pe", 0.8],
+}
+var _auras := {}
+
+
+## Altura do corpo na tela (para o tamanho das auras e do que cai em cima).
+func altura_corpo() -> float:
+	return maxf(60.0, (global_position.y - ponto_mira().y) * 2.0)
+
+
+## Pés de quem está nesse ponto de mira (para efeitos que nascem do chão).
+func _pe_de(pos: Vector2) -> Vector2:
+	for c in get_parent().get_children():
+		if c is Combatente and c.ponto_mira().distance_to(pos) < 2.0:
+			if c.ficha.get("pendurado", false):
+				return pos + Vector2(0, 110)
+			return c.global_position + Vector2(0, 6)
+	return pos + Vector2(0, 70)
+
+
+## Toca um efeito do pacote no mundo da batalha, por cima de todos.
+func fx(nome: String, pos: Vector2, escala := 2.5, cor := Color.WHITE, luz := false) -> Pvfx:
+	var e := Pvfx.new()
+	e.efeito = nome
+	e.fase_aleatoria = false
+	e.luz = luz
+	e.scale = Vector2.ONE * escala
+	e.modulate = cor
+	e.z_index = 45
+	get_parent().add_child(e)
+	e.global_position = pos
+	return e
+
+
+## Círculo de conjuração em quem lança a técnica.
+func conjurar(elemento: String) -> void:
+	fx(CONJURO.get(elemento, "arcane-cast"), ponto_mira() + Vector2(0, 10), 2.6)
+
+
+## Estados com efeito em volta do corpo (queimadura, lentidão, escudo...).
+func _atualizar_auras() -> void:
+	for chave in AURA:
+		var quer: bool
+		if chave == "atordoado":
+			quer = vivo and extra.get("atordoado", false)
+		elif chave == "gelo":
+			quer = vivo and int(extra.get("gelo", 0)) > 0
+		else:
+			quer = vivo and estados.has(chave)
+		if chave == "analisado" and estados.has("marcado"):
+			quer = false
+		var tem: bool = _auras.has(chave) and is_instance_valid(_auras[chave])
+		if quer and not tem:
+			var d: Array = AURA[chave]
+			var e := Pvfx.new()
+			e.efeito = d[0]
+			e.modulate = Color(1, 1, 1, d[2])
+			e.z_index = 2
+			add_child(e)
+			var alt := altura_corpo()
+			var q: Array = Pvfx.DADOS[d[0]]
+			match d[1]:
+				"pe" when ficha.get("pendurado", false):
+					e.position = ponto_mira() - global_position + Vector2(0, 90)
+					e.scale = Vector2.ONE * 3.0
+				"pe":
+					e.position = Vector2(0, 4)
+					e.scale = Vector2.ONE * clampf(alt * 1.05 / float(q[1]), 1.6, 4.0)
+				"meio":
+					e.position = ponto_mira() - global_position
+					e.scale = Vector2.ONE * clampf(alt * 0.8 / float(q[1]), 1.6, 3.5)
+				"cabeca":
+					e.position = Vector2(0, -alt - 10)
+					e.scale = Vector2.ONE * 2.4
+			_auras[chave] = e
+		elif tem and not quer:
+			_auras[chave].queue_free()
+			_auras.erase(chave)
 
 
 ## Lança uma magia que voa até `destino` (reta ou em arco, como granada).
 func lancar(destino: Vector2, elemento: String, arco := false) -> void:
-	var nome: String = PROJETIL.get(elemento, "magic-arcane-48")
+	var nome: String = PROJETIL.get(elemento, "arcane-bolt-flight")
 	var origem := ponto_mira() + Vector2(-40 if not e_inimigo else 40, 0)
 	var duracao := 0.45 if not arco else 0.6
-	var bola := EfeitoVisual.tocar(get_parent(), nome, origem, 3.2, Color.WHITE, 16.0)
-	if bola == null:
-		return
-	bola.laco = 3
-	bola.flip_h = not e_inimigo
-	# rastro: cópias menores que vão sumindo atrás da bola
+	var bola := fx(nome, origem, 2.8)
+	bola.offset = Vector2.ZERO
+	var apontar := func(dir: Vector2) -> void:
+		if is_instance_valid(bola):
+			bola.rotation = dir.angle()
+			bola.flip_v = dir.x < 0.0
+	apontar.call(destino - origem)
+	# rastro: cópias que vão sumindo atrás da bola
 	var rastro := func() -> void:
 		if is_instance_valid(bola):
-			var r := EfeitoVisual.tocar(get_parent(), nome, bola.global_position, 2.2, Color(1, 1, 1, 0.5), 16.0)
-			if r:
-				r.laco = 3
-				var tr := r.create_tween()
-				tr.tween_property(r, "modulate:a", 0.0, 0.2)
-				tr.tween_callback(r.queue_free)
+			var r := fx(nome, bola.global_position, 2.2, Color(1, 1, 1, 0.45))
+			r.offset = Vector2.ZERO
+			r.rotation = bola.rotation
+			r.flip_v = bola.flip_v
+			r.z_index = 44
+			var tr := r.create_tween()
+			tr.tween_property(r, "modulate:a", 0.0, 0.2)
+			tr.tween_callback(r.queue_free)
 	var ticker := create_tween().set_loops(int(duracao / 0.05))
 	ticker.tween_callback(rastro)
 	ticker.tween_interval(0.05)
@@ -245,7 +371,9 @@ func lancar(destino: Vector2, elemento: String, arco := false) -> void:
 	if arco:
 		t.tween_method(func(f: float) -> void:
 			if is_instance_valid(bola):
-				bola.global_position = origem.lerp(destino, f) + Vector2(0, -sin(f * PI) * 160.0), 0.0, 1.0, duracao)
+				var p := origem.lerp(destino, f) + Vector2(0, -sin(f * PI) * 160.0)
+				apontar.call(p - bola.global_position)
+				bola.global_position = p, 0.0, 1.0, duracao)
 	else:
 		t.tween_property(bola, "global_position", destino, duracao)
 	await t.finished
@@ -279,30 +407,36 @@ func raio_de_luz(destino: Vector2, largura := 34.0) -> void:
 	t.parallel().tween_property(miolo, "width", 0.0, 0.25)
 	t.chain().tween_callback(feixe.queue_free)
 	t.chain().tween_callback(miolo.queue_free)
-	EfeitoVisual.tocar(get_parent(), "fx_luz", destino, EfeitoVisual.escala_para("fx_luz", 150.0), Color.WHITE, 18.0)
+	fx("holy-nova", destino, 1.8 if largura < 50.0 else 2.6)
 	await get_tree().create_timer(0.3).timeout
 
 
 ## Faísca de golpe físico no ponto de mira.
 func faisca(elemento := "", critico := false) -> void:
-	var nome: String = FAISCA.get(elemento, "hit-spark-48")
 	if critico:
-		EfeitoVisual.tocar_ou(get_parent(), "fx_critico", nome, ponto_mira(), 150.0)
-	elif elemento == "" or not FAISCA.has(elemento):
-		EfeitoVisual.tocar_ou(get_parent(), "fx_golpe", nome, ponto_mira(), 110.0)
+		fx("crit-hit", ponto_mira(), 2.6)
+	elif elemento == "" or not IMPACTO.has(elemento):
+		fx("hit-spark", ponto_mira(), 2.4)
 	else:
-		EfeitoVisual.tocar(get_parent(), nome, ponto_mira(), EfeitoVisual.escala_para(nome, 110.0))
+		fx("hit-spark", ponto_mira(), 2.0)
+		fx("magic-hit", ponto_mira(), 3.0, DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE).lightened(0.2))
 
 
-## Efeito de um golpe de técnica no alvo. Com `elemento`, usa a animação do elemento;
-## sem ele, a bola de energia da cor.
-func efeito_em(pos: Vector2, cor: Color, elemento := "") -> void:
-	if EFEITO_MAGIA.has(elemento):
+## Efeito de um golpe de técnica no alvo. Com `elemento`, usa a animação do elemento
+## (`grande`: a versão dos Ecos); sem ele, a bola de energia da cor.
+func efeito_em(pos: Vector2, cor: Color, elemento := "", grande := false) -> void:
+	if IMPACTO.has(elemento):
 		Som.efeito_elemento(elemento)
-		var nome: String = EFEITO_MAGIA[elemento]
-		if EfeitoVisual.lado(nome) <= 0.0:
-			nome = EFEITO_MAGIA_ANTIGO[elemento]
-		EfeitoVisual.tocar(get_parent(), nome, pos, EfeitoVisual.escala_para(nome, 230.0))
+		var nome: String = (IMPACTO_ECO if grande else IMPACTO)[elemento]
+		var onde := _pe_de(pos) if nome in NO_CHAO else pos
+		var escala := 2.6 if not grande else 3.2
+		if nome == "air-burst" or nome == "wind-blade":
+			# o vento sai do lado de quem lança
+			var e := fx(nome, pos + Vector2(60 if not e_inimigo else -60, 0), escala)
+			e.flip_h = not e_inimigo
+			e.offset.x = -e.offset.x if e.flip_h else e.offset.x
+		else:
+			fx(nome, onde, escala)
 		await get_tree().create_timer(0.35).timeout
 		return
 	var bola := Polygon2D.new()
@@ -343,6 +477,7 @@ func animar_dano(valor: int, critico := false, cor := Color.WHITE) -> void:
 func animar_queda() -> void:
 	var t := create_tween().set_parallel()
 	if e_inimigo:
+		fx("death-poof", ponto_mira(), clampf(altura_corpo() / 40.0, 2.5, 5.0))
 		for i in 3:
 			t.chain().tween_property(self, "modulate:a", 0.2, 0.07)
 			t.chain().tween_property(self, "modulate:a", 1.0, 0.07)

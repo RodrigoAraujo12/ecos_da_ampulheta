@@ -77,6 +77,7 @@ const HEROIS := {
 		"cresce": {"pv": 7, "pm": 2, "forca": 0.8, "magia": 1.2, "defesa": 0.8, "resistencia": 1.0, "velocidade": 0.2, "sorte": 0.3},
 		"tecnicas": ["vendaval", "pena_curativa"],
 		"folha": "res://assets/personagens/hoela_pose_batalha.png",
+		"arqueira": true,   # ataque básico com flecha, de longe
 	},
 	"tobias": {
 		"nome": "Tobias", "elemento": "Terra",
@@ -311,6 +312,7 @@ const INIMIGOS := {
 		"xp": 190, "ouro": 0, "pt": 14, "itens": {"pena_da_rainha": 1.0}, "truque": "voo",
 		"folha": "res://assets/monstros/hoela_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_pousada": 3, "escala": 2.2,
+		"arqueira": true,
 	},
 	"abade_olho": {
 		"nome": "Abade Morrow", "elemento": "Sombra", "chefe": true,

@@ -10,14 +10,13 @@ convertidas para OGG e com introdução + loop unidos).
 - **400 Sounds Pack** (com os **96 Extra SFX**), de **Chequered Ink** (https://ci.itch.io/400-sounds-pack).
   Licença CC0 (domínio público). Arquivos em `assets/audio/sfx/`: cursor, confirmar, cancelar,
   golpe1-3, critico, bloqueio, errou, sacar, porta_abre, porta_fecha, bau, moedas, pagina,
-  cura, salvar, queda, rangido e passo1-4 (volume ajustado para o jogo).
-- **80 CC0 RPG SFX**, de **rubberduck** (OpenGameArt). Licença CC0. Usados (às vezes
-  mixados, com altura mudada ou ao contrário) em magia, magia_fogo, magia_terra, magia_agua,
-  magia_luz, magia_sombra e explosao.
-- **Impact Sounds** e **Interface Sounds**, de **Kenney**. Licença CC0. Usados em sino e
-  magia_terra (mistura).
-- Sons sintetizados para o jogo (areia, fenda e a rajada de magia_vento): feitos com o
-  ffmpeg e numpy, sem amostras de terceiros.
+  cura, salvar, queda, rangido, passo1-4, magia, magia_fogo, magia_agua, magia_vento,
+  magia_terra, magia_luz, magia_sombra e explosao (volume ajustado para o jogo).
+  magia_raio é uma mistura feita para o jogo (razor_buzz + impact_heavy_dull_2 + um estalo
+  de ruído sintetizado).
+- **Impact Sounds** e **Interface Sounds**, de **Kenney**. Licença CC0. Usados em sino.
+- Sons sintetizados para o jogo (areia e fenda): feitos com o ffmpeg e numpy, sem
+  amostras de terceiros.
 
 ## Efeitos visuais
 **Free Pixel Effects**, de **cs5475** (feitos com o gerador Puff, https://cs5475.itch.io/puff).

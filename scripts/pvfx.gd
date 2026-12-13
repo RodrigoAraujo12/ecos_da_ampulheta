@@ -9,7 +9,9 @@ extends Sprite2D
 
 const PASTA := "res://assets/efeitos/pvfx/"
 
-## nome -> [largura, altura, colunas, linhas, quadros, ms por quadro, laço]
+## nome -> [largura, altura, colunas, linhas, quadros, ms por quadro, laço,
+##          (opcional) apoio x, apoio y]. Com apoio, a posição do nó cai
+##          nesse ponto do quadro (ex.: o pé de um raio) em vez do centro.
 const DADOS := {
 	"water-sparkle": [96, 48, 8, 3, 24, 80, true],
 	"rain": [128, 128, 8, 3, 24, 60, true],
@@ -26,6 +28,57 @@ const DADOS := {
 	"music-notes": [48, 48, 8, 3, 24, 80, true],
 	"sweat-drop": [34, 36, 8, 2, 13, 70, false],
 	"anger-vein": [34, 34, 8, 2, 12, 70, true],
+	# batalha (os dois últimos números: ponto de apoio dentro do quadro)
+"fireball-impact": [96, 64, 8, 2, 15, 70, false, 72, 38],
+	"big-explosion": [128, 128, 8, 3, 18, 70, false, 64, 113],
+	"holy-smite": [80, 120, 8, 2, 14, 80, false, 40, 108],
+	"holy-nova": [128, 108, 8, 4, 25, 70, false, 64, 48],
+	"earth-spike": [128, 64, 8, 3, 22, 70, false, 62, 54],
+	"rockfall": [128, 134, 8, 4, 31, 70, false, 64, 122],
+	"air-burst": [112, 74, 8, 3, 17, 60, false, 8, 44],
+	"wind-blade": [96, 44, 8, 2, 16, 60, false, 0, 22],
+	"water-splash": [112, 80, 8, 3, 22, 70, false, 56, 66],
+	"tidal-wave": [96, 56, 8, 3, 20, 70, false, 48, 47],
+	"lightning-strike": [96, 128, 8, 3, 18, 80, false, 38, 118],
+	"thunderclap": [128, 112, 8, 2, 11, 60, false, 64, 72],
+	"shadow-burst": [112, 108, 8, 2, 14, 70, false, 56, 54],
+	"fireball-flight": [72, 32, 6, 1, 6, 70, true, 58, 16],
+	"holy-lance-flight": [72, 28, 8, 1, 8, 70, true, 64, 14],
+	"shadow-bolt-flight": [68, 32, 6, 1, 6, 70, true, 50, 16],
+	"water-bolt-flight": [56, 28, 6, 1, 6, 70, true, 40, 14],
+	"lightning-bolt-flight": [72, 32, 8, 2, 10, 60, true, 58, 16],
+	"thorn-shot-flight": [64, 28, 8, 1, 8, 70, true, 46, 14],
+	"arcane-bolt-flight": [68, 32, 8, 1, 8, 60, true, 50, 16],
+	"fire-cast": [64, 64, 8, 2, 15, 60, false, 32, 38],
+	"holy-cast": [64, 64, 8, 2, 16, 60, false, 32, 28],
+	"nature-cast": [64, 64, 8, 2, 13, 70, false, 32, 36],
+	"water-cast": [64, 64, 8, 2, 13, 70, false, 32, 28],
+	"lightning-cast": [64, 64, 8, 2, 15, 60, false, 32, 32],
+	"shadow-cast": [64, 64, 8, 2, 13, 70, false, 32, 36],
+	"arcane-cast": [64, 64, 8, 2, 13, 70, false, 32, 34],
+	"hit-spark": [64, 64, 8, 1, 8, 80, false, 32, 32],
+	"crit-hit": [96, 80, 8, 2, 11, 70, false, 48, 40],
+	"magic-hit": [48, 48, 8, 2, 14, 60, false, 24, 24],
+	"death-poof": [48, 48, 8, 2, 13, 70, false, 24, 28],
+	"burning-aura": [48, 64, 8, 2, 12, 75, true, 24, 54],
+	"slowed": [48, 56, 8, 2, 16, 80, true, 24, 50],
+	"haste": [72, 52, 8, 2, 16, 60, true, 48, 47],
+	"target-mark": [68, 68, 8, 2, 16, 60, true, 34, 34],
+	"stun-stars": [48, 32, 8, 2, 16, 75, true, 24, 16],
+	"blessed": [48, 64, 8, 2, 16, 80, true, 24, 58],
+	"frost-armor": [60, 64, 8, 2, 16, 75, true, 30, 60],
+	"angel-feathers": [56, 72, 8, 3, 21, 70, false, 28, 17],
+	"barrier-block": [40, 56, 8, 2, 16, 55, false, 20, 28],
+	"shield-bubble": [72, 88, 8, 2, 16, 75, true, 36, 84],
+	"lock-on-reticle": [48, 48, 8, 2, 12, 60, false, 24, 24],
+	"buff-arrow": [40, 48, 8, 2, 13, 60, false, 20, 42],
+	"holy-heal": [64, 96, 8, 3, 21, 80, false, 32, 86],
+	"heal-plus": [46, 48, 8, 2, 13, 70, false, 23, 38],
+	"level-up": [64, 96, 8, 3, 20, 70, false, 32, 88],
+	"poisoned": [64, 80, 8, 3, 18, 80, true, 32, 72],
+	"arrow-flight": [51, 15, 8, 1, 8, 60, true, 45, 7],
+	"arrow-impact": [64, 32, 8, 3, 17, 60, false, 50, 17],
+	"petal-gust": [96, 64, 8, 2, 15, 70, false, 48, 32],
 }
 
 @export var efeito := "water-sparkle":
@@ -95,6 +148,7 @@ func _montar() -> void:
 	_quadros = d[4]
 	_ms = float(d[5])
 	_laco = d[6]
+	offset = Vector2(d[0] * 0.5 - d[7], d[1] * 0.5 - d[8]) if d.size() >= 9 else Vector2.ZERO
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if luz:
 		var m := CanvasItemMaterial.new()

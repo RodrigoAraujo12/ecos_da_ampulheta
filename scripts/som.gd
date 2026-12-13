@@ -189,11 +189,12 @@ func efeito(nome: String, volume := 0.0, variar := 0.08) -> void:
 	p.play()
 
 
-## Som do impacto de uma magia de cada elemento (magia_fogo1, magia_agua2...).
+## Som do impacto de uma magia de cada elemento (magia_fogo, magia_raio...).
 ## Sem elemento (ou sem som para ele), não toca nada.
 const SOM_ELEMENTO := {
 	"Fogo": "magia_fogo", "Água": "magia_agua", "Vento": "magia_vento",
 	"Terra": "magia_terra", "Luz": "magia_luz", "Sombra": "magia_sombra",
+	"Raio": "magia_raio",
 }
 
 
@@ -214,10 +215,11 @@ func _carregar_musica(nome: String) -> AudioStream:
 func _carregar_efeito(nome: String) -> AudioStream:
 	if not _cache.has(nome):
 		var lista: Array = []
+		# <nome>.ogg sozinho vale mais que as variações numeradas (<nome>1, <nome>2...)
 		if ResourceLoader.exists(PASTA_SFX + nome + ".ogg"):
 			lista.append(load(PASTA_SFX + nome + ".ogg"))
 		var i := 1
-		while ResourceLoader.exists(PASTA_SFX + "%s%d.ogg" % [nome, i]):
+		while lista.is_empty() and ResourceLoader.exists(PASTA_SFX + "%s%d.ogg" % [nome, i]):
 			lista.append(load(PASTA_SFX + "%s%d.ogg" % [nome, i]))
 			i += 1
 		_cache[nome] = lista

@@ -407,12 +407,14 @@ func _usar_suporte(at: Combatente, tid: String, alvo: Combatente = null) -> void
 	var t: Dictionary = DadosBatalha.TECNICAS[tid]
 	at.pm -= int(t["pm"])
 	await _avisar("%s usa %s!" % [at.nome, t["nome"]], 0.6)
-	Som.efeito("cura")
-	EfeitoVisual.tocar_ou(_mundo, "fx_cura", "magic-holy-48", at.ponto_mira(), 120.0, Color("c8ffb0"))
+	Som.efeito("magia")
+	at.conjurar(at.ficha.get("elemento", ""))
 	await at.animar_tecnica(DadosBatalha.COR_ELEMENTO.get(at.ficha.get("elemento", ""), Color.WHITE))
 	match t.get("efeito", ""):
 		"analise":
 			if alvo:
+				Som.efeito("magia_raio", -10.0)
+				alvo.fx("lock-on-reticle", alvo.ponto_mira(), 3.0)
 				alvo.estados["analisado"] = int(t.get("turnos", 3)) + 1
 				alvo.numero("Analisado", Color("ffe14d"))
 				var dica: String = DadosBatalha.DICA_TRUQUE.get(alvo.ficha.get("truque", ""), "Nenhum truque especial.")
@@ -420,21 +422,31 @@ func _usar_suporte(at: Combatente, tid: String, alvo: Combatente = null) -> void
 						alvo.ficha.get("elemento", "nenhum"), dica], 3.0)
 		"corda":
 			if alvo:
+				Som.efeito("confirmar")
+				alvo.fx("buff-arrow", alvo.ponto_mira(), 3.0)
+				alvo.fx("haste", alvo.global_position, 2.4)
 				alvo.barra = minf(100.0, alvo.barra + 40.0)
 				alvo.numero("Corda!", Color("ffe14d"))
 				await _avisar("%s ganhou corda extra!" % alvo.nome, 0.9)
 		"juramento":
+			Som.efeito("bloqueio")
+			at.fx("barrier-block", at.ponto_mira(), 3.4)
 			at.estados["juramento"] = int(t.get("turnos", 2)) + 1
 			at.numero("Juramento", COR_DESTAQUE)
 			await _avisar("%s vai receber os golpes no lugar dos aliados." % at.nome, 1.0)
 		"pena":
+			Som.efeito("cura")
 			for h in herois.filter(func(x): return x.vivo):
+				h.fx("angel-feathers", h.ponto_mira() + Vector2(0, -40), 2.6)
+				h.fx("holy-heal", h.global_position, 2.2)
 				var v := mini(int(h.pv_max * 0.3), h.pv_max - h.pv)
 				h.pv += v
 				h.numero("+%d" % v, Color("9fffb0"))
 			await _avisar("Penas brancas caem sobre o grupo.", 0.9)
 		"muralha":
+			Som.efeito("magia_terra")
 			for h in herois.filter(func(x): return x.vivo):
+				h.fx("buff-arrow", h.ponto_mira(), 2.6)
 				h.estados["muralha"] = int(t.get("turnos", 3)) + (1 if h == at else 0)
 				h.numero("+Defesa", Color("9fffb0"))
 			await _avisar("O musgo cobre o grupo: +30% de Defesa.", 1.0)
@@ -514,7 +526,8 @@ func _menu_itens(c: Combatente) -> bool:
 		Jogo.itens[escolha] = int(Jogo.itens[escolha]) - 1
 	await _avisar("%s usa %s." % [c.nome, d["nome"]], 0.6)
 	Som.efeito("cura")
-	EfeitoVisual.tocar_ou(_mundo, "fx_cura", "magic-holy-48", h.ponto_mira(), 120.0)
+	h.fx("holy-heal", h.global_position, 2.2)
+	h.fx("heal-plus", h.ponto_mira() + Vector2(0, -30), 2.0)
 	if d.has("cura_pv"):
 		var v := mini(int(d["cura_pv"]), h.pv_max - h.pv)
 		h.pv += v
@@ -566,21 +579,12 @@ func _efeito_eco(at: Combatente, alvos: Array, elemento: String) -> void:
 			for a in alvos:
 				at.raio_de_luz(a.ponto_mira(), 60.0)
 				await get_tree().create_timer(0.12).timeout
-		"Fogo":
-			for volta in 2:
-				for a in alvos:
-					EfeitoVisual.tocar(_mundo, "explosion-fire-64-b" if volta else "explosion-fire-64-a",
-						a.ponto_mira() + Vector2(randf_range(-30, 30), randf_range(-20, 20)), 3.2)
-					Som.efeito("explosao", -6.0)
-					await get_tree().create_timer(0.1).timeout
-		"Terra":
-			for a in alvos:
-				EfeitoVisual.tocar(_mundo, "explosion-gold-48", a.ponto_mira() + Vector2(0, 30), 4.0)
-				EfeitoVisual.tocar(_mundo, "hit-spark-48", a.ponto_mira(), 3.0)
-				await get_tree().create_timer(0.1).timeout
 		_:
 			for a in alvos:
-				at.efeito_em(a.ponto_mira(), DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE), elemento)
+				at.efeito_em(a.ponto_mira(), DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE), elemento, true)
+				if elemento == "Fogo":
+					Som.efeito("explosao", -6.0)
+				await get_tree().create_timer(0.12).timeout
 	await get_tree().create_timer(0.35).timeout
 
 
@@ -615,12 +619,13 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 		await at.voltar()
 	else:
 		Som.efeito("magia")
+		at.conjurar(elemento)
 		await at.animar_tecnica(cor)
 		var visual: String = t.get("visual", "")
 		if t.get("eco", false):
 			await _efeito_eco(at, alvos, elemento)
 		else:
-			if visual == "raio":
+			if visual == "raio" and elemento != "Raio":   # o Raio já cai do céu no impacto
 				for a in alvos:
 					at.raio_de_luz(a.ponto_mira())
 				await get_tree().create_timer(0.15).timeout
@@ -643,7 +648,7 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 			var v := mini(int(h.pv_max * float(t["cura_grupo"])), h.pv_max - h.pv)
 			h.pv += v
 			h.numero("+%d" % v, Color("9fffb0"))
-			EfeitoVisual.tocar_ou(_mundo, "fx_cura", "magic-holy-48", h.ponto_mira(), 120.0)
+			h.fx("holy-heal", h.global_position, 2.2)
 		Som.efeito("cura")
 	_mult_combo = 1.0
 	if t.get("eco", false):
@@ -1042,6 +1047,9 @@ func _magia_do_inimigo(e: Combatente, alvo: Combatente) -> void:
 		e.sprite.frame = int(e.ficha["q_magia"])
 	await _avisar("%s usa %s!" % [e.nome, nome_magia], 0.5)
 	Som.efeito("magia")
+	e.conjurar(elemento)
+	await get_tree().create_timer(0.35).timeout
+	await e.efeito_em(alvo.ponto_mira(), DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE), elemento)
 	await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 10.0 + e.atributo("magia") * 0.5, elemento))
 	_pintar_campo(elemento)
 	e.sprite.frame = int(e.ficha.get("q_parado", 0))
@@ -1087,6 +1095,7 @@ func _turno_abade(e: Combatente, alvo: Combatente) -> void:
 			e.extra.erase("marcado")
 			m.estados.erase("marcado")
 			await _avisar("A HORA MARCADA chegou para %s!" % m.nome, 0.8)
+			e.conjurar("Sombra")
 			await e.animar_tecnica(DadosBatalha.COR_ELEMENTO["Sombra"])
 			await e.lancar(m.ponto_mira(), "Sombra", true)
 			e.efeito_em(m.ponto_mira(), DadosBatalha.COR_ELEMENTO["Sombra"], "Sombra")
@@ -1115,6 +1124,7 @@ func _turno_abade(e: Combatente, alvo: Combatente) -> void:
 		e.extra["marcado"] = alvo
 		e.extra["marca_turnos"] = 2
 		alvo.estados["marcado"] = 1
+		e.conjurar("Sombra")
 		await e.animar_tecnica(Color("c8a0ff"))
 		alvo.numero("Hora Marcada", Color("c8a0ff"), true)
 		await _avisar("O Abade marcou %s! Em 2 turnos dele, vem um golpe enorme.\nUse Areia > Adiantar em %s para desfazer a marca!" % [alvo.nome, alvo.nome], 3.0)
@@ -1122,13 +1132,16 @@ func _turno_abade(e: Combatente, alvo: Combatente) -> void:
 	# 4) Sombra (às vezes em todo o grupo)
 	if randf() < 0.35:
 		await _avisar("Abade Morrow: NOITE SEM PONTEIROS!", 0.6)
+		e.conjurar("Sombra")
 		await e.animar_tecnica(DadosBatalha.COR_ELEMENTO["Sombra"])
 		await Jogo.piscar(Color("5a3c8a"), 0.3)
 		for h in herois.filter(func(x): return x.vivo):
+			e.efeito_em(h.ponto_mira(), DadosBatalha.COR_ELEMENTO["Sombra"], "Sombra", true)
 			await _aplicar_resultado(e, h, _calcular_magico(e, h, 12.0, "Sombra"))
 		_pintar_campo("Sombra")
 		return
 	await _avisar("Abade Morrow lança Sombra!", 0.5)
+	e.conjurar("Sombra")
 	await e.animar_tecnica(DadosBatalha.COR_ELEMENTO["Sombra"])
 	await e.lancar(alvo.ponto_mira(), "Sombra")
 	e.efeito_em(alvo.ponto_mira(), DadosBatalha.COR_ELEMENTO["Sombra"], "Sombra")
@@ -1224,8 +1237,10 @@ func _turno_guardiao(e: Combatente, alvo: Combatente) -> void:
 	if contagem <= 1:
 		e.sprite.frame = int(e.ficha.get("q_magia", e.ficha["q_ataque"]))
 		await _avisar("VARREDURA DE SEGURANÇA!", 0.6)
+		e.conjurar("Raio")
 		await Jogo.piscar(Color("b070ff"), 0.3)
 		for h in herois.filter(func(x): return x.vivo):
+			e.efeito_em(h.ponto_mira(), DadosBatalha.COR_ELEMENTO["Raio"], "Raio", true)
 			var r := _calcular_magico(e, h, 19.0, "Raio")
 			await _aplicar_resultado(e, h, r)
 		_pintar_campo("Raio")
@@ -1235,6 +1250,7 @@ func _turno_guardiao(e: Combatente, alvo: Combatente) -> void:
 		if randf() < 0.4:
 			e.sprite.frame = int(e.ficha.get("q_magia", e.ficha["q_ataque"]))
 			await _avisar("O Guardião solta uma DESCARGA!", 0.5)
+			e.conjurar("Raio")
 			await e.lancar(alvo.ponto_mira(), "Raio")
 			e.efeito_em(alvo.ponto_mira(), DadosBatalha.COR_ELEMENTO["Raio"], "Raio")
 			await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 17.0, "Raio"))
@@ -1256,6 +1272,7 @@ func _turno_sentinela(e: Combatente, alvo: Combatente) -> void:
 		await _avisar("BADALADA!", 0.5)
 		await Jogo.piscar(Color("ffd85c"), 0.35)
 		for h in herois.filter(func(x): return x.vivo):
+			e.efeito_em(h.ponto_mira(), DadosBatalha.COR_ELEMENTO["Luz"], "Luz", true)
 			var r := _calcular_fisico(e, h, 1.5, "Luz")
 			r["errou"] = false
 			await _aplicar_resultado(e, h, r)
@@ -1266,6 +1283,7 @@ func _turno_sentinela(e: Combatente, alvo: Combatente) -> void:
 	else:
 		if randf() < 0.4:
 			await _avisar("A Sentinela dispara um RAIO DE LUZ!", 0.5)
+			e.conjurar("Luz")
 			await e.lancar(alvo.ponto_mira(), "Luz")
 			e.efeito_em(alvo.ponto_mira(), DadosBatalha.COR_ELEMENTO["Luz"], "Luz")
 			await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 16.0, "Luz"))
