@@ -135,64 +135,111 @@ const DICA_TRUQUE := {
 ## tipo "suporte": não escolhe alvo; efeito "juramento" (golpes de um alvo só vão para
 ##       quem usou) ou "muralha" (+30% Defesa no grupo). turnos = quanto dura.
 ## nivel: nível mínimo para aparecer no menu
+## recarga: depois de usar, quantos turnos do herói ela fica sem poder ser usada de novo
+##       (pedido do usuário, 13/12: para não ficar usando a mesma técnica toda hora)
 ## visual (magias): "projetil" (voa reto até o alvo), "arco" (vai em parábola, como granada),
 ##       "raio" (cai do céu); sem visual = explode no alvo. Ecos têm efeito grande próprio.
 const TECNICAS := {
-	"corte_de_corda": {"nome": "Corte de Corda", "pm": 2, "tipo": "fisico", "mult": 1.3,
+	"corte_de_corda": {"nome": "Corte de Corda", "pm": 2, "recarga": 1, "tipo": "fisico", "mult": 1.3,
 		"area": "unico", "elemento": "Luz", "atrasa": 15, "fx": [["holy-sword-fall", 3.2, "chao"]], "fx_troca": true,
 		"descricao": "Golpe de Luz que atrasa o alvo."},
-	"lampejo": {"nome": "Lampejo", "pm": 3, "tipo": "magico", "poder": 13, "nivel": 3,
+	"lampejo": {"nome": "Lampejo", "pm": 3, "recarga": 2, "tipo": "magico", "poder": 13, "nivel": 3,
 		"area": "unico", "elemento": "Luz", "visual": "raio",
 		"descricao": "Um raio de luz cai do céu sobre o alvo."},
-	"arpao_em_chamas": {"nome": "Arpão em Chamas", "pm": 3, "tipo": "magico", "poder": 14,
+	"arpao_em_chamas": {"nome": "Arpão em Chamas", "pm": 3, "recarga": 1, "tipo": "magico", "poder": 14,
 		"area": "linha", "elemento": "Fogo", "visual": "projetil", "fx": [["fire-pillar", 2.4, "chao"]],
 		"descricao": "Fogo no alvo e em quem estiver atrás dele."},
-	"granada_de_vapor": {"nome": "Granada de Vapor", "pm": 5, "tipo": "magico", "poder": 11,
+	"granada_de_vapor": {"nome": "Granada de Vapor", "pm": 5, "recarga": 2, "tipo": "magico", "poder": 11,
 		"area": "circulo", "elemento": "Fogo", "estado": "queimadura", "visual": "arco",
 		"fx": [["big-explosion", 3.2, "chao"], ["fire-nova", 3.4, "chao"]], "fx_troca": true, "som": "explosao",
 		"descricao": "Fogo em área e Queimadura."},
-	"golpe_de_raiz": {"nome": "Golpe de Raiz", "pm": 3, "tipo": "fisico", "mult": 1.2,
+	"golpe_de_raiz": {"nome": "Golpe de Raiz", "pm": 3, "recarga": 2, "tipo": "fisico", "mult": 1.2,
 		"area": "unico", "elemento": "Terra", "atrasa": 20, "fx": [["hammer-smash", 3.0, "meio"], ["ground-slam", 2.8, "chao"]],
 		"descricao": "Raízes prendem o alvo e atrasam a barra dele."},
-	"vendaval": {"nome": "Vendaval", "pm": 5, "tipo": "magico", "poder": 12, "area": "todos", "elemento": "Vento",
+	"vendaval": {"nome": "Vendaval", "pm": 5, "recarga": 2, "tipo": "magico", "poder": 12, "area": "todos", "elemento": "Vento",
 		"descricao": "Asas abertas: vento cortante em todos os inimigos."},
-	"pena_curativa": {"nome": "Pena Curativa", "pm": 6, "tipo": "suporte", "efeito": "pena",
+	"pena_curativa": {"nome": "Pena Curativa", "pm": 6, "recarga": 3, "tipo": "suporte", "efeito": "pena",
 		"descricao": "Penas brancas caem sobre o grupo: recupera 30% do PV de todos."},
-	"juramento": {"nome": "Juramento", "pm": 2, "tipo": "suporte", "efeito": "juramento", "turnos": 2,
+	"juramento": {"nome": "Juramento", "pm": 2, "recarga": 3, "tipo": "suporte", "efeito": "juramento", "turnos": 2,
 		"descricao": "Por 2 turnos, golpes de um alvo só nos aliados vão para o Tobias."},
-	"muralha_de_musgo": {"nome": "Muralha de Musgo", "pm": 5, "tipo": "suporte", "efeito": "muralha",
+	"muralha_de_musgo": {"nome": "Muralha de Musgo", "pm": 5, "recarga": 4, "tipo": "suporte", "efeito": "muralha",
 		"turnos": 3, "nivel": 6,
 		"descricao": "+30% de Defesa no grupo por 3 turnos."},
-	"analise": {"nome": "Análise", "pm": 1, "tipo": "suporte", "efeito": "analise", "alvo": "inimigo", "turnos": 3,
+	"analise": {"nome": "Análise", "pm": 1, "recarga": 2, "tipo": "suporte", "efeito": "analise", "alvo": "inimigo", "turnos": 3,
 		"descricao": "Mostra PV, elemento e truque de um inimigo. Ele leva +10% de dano por 3 turnos."},
-	"descarga": {"nome": "Descarga", "pm": 3, "tipo": "magico", "poder": 13,
+	"descarga": {"nome": "Descarga", "pm": 3, "recarga": 1, "tipo": "magico", "poder": 13,
 		"area": "unico", "elemento": "Raio", "visual": "projetil", "atrasa": 10,
 		"projetil": "plasma-bolt-flight", "fx": [["plasma-impact", 2.6, "meio"]], "fx_troca": true,
 		"descricao": "Raio do braço-canhão. Atrasa um pouco o alvo."},
-	"corda_extra": {"nome": "Corda Extra", "pm": 4, "tipo": "suporte", "efeito": "corda", "alvo": "aliado", "nivel": 7,
+	"corda_extra": {"nome": "Corda Extra", "pm": 4, "recarga": 3, "tipo": "suporte", "efeito": "corda", "alvo": "aliado", "nivel": 7,
 		"descricao": "Dá corda num aliado: a barra de tempo dele anda 40."},
 	# Técnicas de cristal (qualquer herói usa, se tiver o cristal equipado; ver CRISTAIS)
-	"brasa": {"nome": "Brasa", "pm": 3, "tipo": "magico", "poder": 11, "cristal": true,
+	"brasa": {"nome": "Brasa", "pm": 3, "recarga": 1, "tipo": "magico", "poder": 11, "cristal": true,
 		"area": "unico", "elemento": "Fogo", "visual": "projetil", "fx": [["fire-nova", 2.4, "chao"]],
 		"descricao": "Uma bola de fogo no alvo."},
-	"mare": {"nome": "Maré", "pm": 3, "tipo": "magico", "poder": 10, "cristal": true,
+	"mare": {"nome": "Maré", "pm": 3, "recarga": 1, "tipo": "magico", "poder": 10, "cristal": true,
 		"area": "unico", "elemento": "Água", "atrasa": 10, "fx": [["tidal-wave", 3.2, "chao"], ["water-bolt-impact", 2.4, "meio"]], "fx_troca": true,
 		"descricao": "Onda de água que atrasa um pouco o alvo."},
-	"brisa": {"nome": "Brisa Cortante", "pm": 3, "tipo": "magico", "poder": 9, "cristal": true,
+	"brisa": {"nome": "Brisa Cortante", "pm": 3, "recarga": 1, "tipo": "magico", "poder": 9, "cristal": true,
 		"area": "linha", "elemento": "Vento", "fx": [["sonic-boom", 2.6, "meio"]], "fx_troca": true,
 		"descricao": "Vento no alvo e em quem estiver atrás dele."},
-	"estilhaco": {"nome": "Estilhaço", "pm": 3, "tipo": "fisico", "mult": 1.25, "cristal": true,
+	"estilhaco": {"nome": "Estilhaço", "pm": 3, "recarga": 1, "tipo": "fisico", "mult": 1.25, "cristal": true,
 		"area": "unico", "elemento": "Terra", "fx": [["rock-shatter", 3.0, "meio"], ["shockwave-ring", 2.4, "chao"]], "fx_troca": true,
 		"descricao": "Golpe que arremessa lascas de pedra."},
-	"centelha": {"nome": "Centelha", "pm": 3, "tipo": "magico", "poder": 10, "cristal": true,
+	"centelha": {"nome": "Centelha", "pm": 3, "recarga": 1, "tipo": "magico", "poder": 10, "cristal": true,
 		"area": "unico", "elemento": "Luz", "visual": "raio",
 		"descricao": "Um fio de luz cai sobre o alvo."},
-	"faisca": {"nome": "Faísca", "pm": 3, "tipo": "magico", "poder": 10, "cristal": true,
+	"faisca": {"nome": "Faísca", "pm": 3, "recarga": 1, "tipo": "magico", "poder": 10, "cristal": true,
 		"area": "unico", "elemento": "Raio", "visual": "raio", "fx": [["lightning-whip", 2.6, "meio"]], "fx_troca": true,
 		"descricao": "Um estalo elétrico no alvo."},
-	"penumbra": {"nome": "Penumbra", "pm": 3, "tipo": "magico", "poder": 11, "cristal": true,
+	"penumbra": {"nome": "Penumbra", "pm": 3, "recarga": 1, "tipo": "magico", "poder": 11, "cristal": true,
 		"area": "unico", "elemento": "Sombra", "fx": [["hex-sigil", 3.0, "meio"]],
 		"descricao": "Sombra fria que envolve o alvo."},
+	# --- cristais RAROS (★★): mais dano, mais PM, mais recarga
+	"labareda": {"nome": "Labareda", "pm": 7, "recarga": 2, "tipo": "magico", "poder": 19, "cristal": true,
+		"area": "circulo", "elemento": "Fogo", "estado": "queimadura", "visual": "arco",
+		"fx": [["fire-pillar", 3.0, "chao"], ["fire-nova", 3.0, "chao"]], "fx_troca": true, "som": "explosao",
+		"descricao": "Coluna de fogo no alvo e em quem está perto. Pode queimar."},
+	"torrente": {"nome": "Torrente", "pm": 7, "recarga": 2, "tipo": "magico", "poder": 18, "cristal": true,
+		"area": "linha", "elemento": "Água", "atrasa": 20, "fx": [["tidal-wave", 3.8, "chao"], ["water-bolt-impact", 2.8, "meio"]], "fx_troca": true,
+		"descricao": "Correnteza no alvo e em quem está atrás. Atrasa a barra."},
+	"ciclone": {"nome": "Ciclone", "pm": 7, "recarga": 2, "tipo": "magico", "poder": 17, "cristal": true,
+		"area": "circulo", "elemento": "Vento", "fx": [["sonic-boom", 3.4, "meio"]], "fx_troca": true,
+		"descricao": "Um redemoinho corta o alvo e quem está perto."},
+	"avalanche": {"nome": "Avalanche", "pm": 7, "recarga": 2, "tipo": "fisico", "mult": 1.8, "cristal": true,
+		"area": "unico", "elemento": "Terra", "atrasa": 15, "fx": [["rock-shatter", 3.6, "meio"], ["ground-slam", 3.2, "chao"]], "fx_troca": true,
+		"descricao": "Golpe que derruba uma chuva de pedras. Atrasa a barra."},
+	"aurora": {"nome": "Aurora", "pm": 7, "recarga": 2, "tipo": "magico", "poder": 19, "cristal": true,
+		"area": "unico", "elemento": "Luz", "visual": "raio", "fx": [["holy-sword-fall", 3.4, "chao"]],
+		"descricao": "Uma lança de luz da manhã cai sobre o alvo."},
+	"trovao": {"nome": "Trovão", "pm": 7, "recarga": 2, "tipo": "magico", "poder": 18, "cristal": true,
+		"area": "circulo", "elemento": "Raio", "visual": "raio", "atrasa": 10, "fx": [["lightning-whip", 3.2, "meio"]], "fx_troca": true,
+		"descricao": "Trovão no alvo e em quem está perto. Atrasa um pouco."},
+	"eclipse": {"nome": "Eclipse", "pm": 7, "recarga": 2, "tipo": "magico", "poder": 19, "cristal": true,
+		"area": "unico", "elemento": "Sombra", "fx": [["hex-sigil", 3.8, "meio"]],
+		"descricao": "Um sol negro engole o alvo."},
+	# --- cristais ÉPICOS (★★★): os mais fortes, os mais caros
+	"erupcao": {"nome": "Erupção", "pm": 13, "recarga": 3, "tipo": "magico", "poder": 27, "cristal": true,
+		"area": "todos", "elemento": "Fogo", "estado": "queimadura", "fx": [["big-explosion", 3.6, "chao"], ["fire-pillar", 3.4, "chao"]], "fx_troca": true, "som": "explosao",
+		"descricao": "O chão explode em lava sob todos os inimigos. Pode queimar."},
+	"maelstrom": {"nome": "Redemoinho Abissal", "pm": 13, "recarga": 3, "tipo": "magico", "poder": 26, "cristal": true,
+		"area": "todos", "elemento": "Água", "atrasa": 25, "fx": [["tidal-wave", 4.2, "chao"]], "fx_troca": true,
+		"descricao": "Um redemoinho engole todos os inimigos e atrasa a barra deles."},
+	"tufao": {"nome": "Tufão", "pm": 13, "recarga": 3, "tipo": "magico", "poder": 26, "cristal": true,
+		"area": "todos", "elemento": "Vento", "fx": [["sonic-boom", 4.0, "meio"]], "fx_troca": true,
+		"descricao": "Ventania que arrasta todos os inimigos."},
+	"terremoto": {"nome": "Terremoto", "pm": 13, "recarga": 3, "tipo": "fisico", "mult": 1.6, "cristal": true,
+		"area": "todos", "elemento": "Terra", "atrasa": 20, "fx": [["ground-slam", 3.8, "chao"], ["shockwave-ring", 3.4, "chao"]], "fx_troca": true,
+		"descricao": "A terra se abre debaixo de todos os inimigos."},
+	"sol_nascente": {"nome": "Sol Nascente", "pm": 13, "recarga": 3, "tipo": "magico", "poder": 27, "cristal": true,
+		"area": "todos", "elemento": "Luz", "visual": "raio",
+		"descricao": "A luz do amanhecer cai sobre todos os inimigos."},
+	"furia_do_trovao": {"nome": "Fúria do Trovão", "pm": 13, "recarga": 3, "tipo": "magico", "poder": 26, "cristal": true,
+		"area": "todos", "elemento": "Raio", "visual": "raio", "atrasa": 15, "fx": [["lightning-whip", 3.4, "meio"]], "fx_troca": true,
+		"descricao": "Raios em todos os inimigos. Atrasa a barra deles."},
+	"abismo": {"nome": "Abismo", "pm": 13, "recarga": 3, "tipo": "magico", "poder": 27, "cristal": true,
+		"area": "todos", "elemento": "Sombra", "fx": [["hex-sigil", 4.0, "meio"]],
+		"descricao": "A sombra abre um poço sob todos os inimigos."},
 	# Ecos (custam 0 PM, só aparecem com o campo todo do elemento do herói)
 	"meio_dia_eterno": {"nome": "ECO: Meio-dia Eterno", "pm": 0, "tipo": "magico", "poder": 26,
 		"area": "todos", "elemento": "Luz", "areia": 100, "eco": true,
@@ -262,7 +309,7 @@ const INIMIGOS := {
 		"nome": "Guardião do Domo", "elemento": "Raio", "chefe": true,
 		"pv": 540, "pm": 0, "forca": 14, "magia": 12, "defesa": 14, "resistencia": 10,
 		"velocidade": 9, "sorte": 4, "arma": 6, "precisao": 95, "evasao": 0,
-		"xp": 190, "ouro": 150, "pt": 14, "itens": {"eter": 1.0, "tonico": 1.0, "placa_de_arquivo": 1.0, "cristal_faisca": 1.0}, "truque": "guardiao",
+		"xp": 190, "ouro": 150, "pt": 14, "itens": {"eter": 1.0, "tonico": 1.0, "placa_de_arquivo": 1.0, "cristal_trovao": 1.0}, "truque": "guardiao",
 		"folha": "res://assets/monstros/guardiao_domo_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 2.8, "mecanico": true,
 	},
@@ -313,7 +360,7 @@ const INIMIGOS := {
 		"nome": "Rainha Hoela", "elemento": "Vento", "chefe": true,
 		"pv": 580, "pm": 0, "forca": 14, "magia": 15, "defesa": 10, "resistencia": 12,
 		"velocidade": 12, "sorte": 6, "arma": 6, "precisao": 96, "evasao": 8,
-		"xp": 190, "ouro": 0, "pt": 14, "itens": {"pena_da_rainha": 1.0}, "truque": "voo",
+		"xp": 190, "ouro": 0, "pt": 14, "itens": {"pena_da_rainha": 1.0, "cristal_ciclone": 1.0}, "truque": "voo",
 		"folha": "res://assets/monstros/hoela_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_pousada": 3, "escala": 2.2,
 	},
@@ -321,7 +368,7 @@ const INIMIGOS := {
 		"nome": "Abade Morrow", "elemento": "Sombra", "chefe": true,
 		"pv": 490, "pm": 0, "forca": 11, "magia": 16, "defesa": 10, "resistencia": 13,
 		"velocidade": 11, "sorte": 5, "arma": 5, "precisao": 95, "evasao": 4,
-		"xp": 220, "ouro": 150, "pt": 16, "itens": {"rosario_partido": 1.0, "eter": 1.0}, "truque": "olho",
+		"xp": 220, "ouro": 150, "pt": 16, "itens": {"rosario_partido": 1.0, "eter": 1.0, "cristal_eclipse": 1.0, "areia_viva": 1.0}, "truque": "olho",
 		"folha": "res://assets/monstros/abade_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
 	},
@@ -363,7 +410,7 @@ const INIMIGOS := {
 		"nome": "Pêndulo Colossal", "elemento": "Terra", "chefe": true,
 		"pv": 410, "pm": 0, "forca": 11, "magia": 7, "defesa": 14, "resistencia": 10,
 		"velocidade": 7, "sorte": 3, "arma": 5, "precisao": 95, "evasao": 0,
-		"xp": 60, "ouro": 40, "pt": 6, "itens": {"tonico": 1.0, "pingente_de_areia": 1.0, "peso_de_chumbo": 1.0, "cristal_estilhaco": 1.0}, "truque": "varredura",
+		"xp": 60, "ouro": 40, "pt": 6, "itens": {"tonico": 1.0, "pingente_de_areia": 1.0, "peso_de_chumbo": 1.0, "cristal_avalanche": 1.0}, "truque": "varredura",
 		"folha": "res://assets/monstros/pendulo_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_destruido": 3, "escala": 1.5,
 	},
@@ -371,7 +418,7 @@ const INIMIGOS := {
 		"nome": "Abade Morrow", "elemento": "Sombra", "chefe": true,
 		"pv": 370, "pm": 0, "forca": 9, "magia": 14, "defesa": 9, "resistencia": 12,
 		"velocidade": 10, "sorte": 5, "arma": 4, "precisao": 95, "evasao": 4,
-		"xp": 150, "ouro": 120, "pt": 12, "itens": {"eter": 1.0, "tonico": 1.0, "elmo_de_bronze": 1.0, "rosario_de_engrenagens": 1.0, "cristal_brasa": 1.0}, "truque": "hora_marcada",
+		"xp": 150, "ouro": 120, "pt": 12, "itens": {"eter": 1.0, "tonico": 1.0, "elmo_de_bronze": 1.0, "rosario_de_engrenagens": 1.0, "cristal_labareda": 1.0, "areia_viva": 1.0}, "truque": "hora_marcada",
 		"folha": "res://assets/monstros/abade_batalha.png", "quadros": 4,
 		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_magia": 3, "escala": 1.6,
 	},
@@ -380,7 +427,10 @@ const INIMIGOS := {
 # ------------------------------------------------------------------ itens
 const ITENS := {
 	"tonico": {"nome": "Tônico", "cura_pv": 60, "descricao": "Cura 60 PV."},
+	"tonico_forte": {"nome": "Tônico Forte", "cura_pv": 160, "descricao": "Cura 160 PV."},
 	"eter": {"nome": "Éter", "cura_pm": 20, "descricao": "Recupera 20 PM."},
+	"elixir": {"nome": "Elixir", "cura_pv": 999, "cura_pm": 999, "descricao": "PV e PM cheios."},
+	"areia_viva": {"nome": "Areia Viva", "reviver": 0.3, "descricao": "Só na luta: levanta um aliado caído com 30% do PV."},
 }
 ## Itens-chave (não aparecem no menu de batalha)
 const ITENS_CHAVE := {
@@ -435,6 +485,33 @@ const EQUIPAMENTOS := {
 		"bonus": {"evasao": 5}, "descricao": "Pena branca da Rainha Hoela, leve como o vento. Evasão +5."},
 	"rosario_partido": {"nome": "Rosário Partido", "parte": "acessorio", "quem": [],
 		"bonus": {"resistencia": 3}, "descricao": "O rosário de engrenagens do Abade, rachado ao meio. Resistência +3."},
+	# --- da loja e da forja (13/12)
+	"chave_reforcada": {"nome": "Chave Reforçada", "parte": "arma", "quem": ["ren"],
+		"bonus": {"arma": 6}, "descricao": "A chave de corda com dentes de engrenagem. Ataque +6."},
+	"chave_do_ponteiro": {"nome": "Chave do Ponteiro", "parte": "arma", "quem": ["ren"],
+		"bonus": {"arma": 10, "velocidade": 1}, "descricao": "Feita com o contrapeso do Pêndulo. Ataque +10, Veloc. +1."},
+	"arpao_farpado": {"nome": "Arpão Farpado", "parte": "arma", "quem": ["lara"],
+		"bonus": {"arma": 5, "magia": 1}, "descricao": "Ponta de presa de javali. Ataque +5, Magia +1."},
+	"arpao_de_brasa": {"nome": "Arpão de Brasa", "parte": "arma", "quem": ["lara"],
+		"bonus": {"arma": 8, "magia": 3}, "descricao": "A ponta fica sempre em brasa. Ataque +8, Magia +3."},
+	"montante_de_raiz": {"nome": "Montante de Raiz", "parte": "arma", "quem": ["tobias"],
+		"bonus": {"arma": 7, "defesa": 1}, "descricao": "Raízes vivas seguram a lâmina. Ataque +7, Defesa +1."},
+	"canhao_k8": {"nome": "Canhão K-8", "parte": "arma", "quem": ["kiro"],
+		"bonus": {"arma": 6, "magia": 3}, "descricao": "Placas de arquivo no braço-canhão. Ataque +6, Magia +3."},
+	"cota_de_escamas": {"nome": "Cota de Escamas", "parte": "armadura", "quem": ["ren", "lara", "kiro"],
+		"bonus": {"defesa": 4, "resistencia": 1}, "descricao": "Cascas de caranguejo costuradas em couro. Defesa +4, Resist. +1."},
+	"manto_de_penas": {"nome": "Manto de Penas", "parte": "armadura", "quem": ["ren", "lara"],
+		"bonus": {"defesa": 2, "resistencia": 2, "evasao": 4}, "descricao": "Leve como um batedor Vaerin. Defesa +2, Resist. +2, Evasão +4."},
+	"placas_de_oco": {"nome": "Placas de Oco", "parte": "armadura", "quem": ["tobias"],
+		"bonus": {"defesa": 6}, "descricao": "Armadura dos Cavaleiros Ocos, limpa e rebitada. Defesa +6."},
+	"elmo_de_vitral": {"nome": "Elmo de Vitral", "parte": "capacete", "quem": [],
+		"bonus": {"defesa": 2, "resistencia": 3}, "descricao": "Vidro colorido sobre pedra. Defesa +2, Resist. +3."},
+	"tiara_de_gelo": {"nome": "Tiara de Gelo", "parte": "capacete", "quem": [],
+		"bonus": {"resistencia": 3, "magia": 2}, "descricao": "Gotas que pararam no ar, em volta da testa. Resist. +3, Magia +2."},
+	"anel_de_osso": {"nome": "Anel de Osso", "parte": "acessorio", "quem": [],
+		"bonus": {"forca": 1, "sorte": 4}, "descricao": "Dizem que dá sorte. Força +1, Sorte +4."},
+	"amuleto_sombrio": {"nome": "Amuleto Sombrio", "parte": "acessorio", "quem": [],
+		"bonus": {"magia": 2, "resistencia": 2}, "descricao": "Retalhos dos Encapuzados trançados. Magia +2, Resist. +2."},
 }
 
 # ------------------------------------------------------------------ cristais
@@ -442,15 +519,50 @@ const EQUIPAMENTOS := {
 ## a quem o equipar (menu da tecla I > Cristais). Caem de monstros e de baús (depois, lojas).
 ## Ficam na bolsa como os outros itens; equipado, sai da bolsa (como o equipamento).
 ## O nível do herói define quantos ele pode equipar: ver vagas_cristal().
+## Raridade (pedido do usuário, 13/12): quanto mais raro, mais dano, mais PM e mais recarga.
+## Comum ★ (3 PM), Raro ★★ (7 PM), Épico ★★★ (13 PM). Os raros e épicos caem de chefes,
+## custam caro na loja ou saem da forja juntando 3 cristais do mesmo elemento (ver FUSAO).
 const CRISTAIS := {
-	"cristal_brasa": {"nome": "Cristal de Brasa", "tecnica": "brasa"},
-	"cristal_mare": {"nome": "Cristal de Maré", "tecnica": "mare"},
-	"cristal_brisa": {"nome": "Cristal de Brisa", "tecnica": "brisa"},
-	"cristal_estilhaco": {"nome": "Cristal de Estilhaço", "tecnica": "estilhaco"},
-	"cristal_centelha": {"nome": "Cristal de Centelha", "tecnica": "centelha"},
-	"cristal_penumbra": {"nome": "Cristal de Penumbra", "tecnica": "penumbra"},
-	"cristal_faisca": {"nome": "Cristal de Faísca", "tecnica": "faisca"},
+	# comuns
+	"cristal_brasa": {"nome": "Cristal de Brasa", "tecnica": "brasa", "raridade": "comum"},
+	"cristal_mare": {"nome": "Cristal de Maré", "tecnica": "mare", "raridade": "comum"},
+	"cristal_brisa": {"nome": "Cristal de Brisa", "tecnica": "brisa", "raridade": "comum"},
+	"cristal_estilhaco": {"nome": "Cristal de Estilhaço", "tecnica": "estilhaco", "raridade": "comum"},
+	"cristal_centelha": {"nome": "Cristal de Centelha", "tecnica": "centelha", "raridade": "comum"},
+	"cristal_penumbra": {"nome": "Cristal de Penumbra", "tecnica": "penumbra", "raridade": "comum"},
+	"cristal_faisca": {"nome": "Cristal de Faísca", "tecnica": "faisca", "raridade": "comum"},
+	# raros
+	"cristal_labareda": {"nome": "Cristal de Labareda", "tecnica": "labareda", "raridade": "raro"},
+	"cristal_torrente": {"nome": "Cristal de Torrente", "tecnica": "torrente", "raridade": "raro"},
+	"cristal_ciclone": {"nome": "Cristal de Ciclone", "tecnica": "ciclone", "raridade": "raro"},
+	"cristal_avalanche": {"nome": "Cristal de Avalanche", "tecnica": "avalanche", "raridade": "raro"},
+	"cristal_aurora": {"nome": "Cristal de Aurora", "tecnica": "aurora", "raridade": "raro"},
+	"cristal_trovao": {"nome": "Cristal de Trovão", "tecnica": "trovao", "raridade": "raro"},
+	"cristal_eclipse": {"nome": "Cristal de Eclipse", "tecnica": "eclipse", "raridade": "raro"},
+	# épicos
+	"cristal_erupcao": {"nome": "Cristal de Erupção", "tecnica": "erupcao", "raridade": "epico"},
+	"cristal_maelstrom": {"nome": "Cristal Abissal", "tecnica": "maelstrom", "raridade": "epico"},
+	"cristal_tufao": {"nome": "Cristal de Tufão", "tecnica": "tufao", "raridade": "epico"},
+	"cristal_terremoto": {"nome": "Cristal de Terremoto", "tecnica": "terremoto", "raridade": "epico"},
+	"cristal_sol": {"nome": "Cristal do Sol Nascente", "tecnica": "sol_nascente", "raridade": "epico"},
+	"cristal_furia": {"nome": "Cristal da Fúria", "tecnica": "furia_do_trovao", "raridade": "epico"},
+	"cristal_abismo": {"nome": "Cristal do Abismo", "tecnica": "abismo", "raridade": "epico"},
 }
+const RARIDADE := {
+	"comum": {"nome": "Comum", "estrelas": "★", "cor": Color("d8dcf0")},
+	"raro": {"nome": "Raro", "estrelas": "★★", "cor": Color("6fb6ff")},
+	"epico": {"nome": "Épico", "estrelas": "★★★", "cor": Color("d08cff")},
+}
+## Forja: 3 cristais do mesmo elemento + ouro viram 1 da raridade seguinte.
+const FUSAO := {
+	"cristal_brasa": "cristal_labareda", "cristal_mare": "cristal_torrente", "cristal_brisa": "cristal_ciclone",
+	"cristal_estilhaco": "cristal_avalanche", "cristal_centelha": "cristal_aurora", "cristal_faisca": "cristal_trovao",
+	"cristal_penumbra": "cristal_eclipse",
+	"cristal_labareda": "cristal_erupcao", "cristal_torrente": "cristal_maelstrom", "cristal_ciclone": "cristal_tufao",
+	"cristal_avalanche": "cristal_terremoto", "cristal_aurora": "cristal_sol", "cristal_trovao": "cristal_furia",
+	"cristal_eclipse": "cristal_abismo",
+}
+const OURO_FUSAO := {"raro": 120, "epico": 400}
 ## Bônus de combo: técnica do mesmo elemento da última técnica de OUTRO aliado.
 const BONUS_COMBO := 0.15
 
@@ -462,7 +574,86 @@ static func vagas_cristal(nivel: int) -> int:
 
 static func descricao_cristal(id: String) -> String:
 	var tec: Dictionary = TECNICAS[CRISTAIS[id]["tecnica"]]
-	return "%s (%s, %d PM): %s" % [tec["nome"], tec.get("elemento", ""), int(tec["pm"]), tec["descricao"]]
+	var rar: Dictionary = RARIDADE[CRISTAIS[id].get("raridade", "comum")]
+	return "%s %s. %s (%s, %d PM, recarga %d): %s" % [rar["estrelas"], rar["nome"], tec["nome"],
+		tec.get("elemento", ""), int(tec["pm"]), int(tec.get("recarga", 0)), tec["descricao"]]
+
+
+## Nome do cristal com as estrelas da raridade (ex.: "Cristal de Labareda ★★").
+static func nome_cristal(id: String) -> String:
+	return "%s %s" % [CRISTAIS[id]["nome"], RARIDADE[CRISTAIS[id].get("raridade", "comum")]["estrelas"]]
+
+
+static func cor_raridade(id: String) -> Color:
+	return RARIDADE[CRISTAIS[id].get("raridade", "comum")]["cor"] if CRISTAIS.has(id) else Color.WHITE
+
+
+# ------------------------------------------------------------------ lojas e ferreiros
+## Pedido do usuário (13/12): gastar o ouro do jogo em lojas e ferreiros.
+## Preço de compra de cada coisa. Vender devolve metade (os materiais valem o que diz VALOR_MATERIAL).
+const PRECOS := {
+	"tonico": 25, "tonico_forte": 90, "eter": 60, "elixir": 400, "areia_viva": 120,
+	# equipamento
+	"jaqueta_de_lona": 90, "colete_de_oficina": 110, "oculos_de_aviador": 220, "luvas_de_couro": 180,
+	"elmo_de_bronze": 260, "pingente_de_areia": 380, "cota_de_escamas": 320, "chave_reforcada": 300,
+	"arpao_farpado": 280, "montante_de_raiz": 320, "canhao_k8": 340, "elmo_de_vitral": 360,
+	"tiara_de_gelo": 380, "anel_de_osso": 260, "amuleto_sombrio": 300, "manto_de_penas": 340,
+	"placas_de_oco": 380, "chave_do_ponteiro": 700, "arpao_de_brasa": 640,
+	# cristais: comum 180, raro 750, épico 2200
+}
+const PRECO_CRISTAL := {"comum": 180, "raro": 750, "epico": 2200}
+const VALOR_MATERIAL := 12
+
+## Cada loja: nome, quem atende, o que vende e se forja. Os NPCs com npc_loja.gd dizem a loja.
+const LOJAS := {
+	"mercado_praca": {"nome": "Mercado da Praça", "vende": ["tonico", "tonico_forte", "eter", "areia_viva",
+		"cristal_brasa", "cristal_mare", "cristal_brisa", "cristal_centelha", "cristal_labareda"], "forja": false},
+	"forja_praca": {"nome": "Forja do Velho Brás", "vende": ["jaqueta_de_lona", "colete_de_oficina",
+		"oculos_de_aviador", "luvas_de_couro", "cota_de_escamas", "chave_reforcada", "arpao_farpado"], "forja": true},
+	"forja_coroas": {"nome": "Ferraria das Coroas", "vende": ["tonico", "eter", "areia_viva", "elmo_de_bronze",
+		"montante_de_raiz", "placas_de_oco", "cota_de_escamas", "cristal_estilhaco", "cristal_penumbra",
+		"cristal_avalanche"], "forja": true},
+}
+
+## Forja: equipamento feito com materiais dos monstros + ouro.
+const RECEITAS := {
+	"chave_reforcada": {"materiais": {"engrenagem_miuda": 2, "casca_de_caranguejo": 1}, "ouro": 80},
+	"chave_do_ponteiro": {"materiais": {"peso_de_chumbo": 1, "engrenagem_miuda": 3, "nucleo_de_bronze": 1}, "ouro": 250},
+	"arpao_farpado": {"materiais": {"presa_de_javali": 2, "pena_de_gaivota": 1}, "ouro": 80},
+	"arpao_de_brasa": {"materiais": {"presa_de_javali": 2, "caco_de_vitral": 2, "retalho_sombrio": 2}, "ouro": 240},
+	"montante_de_raiz": {"materiais": {"presa_de_javali": 2, "placa_enferrujada": 2}, "ouro": 100},
+	"canhao_k8": {"materiais": {"placa_de_arquivo": 2, "caco_de_gelo": 2}, "ouro": 120},
+	"cota_de_escamas": {"materiais": {"casca_de_caranguejo": 3}, "ouro": 70},
+	"manto_de_penas": {"materiais": {"pena_de_coruja": 3, "pena_de_gaivota": 2}, "ouro": 90},
+	"placas_de_oco": {"materiais": {"placa_enferrujada": 4}, "ouro": 110},
+	"elmo_de_vitral": {"materiais": {"caco_de_vitral": 3, "lasca_de_pedra": 2}, "ouro": 100},
+	"tiara_de_gelo": {"materiais": {"gota_cristalizada": 2, "caco_de_gelo": 1}, "ouro": 110},
+	"anel_de_osso": {"materiais": {"osso_pequeno": 3, "asa_de_morcego": 2}, "ouro": 60},
+	"amuleto_sombrio": {"materiais": {"retalho_sombrio": 4}, "ouro": 90},
+}
+
+
+static func preco(id: String) -> int:
+	if CRISTAIS.has(id):
+		return int(PRECO_CRISTAL[CRISTAIS[id].get("raridade", "comum")])
+	return int(PRECOS.get(id, 0))
+
+
+## Quanto a loja paga: metade do preço; material vale VALOR_MATERIAL (os de chefe, 5x).
+static func preco_venda(id: String) -> int:
+	if MATERIAIS.has(id):
+		return VALOR_MATERIAL * (5 if id in ["nucleo_de_bronze", "peso_de_chumbo", "rosario_de_engrenagens"] else 1)
+	return preco(id) / 2
+
+
+## Descrição de qualquer coisa do inventário (para lojas e menus).
+static func descricao_item(id: String) -> String:
+	if CRISTAIS.has(id):
+		return descricao_cristal(id)
+	for tabela in [ITENS, EQUIPAMENTOS, MATERIAIS, ITENS_CHAVE]:
+		if tabela.has(id):
+			return String(tabela[id].get("descricao", ""))
+	return ""
 
 
 # ------------------------------------------------------------------ materiais
@@ -492,7 +683,9 @@ const MATERIAIS := {
 
 ## Nome de qualquer coisa do inventário (consumível, equipamento, material ou item-chave).
 static func nome_item(id: String) -> String:
-	for tabela in [ITENS, EQUIPAMENTOS, CRISTAIS, MATERIAIS, ITENS_CHAVE]:
+	if CRISTAIS.has(id):
+		return nome_cristal(id)
+	for tabela in [ITENS, EQUIPAMENTOS, MATERIAIS, ITENS_CHAVE]:
 		if tabela.has(id):
 			return tabela[id]["nome"]
 	return id
@@ -517,6 +710,21 @@ const AREIA_MAX := 300        # 3 cargas de 100
 const AREIA_POR_ACERTO := 8
 const AREIA_FRAQUEZA := 15
 const AREIA_CRITICO := 10
+
+# ------------------------------------------------------------------ chefes (13/12: mais difíceis)
+## Todo chefe entra com mais PV e bate mais forte do que a ficha diz.
+const CHEFE_MULT_PV := 1.4
+const CHEFE_MULT_DANO := 1.2
+## Abaixo desta fração do PV o chefe entra em FÚRIA: mais rápido e mais forte até o fim da luta.
+const CHEFE_FURIA_PV := 0.5
+const CHEFE_FURIA_VELOCIDADE := 1.3
+const CHEFE_FURIA_DANO := 1.15
+
+# ------------------------------------------------------------------ grupo
+## Pedido do usuário (13/12): no máximo 3 heróis lutam (o Ren e mais 2). Os outros ficam na
+## reserva (menu da tecla I > Grupo) e ganham esta fração da experiência de cada luta.
+const MAX_GRUPO := 3
+const XP_RESERVA := 0.5
 
 
 ## XP para passar do nível n para o n+1.

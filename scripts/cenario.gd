@@ -19,9 +19,10 @@ const EQUIPE := [
 ]
 
 
-## true se quem entra com esta flag está na equipe agora (ver Jogo.na_equipe).
+## true se quem entra com esta flag está no grupo ativo agora (até 3, ver Jogo.equipe_ativa).
+## Quem está na reserva não segue o Ren pelo mapa.
 static func _membro_ativo(flag: String) -> bool:
-	return Jogo.na_equipe(flag.trim_suffix("_na_equipe"))
+	return Jogo.equipe_ativa().has(flag.trim_suffix("_na_equipe"))
 
 @export var nome_cenario := ""
 @export var zoom_camera := 1.0
@@ -99,6 +100,19 @@ func _criar_equipe(posicao: Vector2) -> void:
 		if _membro_ativo(membro[0]):
 			_novo_seguidor(membro[1], posicao, fila)
 			fila += 1
+
+
+## Depois de trocar o grupo (menu > Grupo): tira quem foi para a reserva e cria quem entrou.
+func refazer_equipe() -> void:
+	var jogador := get_tree().get_first_node_in_group("jogador") as Node2D
+	if jogador == null:
+		return
+	for s in get_tree().get_nodes_in_group("equipe"):
+		s.remove_from_group("equipe")
+		s.queue_free()
+	_criar_equipe(jogador.global_position)
+	if jogador.has_method("reiniciar_rastro"):
+		jogador.reiniciar_rastro()
 
 
 ## Chamado quando alguém entra para a equipe no meio do cenário.

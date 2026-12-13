@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scripts/bandeira_vento.gd" id="51_bandeira"]
 [ext_resource type="Script" path="res://scripts/fumaca_viva.gd" id="52_fumaca"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/coroas_mare_alta_navio_frente.png" id="51_navio"]
+[ext_resource type="Script" path="res://scripts/npc_loja.gd" id="62_loja"]
 
 [sub_resource type="RectangleShape2D" id="Ret_PortaoOeste"]
 size = Vector2(162, 60.8)
@@ -110,8 +111,11 @@ Iara: (baixinho) Mesmo manto do Encapuzado. Mesmo símbolo."
 
 [node name="Ferreiro" parent="Mundo" unique_id=16526227 instance=ExtResource("8_ferreiro")]
 position = Vector2(1390, 860)
+script = ExtResource("62_loja")
+loja = "forja_coroas"
 roteiro = "Ferreiro: Esse relógio aí na torre? Vai levar mais um século para ficar pronto, do jeito que anda.
-Ren: (sorrindo) Uns trezentos anos, eu diria."
+Ren: (sorrindo) Uns trezentos anos, eu diria.
+Ferreiro: Mas aço eu tenho de sobra, com essa guerra. Traga sucata dos Ocos que eu faço armadura."
 
 [node name="Frente" type="Node2D" parent="." unique_id=792362402]
 z_index = 10

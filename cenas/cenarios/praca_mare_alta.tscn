@@ -28,6 +28,9 @@
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 [ext_resource type="Script" uid="uid://ckjhfkdpvfu5x" path="res://scripts/fumaca_viva.gd" id="52_fumaca"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/praca_mare_alta_navio_frente.png" id="51_navio"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/camponesa.tscn" id="60_mercadora"]
+[ext_resource type="PackedScene" path="res://cenas/personagens/ferreiro.tscn" id="61_ferreiro"]
+[ext_resource type="Script" path="res://scripts/npc_loja.gd" id="62_loja"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(81, 202.5)
@@ -128,6 +131,22 @@ raio = 170.0
 position = Vector2(1640, 1040)
 raio = 110.0
 velocidade = -1.1
+
+[node name="Mercadora" parent="Mundo" instance=ExtResource("60_mercadora")]
+position = Vector2(1195, 905)
+script = ExtResource("62_loja")
+nome = "Mercadora Dalva"
+roteiro = "Dalva: Tônicos, Éter, Areia Viva... e cristais que chegam pelo porto! Dá uma olhada."
+loja = "mercado_praca"
+aparece_com_flag = "prologo_luta_praca"
+
+[node name="FerreiroBras" parent="Mundo" instance=ExtResource("61_ferreiro")]
+position = Vector2(1600, 935)
+script = ExtResource("62_loja")
+nome = "Velho Brás"
+roteiro = "Velho Brás: Traga as sobras dos monstros (penas, cascas, engrenagens) que eu forjo coisa boa. Três cristais iguais eu fundo num mais raro."
+loja = "forja_praca"
+aparece_com_flag = "prologo_luta_praca"
 
 [node name="Profundidade" type="Node2D" parent="Mundo" unique_id=1492308114]
 y_sort_enabled = true

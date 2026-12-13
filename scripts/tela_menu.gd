@@ -29,6 +29,7 @@ const COMANDOS := [
 	{"id": "equip", "texto": "Equipamento", "dica": "Trocar arma, armadura, capacete e acessório."},
 	{"id": "cristais", "texto": "Cristais", "dica": "Equipar cristais de técnica. O nível define quantos cabem."},
 	{"id": "status", "texto": "Status", "dica": "Atributos, experiência e técnicas."},
+	{"id": "grupo", "texto": "Grupo", "dica": "Escolher quem luta ao lado do Ren (no máximo 3 no grupo). Quem fica na reserva ganha metade da experiência."},
 	{"id": "chave", "texto": "Itens-chave", "dica": "Objetos importantes da história."},
 	{"id": "config", "texto": "Configurações", "dica": "Volume, brilho, tela cheia e teclas (F1)."},
 	{"id": "fechar", "texto": "Fechar", "dica": "Voltar ao jogo (I ou X também fecham)."},
@@ -53,6 +54,7 @@ var _quadro := 0
 
 var _cartoes: Array = []         # {painel, nome, nivel, pv, pv_txt, pm, pm_txt}
 var _arte: TextureRect
+var _esquerda: VBoxContainer
 var _arte_nome: Label
 var _arte_info: Label
 var _direita: VBoxContainer
@@ -67,7 +69,7 @@ var _aviso: Label
 func _ready() -> void:
 	layer = 105
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_equipe = Jogo.grupo_em_batalha()
+	_equipe = _quem_mostrar()
 	_quadro = Engine.get_process_frames()
 	Som.efeito("cursor", -4.0, 0.0)
 	_montar()
@@ -148,6 +150,8 @@ func _confirmar() -> void:
 					_ir("equip", 0)
 				"cristais":
 					_ir("cristais", 0)
+				"grupo":
+					await _abrir_grupo()
 				_:
 					_ir(id, 0)
 		"itens":
@@ -217,6 +221,36 @@ func _fechar() -> void:
 
 # ======================================================================= regras
 
+## O grupo ativo primeiro (até 3) e depois a reserva: todos podem trocar equipamento e cristais.
+func _quem_mostrar() -> Array:
+	return Jogo.equipe_ativa() + Jogo.reserva()
+
+
+func _na_reserva(id: String) -> bool:
+	return not Jogo.equipe_ativa().has(id)
+
+
+## Abre a tela de formação do grupo (estilo Chrono Cross) e refaz os cartões na volta.
+func _abrir_grupo() -> void:
+	set_process(false)
+	visible = false
+	var tela := TelaGrupo.new()
+	get_parent().add_child(tela)
+	await tela.fechou
+	tela.queue_free()
+	visible = true
+	_equipe = _quem_mostrar()
+	_heroi = clampi(_heroi, 0, _equipe.size() - 1)
+	for c in _cartoes:
+		(c["painel"] as Control).queue_free()
+	_cartoes.clear()
+	for id in _equipe:
+		_esquerda.add_child(_cartao(id))
+	_quadro = Engine.get_process_frames()
+	set_process(true)
+	_desenhar_tudo()
+
+
 func _dados(id: String) -> Dictionary:
 	return Jogo.dados_heroi(id)
 
@@ -242,7 +276,7 @@ func _usar_item(id_heroi: String) -> void:
 	var nome: String = DadosBatalha.HEROIS[id_heroi]["nome"]
 	var cura_pv := int(item.get("cura_pv", 0))
 	var cura_pm := int(item.get("cura_pm", 0))
-	if (cura_pv > 0 and v[0] >= v[1] and cura_pm == 0) or (cura_pm > 0 and v[2] >= v[3] and cura_pv == 0):
+	if (cura_pv == 0 or v[0] >= v[1]) and (cura_pm == 0 or v[2] >= v[3]):
 		_avisar("%s já está cheio." % nome)
 		return
 	if cura_pv > 0:
@@ -290,8 +324,8 @@ func _opcoes_cristal() -> Array:
 	for cid in DadosBatalha.CRISTAIS:
 		if int(Jogo.itens.get(cid, 0)) <= 0:
 			continue
-		linhas.append({"id": cid, "texto": "%s  x%d" % [DadosBatalha.CRISTAIS[cid]["nome"], int(Jogo.itens[cid])],
-			"dica": DadosBatalha.descricao_cristal(cid)})
+		linhas.append({"id": cid, "texto": "%s  x%d" % [DadosBatalha.nome_cristal(cid), int(Jogo.itens[cid])],
+			"dica": DadosBatalha.descricao_cristal(cid), "cor": DadosBatalha.cor_raridade(cid)})
 	return linhas
 
 
@@ -307,8 +341,9 @@ func _montar() -> void:
 	var esquerda := VBoxContainer.new()
 	esquerda.position = Vector2(20, 20)
 	esquerda.custom_minimum_size = Vector2(350, 560)
-	esquerda.add_theme_constant_override("separation", 10)
+	esquerda.add_theme_constant_override("separation", 10 if _equipe.size() <= 3 else 6)
 	add_child(esquerda)
+	_esquerda = esquerda
 	for id in _equipe:
 		esquerda.add_child(_cartao(id))
 
@@ -409,6 +444,7 @@ func _cartao(id: String) -> PanelContainer:
 	c["pv"] = _barra(col, "PV", COR_PV)
 	c["pm"] = _barra(col, "PM", COR_PM)
 	var el := _texto("Elemento: %s" % DadosBatalha.HEROIS[id]["elemento"], 16, COR_FRACO)
+	el.visible = _equipe.size() <= 3   # com a reserva aparecem 4 cartões: sem espaço para o elemento
 	col.add_child(el)
 	_cartoes.append(c)
 	return painel
@@ -425,7 +461,7 @@ func _desenhar_tudo() -> void:
 		(c["painel"] as PanelContainer).add_theme_stylebox_override("panel", _estilo(marcado))
 		(c["nome"] as Label).text = ("▶ " if mirando else "") + String(DadosBatalha.HEROIS[_equipe[i]]["nome"])
 		(c["nome"] as Label).add_theme_color_override("font_color", COR_DESTAQUE if marcado else Color.WHITE)
-		(c["nivel"] as Label).text = "Nv %d" % int(_dados(_equipe[i]).get("nivel", 1))
+		(c["nivel"] as Label).text = ("Reserva · " if _na_reserva(_equipe[i]) else "") + "Nv %d" % int(_dados(_equipe[i]).get("nivel", 1))
 		_por_barra(c["pv"], v[0], v[1])
 		_por_barra(c["pm"], v[2], v[3])
 	# arte do meio
@@ -484,7 +520,8 @@ func _desenhar_itens() -> void:
 		if int(Jogo.itens.get(iid, 0)) > 0:
 			var it: Dictionary = DadosBatalha.ITENS[iid]
 			_lista.append({"id": iid, "texto": it["nome"], "qtd": int(Jogo.itens[iid]),
-				"dica": it["descricao"], "usavel": it.has("cura_pv") or it.has("cura_pm")})
+				"dica": it["descricao"], "usavel": it.has("cura_pv") or it.has("cura_pm"),
+				"porque": "Só funciona no meio da luta."})
 	for iid in DadosBatalha.MATERIAIS:
 		if int(Jogo.itens.get(iid, 0)) > 0:
 			var mt: Dictionary = DadosBatalha.MATERIAIS[iid]
@@ -499,7 +536,7 @@ func _desenhar_itens() -> void:
 				"usavel": false, "porque": "Equipamento: use em Equipamento.", "equip": true})
 	for iid in DadosBatalha.CRISTAIS:
 		if int(Jogo.itens.get(iid, 0)) > 0:
-			_lista.append({"id": iid, "texto": DadosBatalha.CRISTAIS[iid]["nome"], "qtd": int(Jogo.itens[iid]),
+			_lista.append({"id": iid, "texto": DadosBatalha.nome_cristal(iid), "qtd": int(Jogo.itens[iid]),
 				"dica": "Cristal. " + DadosBatalha.descricao_cristal(iid),
 				"usavel": false, "porque": "Cristal: equipe em Cristais.", "cristal": true})
 	if _lista.is_empty():
@@ -622,7 +659,7 @@ func _desenhar_cristais() -> void:
 		for i in _lista.size():
 			var marcado := i == _cursor
 			_direita.add_child(_texto(("▶ " if marcado else "   ") + String(_lista[i]["texto"]), 20,
-				COR_DESTAQUE if marcado else Color.WHITE))
+				COR_DESTAQUE if marcado else _lista[i].get("cor", Color.WHITE)))
 		_dica.text = String(_lista[_cursor]["dica"]) + "\n↑ ↓ escolher   Z colocar   X voltar"
 	else:
 		var cid: String = vagas[_cursor] if _cursor < vagas.size() else ""
@@ -655,16 +692,25 @@ func _desenhar_status() -> void:
 		var t: Dictionary = DadosBatalha.TECNICAS[tid]
 		var precisa := int(t.get("nivel", 1))
 		if precisa <= nv:
-			_direita.add_child(_linha_qtd("   " + String(t["nome"]), "%d PM" % int(t.get("pm", 0)), Color.WHITE))
+			var rec := int(t.get("recarga", 0))
+			_direita.add_child(_linha_qtd("   " + String(t["nome"]), "%d PM%s" % [int(t.get("pm", 0)),
+				("  ⌛%d" % rec) if rec > 0 else ""], DadosBatalha.cor_raridade(_cristal_de(tid)) if t.get("cristal", false) else Color.WHITE))
 		else:
 			_direita.add_child(_linha_qtd("   " + String(t["nome"]), "no nível %d" % precisa, Color("7a80a0")))
 	if eco != "" and DadosBatalha.TECNICAS.has(eco):
 		_direita.add_child(_linha_qtd("   " + String(DadosBatalha.TECNICAS[eco]["nome"]).replace("ECO: ", "Eco: "),
 			"campo cheio", COR_SECAO))
-	_dica.text = "As técnicas chegam sozinhas ao subir de nível.\n← → trocar personagem   X voltar"
+	_dica.text = "As técnicas chegam sozinhas ao subir de nível. ⌛ = recarga: turnos de espera depois de usar.\n← → trocar personagem   X voltar"
 
 
 # ======================================================================= peças de interface
+
+func _cristal_de(tid: String) -> String:
+	for cid in DadosBatalha.CRISTAIS:
+		if DadosBatalha.CRISTAIS[cid]["tecnica"] == tid:
+			return cid
+	return ""
+
 
 func _valor(f: Dictionary, chave: String) -> int:
 	if chave == "ataque":

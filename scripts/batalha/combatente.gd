@@ -139,6 +139,8 @@ func mult_velocidade() -> float:
 		m *= 0.5
 	if estados.has("rapido"):
 		m *= 1.5
+	if extra.get("furia", false):
+		m *= DadosBatalha.CHEFE_FURIA_VELOCIDADE
 	return m
 
 

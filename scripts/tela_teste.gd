@@ -101,6 +101,7 @@ static func aplicar(i: int) -> void:
 	Jogo.ouro = 300
 	Jogo.equipamento = Jogo.EQUIP_INICIAL.duplicate(true)
 	Jogo.cristais_equipados = {}
+	Jogo.ativos = []
 	Jogo.posicao_ao_carregar = Vector2.INF
 	Jogo.em_transicao = false
 	Jogo.trocar_cenario("res://cenas/cenarios/%s.tscn" % PONTOS[i]["cena"], PONTOS[i]["spawn"])

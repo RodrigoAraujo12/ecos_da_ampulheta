@@ -97,6 +97,11 @@ A batalha já funciona e é usada no Prólogo e no Ato I. O design completo est�
 - **Reforço no meio da luta** (o Tobias entra no 3º turno na Ponte) e **segunda fase de chefe** são opções de `Jogo.batalha(...)`.
 - **Vitória** com tela no estilo de Chrono Cross: XP, ouro, níveis, itens e **materiais** que os monstros deixam (penas, ossos, engrenagens…).
 - **Equipamento:** arma, armadura, capacete e acessório para cada herói, com bônus de atributos. Todos os números ficam em `scripts/batalha/dados_batalha.gd`.
+- **Grupo de 3, como em Chrono Cross:** só o Ren e mais dois lutam. Quem já entrou para a equipe fica na **reserva** e volta quando o jogador quiser, pela tela **Formação do Grupo** (menu da tecla I > Grupo). A reserva ganha metade da experiência. A exceção é a luta no Ninho-Mãe, onde a Rainha Hoela entra como 4ª.
+- **Recarga das técnicas:** depois de usada, cada técnica espera alguns turnos do herói antes de voltar (⌛ no menu).
+- **Cristais com raridade:** Comum ★ (3 PM), Raro ★★ (7 PM) e Épico ★★★ (13 PM). Quanto mais raro, mais dano, mais área, mais PM e mais recarga. Os raros caem dos chefes, custam caro na loja ou saem da forja: 3 cristais iguais viram 1 da raridade seguinte.
+- **Lojas e ferreiros:** a Mercadora Dalva e o Velho Brás na Praça Maré Alta (depois da luta da Iara) e o Ferreiro da Maré-Alta das Coroas. Dá para comprar, vender e **forjar** equipamento com os materiais dos monstros.
+- **Chefes mais difíceis:** +40% de PV e +20% de dano sobre a ficha, e **Fúria** abaixo de metade do PV (mais rápidos e mais fortes até o fim da luta). Os números ficam em `dados_batalha.gd` (`CHEFE_*`).
 - **Música e sons:** trilha própria (gerada no Gemini) e efeitos para golpes, magias, portas e baús.
 - **Planejado:** combos duplos e triplos (liberados nas conversas da fogueira), Vantagem e Emboscada, mais técnicas e estados.
 

@@ -36,6 +36,7 @@ var itens := ITENS_INICIAIS.duplicate(true)
 var ouro := 0
 var equipamento := EQUIP_INICIAL.duplicate(true)   # {heroi: {parte: id do equipamento}}
 var cristais_equipados := {}                       # {heroi: [id do cristal ou ""]} (ver DadosBatalha.CRISTAIS)
+var ativos: Array = []                             # quem luta ao lado do Ren (até 2 ids; ver equipe_ativa)
 var tempo_jogo := 0.0                              # segundos jogados (aparece no menu da tecla I)
 var menu_aberto := false
 var _sem_encontros_ate := 0
@@ -87,7 +88,27 @@ func pode_abrir_menu() -> bool:
 func abrir_menu() -> void:
 	menu_aberto = true
 	get_tree().paused = true
+	var antes := equipe_ativa()
 	var tela := TelaMenu.new()
+	add_child(tela)
+	await tela.fechou
+	tela.queue_free()
+	get_tree().paused = false
+	if equipe_ativa() != antes:
+		atualizar_seguidores()   # o grupo mudou (menu > Grupo)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	menu_aberto = false
+
+
+## LOJA: abre a loja ou o ferreiro `id` (ver DadosBatalha.LOJAS). Pausa o jogo enquanto aberta.
+func abrir_loja(id: String) -> void:
+	if menu_aberto or not DadosBatalha.LOJAS.has(id):
+		return
+	menu_aberto = true
+	get_tree().paused = true
+	var tela := TelaLoja.new()
+	tela.loja = id
 	add_child(tela)
 	await tela.fechou
 	tela.queue_free()
@@ -284,6 +305,7 @@ func novo_jogo() -> void:
 	ouro = 0
 	equipamento = EQUIP_INICIAL.duplicate(true)
 	cristais_equipados = {}
+	ativos = []
 	tempo_jogo = 0.0
 	posicao_ao_carregar = Vector2.INF
 	trocar_cenario(CENA_INICIAL, "inicio")
@@ -313,6 +335,7 @@ func salvar() -> bool:
 		"ouro": ouro,
 		"equipamento": equipamento,
 		"cristais": cristais_equipados,
+		"ativos": ativos,
 		"tempo": int(tempo_jogo),
 		"quando": Time.get_datetime_string_from_system(false, true),
 	}
@@ -364,6 +387,9 @@ func carregar() -> bool:
 			cristais_equipados[id] = []
 			for c in cristais_salvos[id]:
 				cristais_equipados[id].append(str(c))
+	ativos = []
+	for id in dados.get("ativos", []):
+		ativos.append(str(id))
 	tempo_jogo = float(dados.get("tempo", 0))
 	var p = dados.get("posicao", [])
 	posicao_ao_carregar = Vector2(p[0], p[1]) if p is Array and p.size() == 2 else Vector2.INF
@@ -455,18 +481,86 @@ func pode_encontrar() -> bool:
 	return mapa_livre() and not trapacas["furtivo"] and Time.get_ticks_msec() > _sem_encontros_ate
 
 
-## Heróis que entram na batalha: o Ren e quem está na equipe (+ convidados).
+## Quem pode entrar para a equipe, na ordem em que aparecem (o Ren é sempre o líder).
+const MEMBROS := ["lara", "tobias", "kiro"]
+
+
+## Heróis que entram na batalha: o grupo ativo (no máximo 3, ver equipe_ativa) e os
+## convidados. Convidado que não cabe toma o lugar do último da fila, menos a Rainha Hoela,
+## que entra como 4ª (pedido do usuário, 13/12: na luta dela ficam 4).
 func grupo_em_batalha(convidados: Array = []) -> Array:
-	var ids := ["ren"]
-	if na_equipe("lara") or convidados.has("lara"):
-		ids.append("lara")
-	if na_equipe("tobias") or convidados.has("tobias"):
-		ids.append("tobias")
-	if na_equipe("kiro") or convidados.has("kiro"):
-		ids.append("kiro")
-	if convidados.has("hoela"):
-		ids.append("hoela")
+	var ids := equipe_ativa()
+	for c in convidados:
+		if ids.has(c):
+			continue
+		if c != "hoela" and ids.size() >= DadosBatalha.MAX_GRUPO:
+			for i in range(ids.size() - 1, 0, -1):
+				if not convidados.has(ids[i]):
+					ids.remove_at(i)
+					break
+		ids.append(c)
 	return ids
+
+
+## Membros que podem lutar agora (estão na equipe e não estão fora por causa da história).
+func membros_disponiveis() -> Array:
+	return MEMBROS.filter(func(id): return na_equipe(id))
+
+
+## Quem já entrou para a equipe alguma vez (mesmo que esteja fora agora).
+func membros_conhecidos() -> Array:
+	return MEMBROS.filter(func(id): return flags.get(id + "_na_equipe", false))
+
+
+## O grupo que luta: o Ren e mais 2 (DadosBatalha.MAX_GRUPO). A escolha do jogador fica em
+## `ativos`; se alguém dele não está disponível (a história tirou), o próximo da reserva entra
+## no lugar e fica. Quem sai assim volta depois pela reserva (menu I > Grupo).
+func equipe_ativa() -> Array:
+	var disp := membros_disponiveis()
+	var vagas := DadosBatalha.MAX_GRUPO - 1
+	var lista := []
+	for id in ativos:
+		if disp.has(id) and not lista.has(id) and lista.size() < vagas:
+			lista.append(id)
+	for id in disp:
+		if not lista.has(id) and lista.size() < vagas:
+			lista.append(id)
+	var novo := lista.duplicate()
+	for id in ativos:
+		if not novo.has(id) and novo.size() < vagas:
+			novo.append(id)
+	ativos = novo
+	return ["ren"] + lista
+
+
+## Membros disponíveis que não estão no grupo ativo.
+func reserva() -> Array:
+	var ativa := equipe_ativa()
+	return membros_disponiveis().filter(func(id): return not ativa.has(id))
+
+
+## Troca quem está numa vaga do grupo (1 ou 2; a 0 é do Ren) por alguém da reserva.
+func trocar_membro(vaga: int, novo: String) -> void:
+	var ativa := equipe_ativa()
+	var lista: Array = ativa.slice(1)
+	var i := vaga - 1
+	if i < 0 or not membros_disponiveis().has(novo):
+		return
+	if lista.has(novo):
+		lista.erase(novo)
+	if i < lista.size():
+		lista[i] = novo
+	else:
+		lista.append(novo)
+	ativos = lista
+	equipe_ativa()
+
+
+## Recria os seguidores do mapa depois de mudar o grupo.
+func atualizar_seguidores() -> void:
+	var cena := get_tree().current_scene
+	if cena and cena.has_method("refazer_equipe"):
+		cena.refazer_equipe()
 
 
 ## true se o herói está na equipe agora. `flags["fora_da_equipe"]` (lista de ids) tira alguém

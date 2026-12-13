@@ -104,6 +104,7 @@ func iniciar(lista_inimigos: Array, p_opcoes: Dictionary, fundo: Texture2D) -> v
 			c.curto += " " + letra
 		_mundo.add_child(c)
 		inimigos.append(c)
+		_reforcar_chefe(c)
 		_preparar_truque(c)
 
 	# barras de tempo iniciais
@@ -159,8 +160,38 @@ func _novo_inimigo(id: String, pos: Vector2) -> Combatente:
 	c.position = pos
 	_mundo.add_child(c)
 	inimigos.append(c)
+	_reforcar_chefe(c)
 	_preparar_truque(c)
 	return c
+
+
+## Chefes mais difíceis (pedido do usuário, 13/12): mais PV que a ficha (ver DadosBatalha.CHEFE_*).
+func _reforcar_chefe(c: Combatente) -> void:
+	if not c.ficha.get("chefe", false):
+		return
+	c.pv_max = int(round(c.pv_max * DadosBatalha.CHEFE_MULT_PV))
+	c.pv = c.pv_max
+
+
+## Multiplicador de dano de quem ataca: chefe bate mais forte, e mais ainda em Fúria.
+func _mult_chefe(at: Combatente) -> float:
+	if not at.e_inimigo or not at.ficha.get("chefe", false):
+		return 1.0
+	return DadosBatalha.CHEFE_MULT_DANO * (DadosBatalha.CHEFE_FURIA_DANO if at.extra.get("furia", false) else 1.0)
+
+
+## Abaixo de metade do PV o chefe entra em Fúria (uma vez por luta): fica mais rápido e mais forte.
+func _talvez_furia(alvo: Combatente) -> void:
+	if not alvo.e_inimigo or not alvo.vivo or not alvo.ficha.get("chefe", false) or alvo.extra.get("furia", false):
+		return
+	if float(alvo.pv) > float(alvo.pv_max) * DadosBatalha.CHEFE_FURIA_PV:
+		return
+	alvo.extra["furia"] = true
+	alvo.sprite.self_modulate = alvo.sprite.self_modulate * Color(1.0, 0.72, 0.72)
+	alvo.fx("boss-roar-wave", alvo.ponto_mira(), 3.0, Color(1, 0.5, 0.4))
+	alvo.numero("FÚRIA!", Color("ff6a5a"), true)
+	await Jogo.piscar(Color(0.8, 0.1, 0.1), 0.3)
+	await _avisar("%s entra em FÚRIA! Agora é mais rápido e bate mais forte." % alvo.nome, 1.6)
 
 
 func _preparar_truque(c: Combatente) -> void:
@@ -275,6 +306,12 @@ func _trapaca_invencivel() -> void:
 
 func _fim_do_turno(c: Combatente) -> void:
 	c.barra = 30.0 if c.defendendo else 0.0
+	# recarga das técnicas: conta os turnos de quem usou
+	var rec: Dictionary = c.extra.get("recarga", {})
+	for tid in rec.keys():
+		rec[tid] = int(rec[tid]) - 1
+		if int(rec[tid]) <= 0:
+			rec.erase(tid)
 	# estados com duração (contam os turnos de quem os tem)
 	for estado in ["juramento", "muralha", "lento", "rapido", "analisado"]:
 		if c.estados.has(estado):
@@ -380,9 +417,17 @@ func _menu_tecnicas(c: Combatente) -> bool:
 		var t: Dictionary = DadosBatalha.TECNICAS[tid]
 		if int(c.ficha.get("nivel", 1)) < int(t.get("nivel", 1)):
 			continue
-		# ◆ = técnica de cristal equipado
-		itens.append({"texto": "%s%s  (%d PM)" % ["◆ " if t.get("cristal", false) else "", t["nome"], t["pm"]], "id": tid,
-			"ok": c.pm >= int(t["pm"]), "dica": t.get("descricao", "")})
+		# ◆ = técnica de cristal equipado; ⌛ = em recarga (turnos que faltam)
+		var espera := _recarga(c, tid)
+		var custo := ("⌛%d" % espera) if espera > 0 else ("%d PM" % int(t["pm"]))
+		var dica: String = t.get("descricao", "")
+		if espera > 0:
+			dica = "Em recarga: volta em %d turno%s de %s." % [espera, "s" if espera > 1 else "", c.nome]
+		elif int(t.get("recarga", 0)) > 0:
+			dica += "  (Recarga: %d turno%s.)" % [int(t["recarga"]), "s" if int(t["recarga"]) > 1 else ""]
+		itens.append({"texto": "%s%s  (%s)" % ["◆ " if t.get("cristal", false) else "", t["nome"], custo], "id": tid,
+			"ok": c.pm >= int(t["pm"]) and espera == 0, "dica": dica,
+			"cor": _cor_cristal(tid)})
 	var escolha = await _escolher_na_lista("Técnicas", itens, true)
 	if escolha == null:
 		return false
@@ -406,9 +451,33 @@ func _menu_tecnicas(c: Combatente) -> bool:
 	return true
 
 
+## Cor da raridade do cristal que ensina a técnica (branco se não for de cristal).
+func _cor_cristal(tid: String) -> Color:
+	for cid in DadosBatalha.CRISTAIS:
+		if DadosBatalha.CRISTAIS[cid]["tecnica"] == tid:
+			return DadosBatalha.cor_raridade(cid)
+	return Color.WHITE
+
+
+## Turnos que faltam para a técnica voltar (0 = pronta).
+func _recarga(c: Combatente, tid: String) -> int:
+	return int((c.extra.get("recarga", {}) as Dictionary).get(tid, 0))
+
+
+## Põe a técnica em recarga (só heróis). +1 porque o fim deste turno já conta um.
+func _por_em_recarga(at: Combatente, tid: String) -> void:
+	var n := int(DadosBatalha.TECNICAS[tid].get("recarga", 0))
+	if at.e_inimigo or n <= 0:
+		return
+	if not at.extra.has("recarga"):
+		at.extra["recarga"] = {}
+	at.extra["recarga"][tid] = n + 1
+
+
 func _usar_suporte(at: Combatente, tid: String, alvo: Combatente = null) -> void:
 	var t: Dictionary = DadosBatalha.TECNICAS[tid]
 	at.pm -= int(t["pm"])
+	_por_em_recarga(at, tid)
 	await _avisar("%s usa %s!" % [at.nome, t["nome"]], 0.6)
 	at.conjurar(at.ficha.get("elemento", ""))
 	await at.animar_tecnica(DadosBatalha.COR_ELEMENTO.get(at.ficha.get("elemento", ""), Color.WHITE))
@@ -514,20 +583,31 @@ func _menu_itens(c: Combatente) -> bool:
 	var escolha = await _escolher_na_lista("Itens", itens, true)
 	if escolha == null:
 		return false
-	var vivos := []
-	for h in herois:
-		if h.vivo:
-			vivos.append(h)
-	var alvo = await _escolher_alvo(vivos, "unico")
+	var d: Dictionary = DadosBatalha.ITENS[escolha]
+	# Areia Viva só serve em quem caiu; os outros itens, em quem está de pé
+	var reviver := d.has("reviver")
+	var cands := herois.filter(func(x): return x.vivo != reviver and not x.fugiu)
+	if cands.is_empty():
+		await _avisar("Ninguém caído para levantar." if reviver else "Ninguém pode usar isso agora.", 1.0)
+		return false
+	var alvo = await _escolher_alvo(cands, "unico")
 	if alvo == null:
 		return false
 	_fechar_menu()
 	var h: Combatente = alvo[0]
-	var d: Dictionary = DadosBatalha.ITENS[escolha]
 	if not Jogo.trapacas["invencivel"]:   # F4: itens infinitos
 		Jogo.itens[escolha] = int(Jogo.itens[escolha]) - 1
 	await _avisar("%s usa %s." % [c.nome, d["nome"]], 0.6)
 	Som.efeito("cura")
+	if reviver:
+		h.vivo = true
+		h.pv = maxi(1, int(h.pv_max * float(d["reviver"])))
+		h.barra = 0.0
+		h.animar_levantar()
+		h.fx("holy-heal", h.global_position, 2.6)
+		h.numero("De pé! +%d" % h.pv, Color("9fffb0"), true)
+		await get_tree().create_timer(0.6).timeout
+		return true
 	h.fx("holy-heal", h.global_position, 2.2)
 	h.fx("heal-plus", h.ponto_mira() + Vector2(0, -30), 2.0)
 	if d.has("cura_pv"):
@@ -599,6 +679,7 @@ func _efeito_eco(at: Combatente, alvos: Array, elemento: String) -> void:
 func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 	var t: Dictionary = DadosBatalha.TECNICAS[tid]
 	at.pm -= int(t["pm"])
+	_por_em_recarga(at, tid)
 	var elemento: String = t.get("elemento", "")
 	var cor: Color = DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE)
 	await _avisar("%s usa %s!" % [at.nome, t["nome"]], 0.6)
@@ -707,7 +788,7 @@ func _calcular_fisico(at: Combatente, alvo: Combatente, mult: float, elemento: S
 		return r
 	var ataque := at.atributo("forca") + at.atributo("arma")
 	var dano := ataque * 2.0 * mult * 100.0 / (100.0 + alvo.atributo("defesa"))
-	dano *= randf_range(0.9, 1.1)
+	dano *= randf_range(0.9, 1.1) * _mult_chefe(at)
 	var m_el := DadosBatalha.mult_elemento(elemento, alvo.ficha.get("elemento", ""))
 	r["fraqueza"] = m_el > 1.0
 	dano *= m_el * _mult_campo(elemento)
@@ -725,7 +806,7 @@ func _calcular_fisico(at: Combatente, alvo: Combatente, mult: float, elemento: S
 func _calcular_magico(at: Combatente, alvo: Combatente, poder: float, elemento: String) -> Dictionary:
 	var r := {"valor": 0, "critico": false, "errou": false, "fraqueza": false, "elemento": elemento, "fisico": false}
 	var dano := poder * (1.0 + at.atributo("magia") / 20.0) * 100.0 / (100.0 + alvo.atributo("resistencia"))
-	dano *= randf_range(0.9, 1.1)
+	dano *= randf_range(0.9, 1.1) * _mult_chefe(at)
 	var m_el := DadosBatalha.mult_elemento(elemento, alvo.ficha.get("elemento", ""))
 	r["fraqueza"] = m_el > 1.0
 	dano *= m_el * _mult_campo(elemento)
@@ -877,6 +958,8 @@ func _causar_dano(alvo: Combatente, valor: int, critico := false, cor := Color.W
 		var perdido := float(antes - alvo.pv) / float(alvo.pv_max) * 100.0
 		_ganhar_areia(int(perdido / 2.0))
 	await alvo.animar_dano(valor, critico, cor)
+	if alvo.pv > 0:
+		await _talvez_furia(alvo)
 	if alvo.pv <= 0 and alvo.vivo:
 		Som.efeito("queda")
 		alvo.vivo = false
@@ -1439,6 +1522,18 @@ func _vitoria() -> void:
 			h.pm = h.pm_max
 		Jogo.grupo[h.id] = dados
 		relatorio.append(r)
+	# quem está na reserva também aprende um pouco (metade da experiência)
+	var na_luta := herois.map(func(x): return x.id)
+	for id in Jogo.membros_disponiveis():
+		if na_luta.has(id):
+			continue
+		var dr: Dictionary = Jogo.dados_heroi(id)
+		dr["xp"] = int(dr.get("xp", 0)) + int(int(_ganhos["xp"]) * DadosBatalha.XP_RESERVA)
+		while int(dr["xp"]) >= DadosBatalha.xp_para_subir(int(dr.get("nivel", 1))):
+			dr["xp"] = int(dr["xp"]) - DadosBatalha.xp_para_subir(int(dr["nivel"]))
+			dr["nivel"] = int(dr["nivel"]) + 1
+			dr["pv"] = -1
+			dr["pm"] = -1
 	Som.musica("vitoria", true)
 	if int(_ganhos["ouro"]) > 0:
 		Som.efeito("moedas")
@@ -1614,7 +1709,7 @@ func _montar_interface() -> void:
 	# painel de baixo: status do grupo
 	var baixo := PanelContainer.new()
 	baixo.add_theme_stylebox_override("panel", _estilo())
-	baixo.position = Vector2(340, 548)
+	baixo.position = Vector2(340, 548 - maxi(0, herois.size() - 3) * 38)   # 4 heróis (luta da Hoela): sobe
 	baixo.size = Vector2(920, 156)
 	raiz.add_child(baixo)
 	_status = VBoxContainer.new()
@@ -1802,7 +1897,7 @@ func _desenhar_lista() -> void:
 	for i in _lista_itens.size():
 		var item: Dictionary = _lista_itens[i]
 		var ok: bool = item.get("ok", true)
-		var cor := Color.WHITE if ok else Color("707080")
+		var cor: Color = item.get("cor", Color.WHITE) if ok else Color("707080")
 		if i == _lista_indice:
 			cor = COR_DESTAQUE if ok else Color("8a8060")
 		_menu_linhas.add_child(_texto(("▶ " if i == _lista_indice else "   ") + String(item["texto"]), 24, cor))
