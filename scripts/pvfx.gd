@@ -92,6 +92,7 @@ const DADOS := {
 	"lightning-whip": [138, 88, 8, 2, 14, 60, false, 14, 44],
 	# círculos de magia
 	"magic-circle": [96, 64, 8, 3, 20, 80, false, 48, 47],
+	"magic-circle-cinza": [96, 64, 8, 3, 20, 80, false, 48, 47],  # cinza: pinta com a cor do elemento
 	"rune-trap": [64, 48, 8, 3, 19, 65, false, 32, 39],
 	# sci-fi e avisos de golpe
 	"plasma-bolt-flight-violeta": [72, 28, 8, 1, 8, 60, true, 65, 14],

@@ -625,7 +625,7 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 		await at.animar_tecnica(cor)
 		var visual: String = t.get("visual", "")
 		if t.get("eco", false):
-			at.circulo_magico()
+			at.circulo_magico(elemento)
 			await _efeito_eco(at, alvos, elemento)
 		else:
 			if visual == "raio" and elemento != "Raio":   # o Raio já cai do céu no impacto
@@ -1147,7 +1147,7 @@ func _turno_abade(e: Combatente, alvo: Combatente) -> void:
 		e.extra["marca_turnos"] = 2
 		alvo.estados["marcado"] = 1
 		e.conjurar("Sombra")
-		e.circulo_magico()
+		e.circulo_magico("Sombra")
 		alvo.fx("rune-trap", alvo.global_position + Vector2(0, 6), 2.6, Color("c8a0ff"))
 		await e.animar_tecnica(Color("c8a0ff"))
 		alvo.numero("Hora Marcada", Color("c8a0ff"), true)

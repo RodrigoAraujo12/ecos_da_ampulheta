@@ -342,8 +342,11 @@ func fx_lista(lista: Array, alvo: Combatente) -> void:
 
 
 ## Círculo de magia no chão, embaixo de quem lança (Ecos, Hora Marcada).
-func circulo_magico() -> void:
-	var c := fx("magic-circle", global_position + Vector2(0, 8), clampf(altura_corpo() / 45.0, 2.4, 4.0))
+## Com `elemento`, o círculo vem na cor dele (Fogo laranja, Água azul...).
+func circulo_magico(elemento := "") -> void:
+	var cor: Color = DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE)
+	var nome := "magic-circle-cinza" if DadosBatalha.COR_ELEMENTO.has(elemento) else "magic-circle"
+	var c := fx(nome, global_position + Vector2(0, 8), clampf(altura_corpo() / 45.0, 2.4, 4.0), cor.lightened(0.15))
 	c.z_index = 1
 
 
