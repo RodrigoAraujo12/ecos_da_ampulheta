@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/campos_moinho.png" id="41_aguatex"]
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(275.6, 61.2)
@@ -106,3 +107,10 @@ position = Vector2(2319.6, 543.5)
 script = ExtResource("22_brilho")
 pontos = PackedVector2Array(1149.9, 785.5, 2423.7, 604.8)
 raio = 55
+
+[node name="Polen" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "pollen-drift"
+quantidade = 6
+tamanho = 2.0
+cor = Color(1, 1, 0.85, 0.8)

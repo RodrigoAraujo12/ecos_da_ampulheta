@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/praca_mare_alta.png" id="41_aguatex"]
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(81, 202.5)
@@ -274,3 +275,10 @@ position = Vector2(303.8, 256.2)
 
 [node name="de_torre" type="Marker2D" parent="Spawns" unique_id=2016769856]
 position = Vector2(1478.5, 870.9)
+
+[node name="Polen" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "pollen-drift"
+quantidade = 4
+tamanho = 2.0
+cor = Color(1, 1, 0.85, 0.6)

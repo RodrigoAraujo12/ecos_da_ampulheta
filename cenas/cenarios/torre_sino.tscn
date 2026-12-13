@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/evento_sino.gd" id="6_evento"]
 [ext_resource type="Texture2D" path="res://assets/monstros/sentinela_torre_batalha.png" id="7_boss"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_escada"]
 size = Vector2(141, 21.2)
@@ -83,3 +84,10 @@ position = Vector2(313.8, 437.2)
 script = ExtResource("22_brilho")
 pontos = PackedVector2Array(236.7, 108.5, 97.4, 153.1, 570.4, 136.7, 828.8, 151.3)
 raio = 26
+
+[node name="PoeiraDeLuz" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "dust-motes"
+quantidade = 5
+tamanho = 2.0
+cor = Color(1, 0.92, 0.75, 0.7)

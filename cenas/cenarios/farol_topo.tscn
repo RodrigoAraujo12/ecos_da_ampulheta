@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="Script" uid="uid://dlr0a7dng8apc" path="res://scripts/evento_falas.gd" id="6_evento"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Escada"]
 size = Vector2(49.4, 28.2)
@@ -84,3 +85,10 @@ position = Vector2(638.1, 394.9)
 script = ExtResource("22_brilho")
 pontos = PackedVector2Array(135.3, 115.0, 288.2, 66.6, 610.5, 62.7, 844.3, 132.6, 138.6, 310.8)
 raio = 28
+
+[node name="PoeiraDeLuz" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "dust-motes"
+quantidade = 4
+tamanho = 2.0
+cor = Color(1, 0.9, 0.7, 0.7)

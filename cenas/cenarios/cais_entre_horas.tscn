@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
 [ext_resource type="Script" uid="uid://c8lyk3m30dlbs" path="res://scripts/evento_cais.gd" id="5_evento"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 
 [sub_resource type="CircleShape2D" id="Circulo_fogo"]
 radius = 22.0
@@ -61,3 +62,24 @@ position = Vector2(485, 320)
 script = ExtResource("22_brilho")
 pontos = PackedVector2Array(63.8, 195.8, 244.2, 195.8, 380.6, 170.5, 508.2, 151.8, 629.2, 137.5, 765.6, 113.3, 886.6, 201.3, 668.8, 280.5, 250.8, 322.3)
 raio = 26
+
+[node name="Nevoa" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "fog-bank"
+quantidade = 4
+tamanho = 3.0
+cor = Color(1, 0.85, 0.7, 0.32)
+faixa = Rect2(0, 0.72, 1, 0.28)
+
+[node name="Brilhos" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "magic-motes"
+quantidade = 5
+tamanho = 2.0
+cor = Color(1, 0.85, 0.5, 0.8)
+
+[node name="Fagulhas" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "campfire-sparks"
+tamanho = 2.0
+pontos = PackedVector2Array(485, 262)

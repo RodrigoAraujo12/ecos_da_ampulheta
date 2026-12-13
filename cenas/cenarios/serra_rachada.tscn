@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="Script" path="res://scripts/bloqueio.gd" id="5_bloqueio"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(148.8, 55.8)
@@ -107,3 +108,9 @@ position = Vector2(2330.2, 204.7)
 script = ExtResource("22_brilho")
 pontos = PackedVector2Array(1423.3, 420.5, 1664.2, 432.6, 909.8, 621.4)
 raio = 40
+
+[node name="Brasas" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "rising-embers"
+quantidade = 8
+tamanho = 2.0

@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/passagem_farol.png" id="41_aguatex"]
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(72.9, 218.6)
@@ -154,3 +155,11 @@ position = Vector2(1530, 858)
 script = ExtResource("22_brilho")
 pontos = PackedVector2Array(1517.5, 331.6, 2304.6, 531.7, 2406.2, 524.2)
 raio = 40
+
+[node name="Nevoa" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "fog-bank"
+quantidade = 3
+tamanho = 3.0
+cor = Color(0.9, 0.95, 1, 0.24)
+faixa = Rect2(0, 0.65, 1, 0.35)

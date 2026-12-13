@@ -14,9 +14,15 @@ extends Node2D
 ## Só nesta faixa do cenário (0 a 1, em proporção do Fundo). Ex.: (0, 0, 1, 0.5) = metade de cima.
 @export var faixa := Rect2(0, 0, 1, 1)
 @export var semente := 3
+## Se tiver pontos (coordenadas da cena), usa eles em vez de sortear. Ex.: chaminés.
+@export var pontos: PackedVector2Array = []
 
 
 func _ready() -> void:
+	if not pontos.is_empty():
+		for p in pontos:
+			_criar(p)
+		return
 	var fundo := get_node_or_null("../../Fundo") as Sprite2D
 	var tam := Vector2(1280, 720)
 	var origem := Vector2.ZERO
@@ -42,10 +48,14 @@ func _ready() -> void:
 	for k in mini(quantidade, celulas.size()):
 		var c := celulas[k]
 		var p := area.position + (Vector2(c) + Vector2(rng.randf_range(0.2, 0.8), rng.randf_range(0.2, 0.8))) * cel
-		var e := Pvfx.new()
-		e.efeito = efeito
-		e.luz = luz
-		e.scale = Vector2.ONE * tamanho
-		e.modulate = cor
-		e.position = p
-		add_child(e)
+		_criar(p)
+
+
+func _criar(p: Vector2) -> void:
+	var e := Pvfx.new()
+	e.efeito = efeito
+	e.luz = luz
+	e.scale = Vector2.ONE * tamanho
+	e.modulate = cor
+	e.position = p
+	add_child(e)

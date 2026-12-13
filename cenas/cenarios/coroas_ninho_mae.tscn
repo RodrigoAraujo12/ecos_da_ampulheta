@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="Script" uid="uid://bw0eooljeawsk" path="res://scripts/evento_ninho.gd" id="5_evento"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
+[ext_resource type="Script" path="res://scripts/bandeira_vento.gd" id="51_bandeira"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Escada"]
 size = Vector2(52, 14)
@@ -69,3 +71,22 @@ position = Vector2(462, 363)
 script = ExtResource("22_brilho")
 pontos = PackedVector2Array(113.3, 137.0, 44.0, 243.1, 189.8, 46.8, 700.2, 55.6, 842.6, 30.3, 792.6, 118.8, 882.2, 233.8, 113.9, 419.7, 141.4, 416.4, 807.4, 441.7, 835.5, 444.4, 853.1, 440.6)
 raio = 24
+
+[node name="Polen" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "pollen-drift"
+quantidade = 6
+tamanho = 2.0
+cor = Color(1, 0.85, 0.55, 0.8)
+
+[node name="Nuvens" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "cloud-drift"
+quantidade = 3
+tamanho = 2.5
+cor = Color(1, 0.9, 0.85, 0.32)
+faixa = Rect2(0, 0.8, 1, 0.2)
+
+[node name="Bandeiras" type="Node2D" parent="Fundo"]
+script = ExtResource("51_bandeira")
+retangulos = Array[Rect2]([Rect2(618, 15, 51, 88), Rect2(965, 15, 50, 84), Rect2(299, 593, 48, 118), Rect2(494, 669, 53, 152), Rect2(1121, 669, 57, 152), Rect2(1307, 600, 46, 114)])

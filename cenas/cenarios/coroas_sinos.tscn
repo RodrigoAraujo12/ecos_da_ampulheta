@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="Script" path="res://scripts/evento_falas.gd" id="5_falas"]
 [ext_resource type="Script" path="res://scripts/puzzle_sinos.gd" id="6_sinos"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Escada"]
 size = Vector2(110, 14)
@@ -92,3 +93,9 @@ position = Vector2(473.3, 460)
 [node name="da_cripta" type="Marker2D" parent="Spawns"]
 position = Vector2(766.7, 380)
 
+[node name="PoeiraDeLuz" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "dust-motes"
+quantidade = 5
+tamanho = 2.0
+cor = Color(1, 0.92, 0.75, 0.7)

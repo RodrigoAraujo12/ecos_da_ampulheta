@@ -71,6 +71,33 @@ const MUSICA_DO_CENARIO := {
 	"futuro_deposito": "futuro",
 }
 
+## Som ambiente de cada cenário (em loop, por baixo da música): [arquivo em assets/audio/ambiente, dB].
+## Cenários do Futuro Parado ficam sem: o silêncio faz parte do tempo parado.
+const PASTA_AMBIENTE := "res://assets/audio/ambiente/"
+const AMBIENTE_DO_CENARIO := {
+	"passagem_farol": ["amb_mar", -10.0],
+	"praca_mare_alta": ["amb_mar", -16.0],
+	"coroas_mare_alta": ["amb_mar", -14.0],
+	"farol_topo": ["amb_vento", -8.0],
+	"vale_cachoeiras": ["amb_riacho", -6.0],
+	"coroas_ponte": ["amb_riacho", -8.0],
+	"coroas_floresta": ["amb_riacho", -12.0],
+	"vila_arvores": ["amb_vento", -14.0],
+	"ruinas_oeste": ["amb_vento", -12.0],
+	"campos_moinho": ["amb_vento", -12.0],
+	"planalto_real": ["amb_vento", -12.0],
+	"coroas_planalto": ["amb_vento", -12.0],
+	"coroas_ninho_mae": ["amb_vento", -8.0],
+	"cais_entre_horas": ["amb_vento", -10.0],
+	"serra_rachada": ["amb_lava", -10.0],
+	"caverna_lava": ["amb_lava", -6.0],
+	"torre_interior": ["amb_relogio", -10.0],
+	"torre_sino": ["amb_relogio", -12.0],
+	"coroas_sinos": ["amb_relogio", -12.0],
+	"coroas_cripta": ["amb_goteira", -10.0],
+	"vellmor_prisao": ["amb_goteira", -12.0],
+}
+
 ## Volume em dB (0 = original). Ajuste aqui se a música estiver alta ou baixa.
 ## A tela de configurações (F1) abaixa a partir destes valores.
 const BASE_MUSICA := -9.0
@@ -89,6 +116,10 @@ var _proximo_canal := 0
 var _cache := {}
 var _guardada := ""
 var _guardada_pos := 0.0
+var _amb: AudioStreamPlayer
+var _amb_tween: Tween
+var _amb_nome := ""
+var _amb_db := 0.0
 
 
 func _ready() -> void:
@@ -101,6 +132,9 @@ func _ready() -> void:
 		p.volume_db = volume_efeitos
 		add_child(p)
 		_canais.append(p)
+	_amb = AudioStreamPlayer.new()
+	_amb.volume_db = -60.0
+	add_child(_amb)
 
 
 ## Volume das configurações, de 0 a 100 (%). 0 = mudo.
@@ -109,6 +143,8 @@ func aplicar_volumes(musica_pct: int, efeitos_pct: int) -> void:
 	volume_efeitos = _pct_para_db(BASE_EFEITOS, efeitos_pct)
 	if _player and (_tween == null or not _tween.is_running()):
 		_player.volume_db = volume_musica
+	if _amb and _amb.playing and (_amb_tween == null or not _amb_tween.is_running()):
+		_amb.volume_db = _volume_ambiente()
 
 
 func _pct_para_db(base: float, pct: int) -> float:
@@ -156,12 +192,15 @@ func guardar_musica() -> void:
 		return   # já está numa batalha: mantém a música do mapa guardada
 	_guardada = tocando
 	_guardada_pos = _player.get_playback_position() if _player.playing else 0.0
+	_fade_ambiente(-60.0, 0.4)   # na batalha o ambiente some
 
 
 func voltar_musica() -> void:
 	if _guardada != "":
 		musica(_guardada, true, _guardada_pos)
 	_guardada = ""
+	if _amb_nome != "":
+		_fade_ambiente(_volume_ambiente(), 1.0)
 
 
 ## Música do cenário que acabou de carregar (chamado pelo cenario.gd).
@@ -173,6 +212,53 @@ func musica_do_cenario(caminho_cena: String, forcada := "") -> void:
 			return   # cenário fora da tabela: mantém a música que estava
 		nome = MUSICA_DO_CENARIO[chave]
 	musica(nome)
+
+
+## Som ambiente do cenário (chamado pelo cenario.gd). Cenário fora da tabela = sem ambiente.
+func ambiente_do_cenario(caminho_cena: String) -> void:
+	var dados: Array = AMBIENTE_DO_CENARIO.get(caminho_cena.get_file().get_basename(), ["", 0.0])
+	ambiente(String(dados[0]), float(dados[1]))
+
+
+## Toca um som ambiente em loop por baixo da música ("" = para). `db` soma ao volume de efeitos.
+func ambiente(nome: String, db := 0.0) -> void:
+	if nome == _amb_nome and _amb.playing:
+		_amb_db = db
+		_fade_ambiente(_volume_ambiente(), 0.6)
+		return
+	_amb_nome = nome
+	_amb_db = db
+	if nome == "" or not ResourceLoader.exists(PASTA_AMBIENTE + nome + ".ogg"):
+		_amb_nome = ""
+		_fade_ambiente(-60.0, 0.8, true)
+		return
+	var stream := (load(PASTA_AMBIENTE + nome + ".ogg") as AudioStreamOggVorbis).duplicate()
+	stream.loop = true
+	if _amb_tween:
+		_amb_tween.kill()
+	_amb_tween = create_tween()
+	if _amb.playing:
+		_amb_tween.tween_property(_amb, "volume_db", -60.0, 0.5)
+	_amb_tween.tween_callback(func():
+		_amb.stream = stream
+		_amb.volume_db = -60.0
+		_amb.play(randf() * stream.get_length()))
+	_amb_tween.tween_property(_amb, "volume_db", _volume_ambiente(), 1.2)
+
+
+func _volume_ambiente() -> float:
+	return -60.0 if volume_efeitos <= -79.0 else volume_efeitos + _amb_db
+
+
+func _fade_ambiente(alvo: float, tempo: float, parar := false) -> void:
+	if _amb == null or not _amb.playing:
+		return
+	if _amb_tween:
+		_amb_tween.kill()
+	_amb_tween = create_tween()
+	_amb_tween.tween_property(_amb, "volume_db", alvo, tempo)
+	if parar:
+		_amb_tween.tween_callback(_amb.stop)
 
 
 ## Toca um efeito curto. Se existir nome1, nome2..., sorteia um deles.

@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/futuro_porto.png" id="41_aguatex"]
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 [ext_resource type="Script" path="res://scripts/chuva.gd" id="43_chuva"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Oeste"]
 size = Vector2(22, 54)
@@ -160,3 +161,11 @@ tremor = 0.12
 
 [node name="Chuva" type="Node2D" parent="Frente"]
 script = ExtResource("43_chuva")
+
+[node name="Nevoa" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "fog-bank"
+quantidade = 4
+tamanho = 3.0
+cor = Color(0.75, 0.85, 1, 0.28)
+faixa = Rect2(0, 0.6, 1, 0.4)

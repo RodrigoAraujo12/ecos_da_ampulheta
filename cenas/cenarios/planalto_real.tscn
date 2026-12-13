@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
 [ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="Script" uid="uid://cp5fhw0ushrbw" path="res://scripts/evento_fogueira.gd" id="9_fogueira"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(306.2, 61.2)
@@ -91,3 +92,10 @@ position = Vector2(1760.8, 643.1)
 
 [node name="fenda" type="Marker2D" parent="Spawns" unique_id=1615844263]
 position = Vector2(1420, 830)
+
+[node name="Petalas" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "pollen-drift"
+quantidade = 6
+tamanho = 2.0
+cor = Color(1, 0.8, 0.9, 0.85)

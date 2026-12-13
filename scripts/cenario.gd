@@ -31,6 +31,18 @@ static func _membro_ativo(flag: String) -> bool:
 ## foi desenhada "maior" (Catedral, Sala do trono...), para o Ren não ficar gigante perto
 ## dos bancos e das portas. Vale para o Ren, a equipe, NPCs e inimigos dentro de Mundo.
 @export_range(0.3, 1.5, 0.01) var escala_personagens := 1.0
+## Escurecido suave nas bordas da tela (0 = sem). Dá profundidade e foca o centro.
+@export_range(0.0, 1.0, 0.05) var vinheta := 0.35
+
+const SHADER_VINHETA := """
+shader_type canvas_item;
+uniform float forca = 0.35;
+void fragment() {
+	vec2 d = (UV - 0.5) * vec2(1.0, 0.82);
+	float v = smoothstep(0.32, 0.78, length(d) * 1.25);
+	COLOR = vec4(0.02, 0.01, 0.04, v * forca);
+}
+"""
 
 ## Scripts de quem é personagem (os outros filhos de Mundo, como baús e pêndulos, não mudam).
 const SCRIPTS_PERSONAGEM := ["jogador.gd", "encapuzado.gd", "npc.gd", "seguidor.gd",
@@ -42,6 +54,7 @@ const SCRIPTS_PERSONAGEM := ["jogador.gd", "encapuzado.gd", "npc.gd", "seguidor.
 func _ready() -> void:
 	var tamanho := fundo.texture.get_size() * fundo.scale
 	_criar_bordas(tamanho)
+	_criar_vinheta()
 	if not is_equal_approx(escala_personagens, 1.0):
 		for filho in $Mundo.get_children():
 			_ajustar_tamanho(filho)
@@ -75,6 +88,7 @@ func _ready() -> void:
 
 	Jogo.proximo_spawn = ""
 	Som.musica_do_cenario(scene_file_path, musica)
+	Som.ambiente_do_cenario(scene_file_path)
 	Jogo.mostrar_cena()
 
 
@@ -139,3 +153,23 @@ func _criar_bordas(tamanho: Vector2) -> void:
 		forma.shape = ret
 		forma.position = r.get_center()
 		corpo.add_child(forma)
+
+
+## Vinheta: camada fixa na tela, abaixo da batalha (40) e do diálogo (80).
+func _criar_vinheta() -> void:
+	if vinheta <= 0.0:
+		return
+	var camada := CanvasLayer.new()
+	camada.layer = 5
+	camada.name = "Vinheta"
+	var r := ColorRect.new()
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = SHADER_VINHETA
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("forca", vinheta)
+	r.material = m
+	camada.add_child(r)
+	add_child(camada)

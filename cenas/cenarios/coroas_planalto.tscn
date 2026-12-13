@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://cenas/personagens/encapuzado.tscn" id="5_enc"]
 [ext_resource type="Script" uid="uid://dlr0a7dng8apc" path="res://scripts/evento_falas.gd" id="6_falas"]
 [ext_resource type="Script" uid="uid://v88vhcnmb5j4" path="res://scripts/evento_batalha.gd" id="7_bat"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 
 [sub_resource type="RectangleShape2D" id="Ret_EstradaPonte"]
 size = Vector2(306.2, 61.2)
@@ -114,3 +115,17 @@ position = Vector2(1218.8, 1301.4)
 
 [node name="de_catedral" type="Marker2D" parent="Spawns" unique_id=872369587]
 position = Vector2(1760.8, 643.1)
+
+[node name="Chamine" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "chimney-smoke"
+tamanho = 2.0
+cor = Color(0.9, 0.9, 0.9, 0.52)
+pontos = PackedVector2Array(1058, 313)
+
+[node name="Polen" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "pollen-drift"
+quantidade = 5
+tamanho = 2.0
+cor = Color(1, 1, 0.85, 0.7)
