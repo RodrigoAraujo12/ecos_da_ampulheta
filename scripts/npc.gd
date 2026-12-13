@@ -155,16 +155,23 @@ func _criar_balao() -> Node2D:
 	return b
 
 
-## Balãozinho branco com "..." desenhado por código.
+## Balão de "..." animado, do pack PVFX (thinking-dots, quadros de 36 x 36).
 class BalaoFala extends Node2D:
+	const TEX := preload("res://assets/efeitos/pvfx/thinking-dots.png")
+	const QUADROS := 18
+	const MS_QUADRO := 75
+	var _spr: Sprite2D
 	func _ready() -> void:
 		z_index = 20
-	func _draw() -> void:
-		var r := Rect2(-24, -18, 48, 32)
-		draw_rect(r.grow(3), Color("1b2a6b"))
-		draw_rect(r, Color.WHITE)
-		var ponta := PackedVector2Array([Vector2(-6, 14), Vector2(6, 14), Vector2(0, 24)])
-		draw_colored_polygon(PackedVector2Array([Vector2(-9, 14), Vector2(9, 14), Vector2(0, 27)]), Color("1b2a6b"))
-		draw_colored_polygon(ponta, Color.WHITE)
-		for i in 3:
-			draw_circle(Vector2(-12 + i * 12, -2), 4.0, Color("1b2a6b"))
+		_spr = Sprite2D.new()
+		_spr.texture = TEX
+		_spr.hframes = 8
+		_spr.vframes = 3
+		_spr.centered = false
+		_spr.scale = Vector2.ONE * 2.0
+		# a pontinha de baixo do balão fica perto da origem, como no balão antigo
+		_spr.position = Vector2(-36, -36)
+		add_child(_spr)
+	func _process(_delta: float) -> void:
+		if visible:
+			_spr.frame = int(Time.get_ticks_msec() / MS_QUADRO) % QUADROS
