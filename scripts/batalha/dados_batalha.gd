@@ -68,6 +68,8 @@ const HEROIS := {
 		"velocidade": 13, "sorte": 6, "arma": 7, "precisao": 96, "evasao": 6,
 		"cresce": {"pv": 8, "pm": 2, "forca": 0.8, "magia": 1.1, "defesa": 0.8, "resistencia": 0.9, "velocidade": 0.2, "sorte": 0.3},
 		"tecnicas": ["analise", "descarga", "corda_extra"],
+		"fx_golpe": [["laser-impact", 2.2, "meio"]],   # soco do braço-canhão
+		"fx_defesa": "energy-shield",
 		"folha": "res://assets/personagens/kiro_pose_batalha.png",
 	},
 	"hoela": {
@@ -165,6 +167,7 @@ const TECNICAS := {
 		"descricao": "Mostra PV, elemento e truque de um inimigo. Ele leva +10% de dano por 3 turnos."},
 	"descarga": {"nome": "Descarga", "pm": 3, "tipo": "magico", "poder": 13,
 		"area": "unico", "elemento": "Raio", "visual": "projetil", "atrasa": 10,
+		"projetil": "plasma-bolt-flight", "fx": [["plasma-impact", 2.6, "meio"]], "fx_troca": true,
 		"descricao": "Raio do braço-canhão. Atrasa um pouco o alvo."},
 	"corda_extra": {"nome": "Corda Extra", "pm": 4, "tipo": "suporte", "efeito": "corda", "alvo": "aliado", "nivel": 7,
 		"descricao": "Dá corda num aliado: a barra de tempo dele anda 40."},

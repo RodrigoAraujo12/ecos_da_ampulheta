@@ -83,3 +83,10 @@ script = ExtResource("50_ambiente")
 efeito = "campfire-sparks"
 tamanho = 2.0
 pontos = PackedVector2Array(485, 262)
+
+[node name="OndasBarco" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "water-surface-ripples"
+tamanho = 1.3
+cor = Color(1, 0.88, 0.7, 0.55)
+pontos = PackedVector2Array(812, 284, 858, 294, 896, 280)

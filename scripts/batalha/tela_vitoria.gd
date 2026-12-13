@@ -309,6 +309,7 @@ func _cartao(r: Dictionary) -> PanelContainer:
 	var ganhos: Dictionary = r["ganhos"]
 	if subiu:
 		col.add_child(_texto("SUBIU DE NÍVEL!", 20, COR_BOM))
+		_brilho_nivel(painel)
 		var grade := GridContainer.new()
 		grade.columns = 4
 		grade.add_theme_constant_override("h_separation", 14)
@@ -415,3 +416,18 @@ func _texto(t: String, tam := 22, cor := Color.WHITE) -> Label:
 	l.add_theme_color_override("font_outline_color", Color("0a0f2a"))
 	l.add_theme_constant_override("outline_size", 5)
 	return l
+
+
+## Brilho de "level-up" (pack PVFX) subindo no canto do cartão de quem subiu de nível.
+func _brilho_nivel(painel: Control) -> void:
+	for atraso in [0.45, 1.9]:
+		get_tree().create_timer(atraso).timeout.connect(func() -> void:
+			if not is_instance_valid(painel):
+				return
+			var e := Pvfx.new()
+			e.efeito = "level-up"
+			e.fase_aleatoria = false
+			e.luz = true
+			e.scale = Vector2.ONE * 2.2
+			e.position = Vector2(painel.size.x - 70.0, 200.0)
+			painel.add_child(e))

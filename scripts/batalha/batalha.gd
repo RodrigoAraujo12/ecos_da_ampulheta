@@ -329,6 +329,9 @@ func _vez_do_heroi(c: Combatente) -> void:
 			"defender":
 				_fechar_menu()
 				c.defendendo = true
+				if c.ficha.has("fx_defesa"):
+					var esc := c.fx(String(c.ficha["fx_defesa"]), c.global_position, 2.2, Color(1, 1, 1, 0.85), true)
+					get_tree().create_timer(1.4).timeout.connect(esc.queue_free)
 				await _avisar("%s se defende." % c.nome, 0.7)
 				feito = true
 			"fugir":
@@ -579,6 +582,11 @@ func _efeito_eco(at: Combatente, alvos: Array, elemento: String) -> void:
 			for a in alvos:
 				at.raio_de_luz(a.ponto_mira(), 60.0)
 				await get_tree().create_timer(0.12).timeout
+		"Raio" when at.ficha.has("fx_defesa"):   # Kiro: rajada do braço-canhão em cada alvo
+			for a in alvos:
+				at.fx_lista([["railgun-shot", 2.4, "meio"], ["laser-impact", 2.6, "meio"]], a)
+				at.efeito_em(a.ponto_mira(), DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE), elemento, true)
+				await get_tree().create_timer(0.12).timeout
 		_:
 			for a in alvos:
 				at.efeito_em(a.ponto_mira(), DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE), elemento, true)
@@ -633,7 +641,7 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 					at.raio_de_luz(a.ponto_mira())
 				await get_tree().create_timer(0.15).timeout
 			elif visual == "projetil" or visual == "arco":
-				await at.lancar(alvo.ponto_mira(), elemento, visual == "arco")
+				await at.lancar(alvo.ponto_mira(), elemento, visual == "arco", String(t.get("projetil", "")))
 			for a in alvos:
 				if t.get("fx_troca", false):
 					Som.efeito_elemento(elemento)
