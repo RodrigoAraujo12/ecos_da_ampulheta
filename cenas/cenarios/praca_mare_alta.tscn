@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/praca_mare_alta.png" id="41_aguatex"]
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
+[ext_resource type="Script" uid="uid://ckjhfkdpvfu5x" path="res://scripts/fumaca_viva.gd" id="52_fumaca"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(81, 202.5)
@@ -48,6 +49,10 @@ texture_filter = 2
 scale = Vector2(1.66667, 1.66667)
 texture = ExtResource("2_fundo")
 centered = false
+
+[node name="FumacaViva" type="Node2D" parent="Fundo"]
+script = ExtResource("52_fumaca")
+retangulos = Array[Rect2]([Rect2(136, 244, 54, 64)])
 
 [node name="AguaViva" type="Sprite2D" parent="."]
 texture_filter = 2
