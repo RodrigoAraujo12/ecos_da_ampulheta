@@ -46,7 +46,7 @@ script = ExtResource("53_gira")
 
 [node name="AguaViva" type="Sprite2D" parent="."]
 texture_filter = 2
-position = Vector2(376.7, 1191.2)
+position = Vector2(0, 0)
 scale = Vector2(0.76555, 0.76555)
 texture = ExtResource("41_aguatex")
 centered = false
