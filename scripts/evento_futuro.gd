@@ -87,7 +87,12 @@ func _chegada() -> void:
 	await Jogo.piscar(Color("8a3cff"), 0.4)
 	var falas := Roteiro.ler(CHEGADA)
 	await Dialogo.falar(falas.slice(0, 5))
-	if spr_estatua:
+	if Cinema.existe("tobias_estatua"):
+		# cutscene em CG: o Tobias vira pedra
+		await Cinema.tocar("tobias_estatua")
+		if spr_estatua:
+			spr_estatua.material = mat_pedra
+	elif spr_estatua:
 		Som.efeito("magia", -4.0)
 		# vira pedra: pisca e o cinza sobe
 		for i in 3:
