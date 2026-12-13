@@ -17,8 +17,8 @@ convertidas para OGG e com introdução + loop unidos).
   magia_raio é uma mistura feita para o jogo (razor_buzz + impact_heavy_dull_2 + um estalo
   de ruído sintetizado).
   Sons ambiente em `assets/audio/ambiente/` (loops com emenda suave): amb_vento (ambient_wind),
-  amb_riacho (water_babbling_loop), amb_lava (water_boiling_loop), amb_goteira (water_dripping)
-  e amb_relogio (clock_ticking), do mesmo pack. amb_mar foi sintetizado para o jogo (ruído
+  amb_lava (water_boiling_loop), amb_goteira (water_dripping)
+  e amb_relogio (clock_ticking), do mesmo pack. amb_mar e amb_riacho (som de rio/cachoeira) foram sintetizados para o jogo (ruído
   filtrado com ondas lentas, numpy).
 - **Impact Sounds** e **Interface Sounds**, de **Kenney**. Licença CC0. Usados em sino.
 - Sons sintetizados para o jogo (areia e fenda): feitos com o ffmpeg e numpy, sem

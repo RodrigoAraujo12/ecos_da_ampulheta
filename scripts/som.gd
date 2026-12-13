@@ -80,7 +80,7 @@ const AMBIENTE_DO_CENARIO := {
 	"coroas_mare_alta": ["amb_mar", -14.0],
 	"farol_topo": ["amb_vento", -8.0],
 	"vale_cachoeiras": ["amb_riacho", -6.0],
-	"coroas_ponte": ["amb_riacho", -8.0],
+	"coroas_ponte": ["amb_riacho", -10.0],
 	"coroas_floresta": ["amb_riacho", -12.0],
 	"vila_arvores": ["amb_vento", -14.0],
 	"ruinas_oeste": ["amb_vento", -12.0],
