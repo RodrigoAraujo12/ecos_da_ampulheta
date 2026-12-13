@@ -89,9 +89,8 @@ func _criar_barqueiro() -> void:
 	npc.name = "Barqueiro"
 	var spr := npc.get_node("Sprite") as Sprite2D
 	spr.texture = TEX_BARQUEIRO
-	# folha em pixel grosso (quadros de 48 x 52), desenhada em dobro
-	spr.offset = Vector2(0, -25)
-	spr.scale = Vector2.ONE * 2.0
+	# folha no estilo do Ren (quadros de 112 x 128), em escala normal
+	spr.offset = Vector2(0, -62)
 	npc.set("nome", "Barqueiro")
 	npc.set("roteiro", BARQUEIRO_DEPOIS)
 	npc.position = global_position + pos_barqueiro
