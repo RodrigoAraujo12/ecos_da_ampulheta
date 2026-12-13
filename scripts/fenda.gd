@@ -53,7 +53,55 @@ void fragment() {
 }
 """
 
+## Lente na tela inteira: a imagem em volta da Fenda é puxada e torcida para dentro,
+## como um buraco negro. Fica numa camada por cima do mundo e lê a própria tela.
+const SHADER_LENTE := """
+shader_type canvas_item;
+uniform sampler2D tela : hint_screen_texture, filter_linear_mipmap;
+uniform vec2 centro = vec2(0.5, 0.5);
+uniform float forca = 0.0;
+uniform float aspecto = 1.7778;
+uniform float raio = 0.13;
+void fragment() {
+	vec2 d = SCREEN_UV - centro;
+	d.x *= aspecto;
+	float r = length(d);
+	vec2 dir = r > 0.0001 ? d / r : vec2(0.0);
+	float tremor = 1.0 + 0.06 * sin(TIME * 7.0) + 0.03 * sin(TIME * 13.0);
+	// o miolo (o próprio rasgo) fica como está; em volta, a luz é puxada
+	float fora = smoothstep(raio * 0.55, raio * 1.15, r);
+	float lente = forca * tremor * raio * raio * 1.6 / max(r, 0.02) * fora;
+	float giro = forca * 2.2 * raio / (r + raio * 0.6) * fora;
+	float nr = r + lente;
+	float ca = cos(giro), sa = sin(giro);
+	vec2 nd = dir * nr;
+	nd = vec2(nd.x * ca - nd.y * sa, nd.x * sa + nd.y * ca);
+	nd.x /= aspecto;
+	vec2 uv = centro + nd;
+	// separação de cor leve na borda, como lente
+	float ab = 0.004 * forca * fora * smoothstep(raio * 3.0, raio, r);
+	vec3 c;
+	c.r = textureLod(tela, uv + dir * ab, 0.0).r;
+	c.g = textureLod(tela, uv, 0.0).g;
+	c.b = textureLod(tela, uv - dir * ab, 0.0).b;
+	// escurece perto do horizonte e acende um anel roxo
+	c *= 1.0 - 0.45 * clamp(forca, 0.0, 1.0) * fora * smoothstep(raio * 2.2, raio, r);
+	float anel = exp(-pow((r - raio * 1.15) / (raio * 0.18), 2.0));
+	c += vec3(0.55, 0.3, 1.0) * anel * 0.45 * clamp(forca, 0.0, 1.2);
+	COLOR = vec4(c, 1.0);
+}
+"""
+
 var tamanho := Vector2(150, 230)
+var _lente: ColorRect
+var _camada_lente: CanvasLayer
+## Força da lente: 0 = nada; ~0.6 aberta; ~1.3 puxando.
+var forca_lente := 0.0:
+	set(v):
+		forca_lente = v
+		if _lente:
+			(_lente.material as ShaderMaterial).set_shader_parameter("forca", v)
+			_camada_lente.visible = v > 0.001
 var _halo: ColorRect
 var _chao: ColorRect
 var _graos: CPUParticles2D
@@ -101,6 +149,7 @@ static func areia_subindo(pai: Node, pos: Vector2, largura := 300.0) -> CPUParti
 
 
 func _ready() -> void:
+	_criar_lente()
 	# brilho roxo em volta do rasgo (soma luz no cenário) e uma mancha de luz no chão
 	_halo = _criar_halo(tamanho * Vector2(2.6, 1.9), Color(0.62, 0.35, 1.0))
 	_chao = _criar_halo(Vector2(tamanho.x * 2.4, tamanho.x * 0.8), Color(1.0, 0.75, 0.35))
@@ -195,6 +244,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _lente and forca_lente > 0.001:
+		var vp := get_viewport()
+		var tam := vp.get_visible_rect().size
+		var na_tela := vp.get_canvas_transform() * global_position
+		var m := _lente.material as ShaderMaterial
+		m.set_shader_parameter("centro", na_tela / tam)
+		m.set_shader_parameter("aspecto", tam.x / tam.y)
+		m.set_shader_parameter("raio", tamanho.y * 0.5 / tam.y)
 	if _arte:
 		_tempo_arte += delta
 		_arte.frame = int(_tempo_arte * 10.0) % QUADROS_ARTE
@@ -211,6 +268,7 @@ func abrir(segundos := 1.4) -> void:
 	luz.tween_property(_halo, "modulate:a", 1.0, segundos * 0.5).from(0.0)
 	luz.tween_property(_halo, "scale", Vector2.ONE, segundos).from(Vector2(0.2, 0.2)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	luz.tween_property(_chao, "modulate:a", 1.0, segundos).from(0.0)
+	luz.tween_property(self, "forca_lente", 0.6, segundos).from(0.0).set_trans(Tween.TRANS_SINE)
 	var t := create_tween()
 	t.tween_property(_rasgo, "scale", Vector2(0.25, 1.0), segundos * 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(_rasgo, "scale", Vector2.ONE, segundos * 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
@@ -224,6 +282,9 @@ func puxar(membros: Array, segundos := 1.6) -> void:
 	var forte := create_tween()
 	forte.tween_property(_halo, "scale", Vector2(1.25, 1.25), segundos * 0.5).set_trans(Tween.TRANS_SINE)
 	forte.tween_property(_halo, "scale", Vector2.ONE, segundos * 0.5).set_trans(Tween.TRANS_SINE)
+	var lente := create_tween()
+	lente.tween_property(self, "forca_lente", 1.15, segundos * 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	lente.tween_property(self, "forca_lente", 0.8, segundos * 0.4).set_trans(Tween.TRANS_SINE)
 	var t := create_tween().set_parallel()
 	var atraso := 0.0
 	for m in membros:
@@ -249,6 +310,7 @@ func fechar(segundos := 0.6) -> void:
 	var luz := create_tween().set_parallel()
 	luz.tween_property(_halo, "modulate:a", 0.0, segundos)
 	luz.tween_property(_chao, "modulate:a", 0.0, segundos)
+	luz.tween_property(self, "forca_lente", 0.0, segundos)
 	var t := create_tween()
 	t.tween_property(_rasgo, "scale", Vector2(1.2, 0.05), segundos * 0.5).set_ease(Tween.EASE_IN)
 	t.tween_property(_rasgo, "scale", Vector2(0.0, 0.0), segundos * 0.5)
@@ -256,6 +318,22 @@ func fechar(segundos := 0.6) -> void:
 	Jogo.piscar(Color(1.0, 0.92, 0.7, 0.45), 0.3)
 	await get_tree().create_timer(0.5).timeout
 	queue_free()
+
+
+func _criar_lente() -> void:
+	_camada_lente = CanvasLayer.new()
+	_camada_lente.layer = 2   # por cima do mundo, embaixo das caixas de diálogo
+	_camada_lente.visible = false
+	add_child(_camada_lente)
+	_lente = ColorRect.new()
+	var mat := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = SHADER_LENTE
+	mat.shader = sh
+	_lente.material = mat
+	_lente.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lente.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_camada_lente.add_child(_lente)
 
 
 static func _rampa_areia() -> Gradient:

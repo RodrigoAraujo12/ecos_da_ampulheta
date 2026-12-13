@@ -94,6 +94,10 @@ const DADOS := {
 	"magic-circle": [96, 64, 8, 3, 20, 80, false, 48, 47],
 	"rune-trap": [64, 48, 8, 3, 19, 65, false, 32, 39],
 	# sci-fi e avisos de golpe
+	"plasma-bolt-flight-violeta": [72, 28, 8, 1, 8, 60, true, 65, 14],
+	"plasma-impact-violeta": [88, 64, 8, 3, 18, 60, false, 54, 32],
+	"laser-impact-violeta": [80, 56, 8, 3, 18, 60, false, 64, 30],
+	"arcane-beam": [168, 64, 8, 1, 8, 75, true, 18, 32],
 	"laser-beam": [128, 24, 8, 1, 8, 60, true, 12, 12],
 	"laser-impact": [80, 56, 8, 3, 18, 60, false, 64, 30],
 	"plasma-bolt-flight": [72, 28, 8, 1, 8, 60, true, 65, 14],

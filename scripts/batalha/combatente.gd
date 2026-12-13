@@ -309,12 +309,13 @@ func conjurar(elemento: String) -> void:
 ## Feixe de laser de quem lança até `destino` (máquinas do futuro).
 func laser(destino: Vector2, segundos := 0.55) -> void:
 	var origem := ponto_mira() + Vector2(50 if e_inimigo else -50, -10)
-	var b := fx("laser-beam", origem, 1.0)
+	# feixe violeta (arcane-beam): a coroa de impacto fica ~150 px depois do apoio
+	var b := fx("arcane-beam", origem, 1.0)
 	var dist := origem.distance_to(destino)
-	b.scale = Vector2(dist / 116.0, 2.6)
+	b.scale = Vector2(dist / 132.0, 2.2)
 	b.rotation = (destino - origem).angle()
 	b.duracao = segundos
-	fx("laser-impact", destino, 2.4)
+	fx("laser-impact-violeta", destino, 2.4)
 
 
 ## Efeitos que têm direção (saem de quem ataca).
