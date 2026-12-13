@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://c8lyk3m30dlbs" path="res://scripts/evento_cais.gd" id="5_evento"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/cais_barco_frente.png" id="51_barco"]
 
 [sub_resource type="CircleShape2D" id="Circulo_fogo"]
 radius = 22.0
@@ -20,6 +21,23 @@ escala_personagens = 0.7
 texture_filter = 2
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
+centered = false
+
+[node name="Agua" type="Node2D" parent="."]
+
+[node name="OndasBarco" type="Node2D" parent="Agua"]
+script = ExtResource("50_ambiente")
+efeito = "water-surface-ripples-ouro"
+tamanho = 1.9
+cor = Color(1, 1, 1, 0.85)
+luz = false
+pontos = PackedVector2Array(810, 284, 855, 277, 888, 267)
+
+[node name="BarcoFrente" type="Sprite2D" parent="Agua"]
+texture_filter = 2
+position = Vector2(774.95, 219.45)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("51_barco")
 centered = false
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=1907539238]
@@ -83,10 +101,3 @@ script = ExtResource("50_ambiente")
 efeito = "campfire-sparks"
 tamanho = 2.0
 pontos = PackedVector2Array(485, 262)
-
-[node name="OndasBarco" type="Node2D" parent="Frente"]
-script = ExtResource("50_ambiente")
-efeito = "water-surface-ripples"
-tamanho = 1.3
-cor = Color(1, 0.88, 0.7, 0.55)
-pontos = PackedVector2Array(812, 284, 858, 294, 896, 280)

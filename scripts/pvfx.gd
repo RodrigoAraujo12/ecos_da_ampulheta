@@ -29,6 +29,7 @@ const DADOS := {
 	"rising-embers": [64, 96, 8, 4, 30, 80, true],
 	"footstep-puff": [38, 28, 8, 2, 9, 60, false],
 	"water-surface-ripples": [56, 36, 8, 2, 16, 75, true],
+	"water-surface-ripples-ouro": [56, 36, 8, 2, 16, 75, true],
 	"alert-exclaim": [36, 36, 8, 2, 13, 70, false],
 	"question-mark": [36, 36, 8, 2, 13, 75, false],
 	"thinking-dots": [36, 36, 8, 3, 18, 75, true],
