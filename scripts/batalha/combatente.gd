@@ -251,6 +251,11 @@ const CONJURO := {
 	"Fogo": "fire-cast", "Luz": "holy-cast", "Terra": "nature-cast", "Vento": "nature-cast",
 	"Água": "water-cast", "Raio": "lightning-cast", "Sombra": "shadow-cast",
 }
+## Som de quem lança, por elemento (sem elemento: o "magia" de sempre).
+const SOM_CONJURO := {
+	"Fogo": "conjuro_fogo", "Água": "conjuro_agua", "Vento": "conjuro_vento", "Terra": "conjuro_terra",
+	"Raio": "conjuro_raio", "Luz": "conjuro_luz", "Sombra": "conjuro_sombra",
+}
 ## Aura de cada estado: [efeito, onde ("pe", "meio" ou "cabeca"), transparência].
 const AURA := {
 	"queimadura": ["burning-aura", "pe", 0.9],
@@ -297,7 +302,37 @@ func fx(nome: String, pos: Vector2, escala := 2.5, cor := Color.WHITE, luz := fa
 
 ## Círculo de conjuração em quem lança a técnica.
 func conjurar(elemento: String) -> void:
+	Som.efeito(SOM_CONJURO.get(elemento, "magia"), -2.0)
 	fx(CONJURO.get(elemento, "arcane-cast"), ponto_mira() + Vector2(0, 10), 2.6)
+
+
+## Feixe de laser de quem lança até `destino` (máquinas do futuro).
+func laser(destino: Vector2, segundos := 0.55) -> void:
+	var origem := ponto_mira() + Vector2(50 if e_inimigo else -50, -10)
+	var b := fx("laser-beam", origem, 1.0)
+	var dist := origem.distance_to(destino)
+	b.scale = Vector2(dist / 116.0, 2.6)
+	b.rotation = (destino - origem).angle()
+	b.duracao = segundos
+	fx("laser-impact", destino, 2.4)
+
+
+## Círculo de magia no chão, embaixo de quem lança (Ecos, Hora Marcada).
+func circulo_magico() -> void:
+	var c := fx("magic-circle", global_position + Vector2(0, 8), clampf(altura_corpo() / 45.0, 2.4, 4.0))
+	c.z_index = 1
+
+
+## Aviso de golpe grande: anel no chão de cada alvo e "!" vermelho em cima de quem vai atacar.
+func avisar_golpe(alvos: Array) -> void:
+	for a in alvos:
+		fx("aoe-circle-warn", a.global_position + Vector2(0, 6), 2.6).z_index = 1
+	var topo := ponto_mira() + Vector2(0, -150) if ficha.get("pendurado", false) else global_position + Vector2(0, -altura_corpo() - 30)
+	var ex := fx("danger-exclamation", topo, 2.6)
+	ex.z_index = 60
+	var fogo := fx("enrage-flare", global_position, clampf(altura_corpo() / 70.0, 1.6, 3.0), Color(1, 1, 1, 0.8))
+	fogo.z_index = 1
+	fogo.duracao = 2.0   # em laço: some sozinho
 
 
 ## Estados com efeito em volta do corpo (queimadura, lentidão, escudo...).
@@ -342,8 +377,9 @@ func _atualizar_auras() -> void:
 
 
 ## Lança uma magia que voa até `destino` (reta ou em arco, como granada).
-func lancar(destino: Vector2, elemento: String, arco := false) -> void:
-	var nome: String = PROJETIL.get(elemento, "arcane-bolt-flight")
+func lancar(destino: Vector2, elemento: String, arco := false, nome := "") -> void:
+	if nome == "":
+		nome = PROJETIL.get(elemento, "arcane-bolt-flight")
 	var origem := ponto_mira() + Vector2(-40 if not e_inimigo else 40, 0)
 	var duracao := 0.45 if not arco else 0.6
 	var bola := fx(nome, origem, 2.8)
@@ -477,7 +513,11 @@ func animar_dano(valor: int, critico := false, cor := Color.WHITE) -> void:
 func animar_queda() -> void:
 	var t := create_tween().set_parallel()
 	if e_inimigo:
-		fx("death-poof", ponto_mira(), clampf(altura_corpo() / 40.0, 2.5, 5.0))
+		if ficha.get("mecanico", false):
+			fx("mech-explosion", global_position + Vector2(0, 6), clampf(altura_corpo() / 55.0, 2.2, 5.0))
+			Som.efeito("explosao", -2.0)
+		else:
+			fx("death-poof", ponto_mira(), clampf(altura_corpo() / 40.0, 2.5, 5.0))
 		for i in 3:
 			t.chain().tween_property(self, "modulate:a", 0.2, 0.07)
 			t.chain().tween_property(self, "modulate:a", 1.0, 0.07)

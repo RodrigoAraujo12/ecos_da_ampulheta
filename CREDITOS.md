@@ -12,6 +12,8 @@ convertidas para OGG e com introdução + loop unidos).
   golpe1-3, critico, bloqueio, errou, sacar, porta_abre, porta_fecha, bau, moedas, pagina,
   cura, salvar, queda, rangido, passo1-4, magia, magia_fogo, magia_agua, magia_vento,
   magia_terra, magia_luz, magia_sombra e explosao (volume ajustado para o jogo).
+  Os sons de conjuração (conjuro_fogo, conjuro_agua, conjuro_vento, conjuro_terra, conjuro_raio,
+  conjuro_luz, conjuro_sombra) também vêm desse pack.
   magia_raio é uma mistura feita para o jogo (razor_buzz + impact_heavy_dull_2 + um estalo
   de ruído sintetizado).
 - **Impact Sounds** e **Interface Sounds**, de **Kenney**. Licença CC0. Usados em sino.

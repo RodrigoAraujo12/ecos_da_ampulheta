@@ -83,7 +83,7 @@ func _rodar(jogador: Node2D) -> void:
 	await Dialogo.falar(Roteiro.ler(ANTES_2))
 	await Cinema.tocar("pendulo")
 
-	var resultado := await Jogo.batalha(["pendulo"], {
+	var resultado := await Jogo.batalha(["morcego", "pendulo", "morcego"], {
 		"sem_fuga": true, "historia": true, "fragmento": true,
 		"fase2": {"depois_de": "pendulo", "id": "abade", "falas": FASE_2, "areia": 100, "video": "abade"},
 	})

@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://v88vhcnmb5j4" path="res://scripts/evento_batalha.gd" id="11_bat"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="44_ambiente"]
+[ext_resource type="Script" path="res://scripts/pvfx.gd" id="45_pvfx"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Porta"]
 size = Vector2(70, 20)
@@ -28,6 +29,20 @@ texture_filter = 2
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("2_fundo")
 centered = false
+
+[node name="HoloConsole" type="Sprite2D" parent="."]
+position = Vector2(299.8, 244.8)
+scale = Vector2(1.5, 1.5)
+script = ExtResource("45_pvfx")
+efeito = "hologram-glitch"
+luz = true
+
+[node name="HoloCentro" type="Sprite2D" parent="."]
+position = Vector2(456.5, 342.1)
+scale = Vector2(1.8, 1.8)
+script = ExtResource("45_pvfx")
+efeito = "hologram-glitch"
+luz = true
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=1033295966]
 

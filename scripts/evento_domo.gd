@@ -135,7 +135,7 @@ func _acordar(jogador: Node2D) -> void:
 	Som.musica("vilao")
 	await Cinema.tocar("guardiao_domo")
 	Jogo.em_transicao = false
-	var resultado := await Jogo.batalha(["guardiao_domo"], {"convidados": ["kiro"], "sem_fuga": true, "historia": true})
+	var resultado := await Jogo.batalha(["drone_congelado", "guardiao_domo", "drone_congelado"], {"convidados": ["kiro"], "sem_fuga": true, "historia": true})
 	if resultado != "vitoria":
 		return   # derrota: o cenário recomeça
 	Jogo.em_transicao = true

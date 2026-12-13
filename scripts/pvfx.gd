@@ -78,6 +78,26 @@ const DADOS := {
 	"poisoned": [64, 80, 8, 3, 18, 80, true, 32, 72],
 	"arrow-flight": [51, 15, 8, 1, 8, 60, true, 45, 7],
 	"arrow-impact": [64, 32, 8, 3, 17, 60, false, 50, 17],
+	# círculos de magia
+	"magic-circle": [96, 64, 8, 3, 20, 80, false, 48, 47],
+	"rune-trap": [64, 48, 8, 3, 19, 65, false, 32, 39],
+	# sci-fi e avisos de golpe
+	"laser-beam": [128, 24, 8, 1, 8, 60, true, 12, 12],
+	"laser-impact": [80, 56, 8, 3, 18, 60, false, 64, 30],
+	"plasma-bolt-flight": [72, 28, 8, 1, 8, 60, true, 65, 14],
+	"plasma-impact": [88, 64, 8, 3, 18, 60, false, 54, 32],
+	"emp-pulse": [120, 120, 8, 2, 14, 60, false, 60, 60],
+	"scanner-sweep": [104, 64, 8, 3, 24, 70, true, 52, 30],
+	"hologram-glitch": [48, 64, 8, 2, 16, 75, true, 24, 60],
+	"energy-shield": [88, 64, 8, 2, 16, 75, true, 44, 57],
+	"mech-explosion": [120, 128, 8, 3, 19, 70, false, 60, 119],
+	"railgun-shot": [160, 32, 8, 2, 15, 60, false, 9, 16],
+	"aoe-circle-warn": [96, 64, 8, 3, 19, 65, false, 48, 32],
+	"enrage-flare": [64, 64, 8, 2, 12, 75, true, 32, 54],
+	"laser-sightline": [128, 32, 8, 2, 12, 60, true, 14, 16],
+	"boss-roar-wave": [128, 104, 8, 2, 15, 70, false, 64, 58],
+	"danger-exclamation": [48, 48, 8, 2, 12, 60, false, 24, 28],
+	"teleport-beam": [48, 72, 8, 2, 13, 60, false, 24, 66],
 	"petal-gust": [96, 64, 8, 2, 15, 70, false, 48, 32],
 }
 

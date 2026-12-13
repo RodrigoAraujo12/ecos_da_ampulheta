@@ -143,7 +143,7 @@ func _julgamento() -> void:
 	Som.musica("vilao")
 	await Cinema.tocar("rainha_hoela")
 	Jogo.em_transicao = false
-	var r := await Jogo.batalha(["rainha_hoela"], {"sem_fuga": true, "historia": true,
+	var r := await Jogo.batalha(["vaerin", "rainha_hoela", "vaerin"], {"sem_fuga": true, "historia": true,
 			"ate_pv": 0.3, "frase_fim": "Hoela pousa."})
 	if r != "vitoria":
 		return
@@ -189,7 +189,7 @@ func _abade() -> void:
 	Som.musica("chefe")
 	await Cinema.tocar("abade_olho")
 	Jogo.em_transicao = false
-	var r := await Jogo.batalha(["abade_olho"], {"convidados": ["hoela"], "sem_fuga": true, "historia": true})
+	var r := await Jogo.batalha(["encapuzado", "abade_olho", "encapuzado"], {"convidados": ["hoela"], "sem_fuga": true, "historia": true})
 	if r != "vitoria":
 		return
 	Jogo.em_transicao = true

@@ -407,7 +407,6 @@ func _usar_suporte(at: Combatente, tid: String, alvo: Combatente = null) -> void
 	var t: Dictionary = DadosBatalha.TECNICAS[tid]
 	at.pm -= int(t["pm"])
 	await _avisar("%s usa %s!" % [at.nome, t["nome"]], 0.6)
-	Som.efeito("magia")
 	at.conjurar(at.ficha.get("elemento", ""))
 	await at.animar_tecnica(DadosBatalha.COR_ELEMENTO.get(at.ficha.get("elemento", ""), Color.WHITE))
 	match t.get("efeito", ""):
@@ -618,11 +617,11 @@ func _usar_tecnica(at: Combatente, tid: String, alvo: Combatente) -> void:
 				_atrasar(a, float(t["atrasa"]))
 		await at.voltar()
 	else:
-		Som.efeito("magia")
 		at.conjurar(elemento)
 		await at.animar_tecnica(cor)
 		var visual: String = t.get("visual", "")
 		if t.get("eco", false):
+			at.circulo_magico()
 			await _efeito_eco(at, alvos, elemento)
 		else:
 			if visual == "raio" and elemento != "Raio":   # o Raio já cai do céu no impacto
@@ -845,6 +844,14 @@ func _causar_dano(alvo: Combatente, valor: int, critico := false, cor := Color.W
 			if alvo.ficha.has("q_pousada"):
 				alvo.sprite.frame = int(alvo.ficha["q_pousada"])
 			await _avisar(String(opcoes.get("frase_fim", "%s se rende." % alvo.nome)), 1.6)
+			# a luta acaba com a rendição: os aliados do chefe recuam juntos
+			for o in inimigos:
+				if o.vivo and o != alvo:
+					o.vivo = false
+					o.fugiu = true
+					prontos.erase(o)
+					var t: Tween = o.create_tween()
+					t.tween_property(o, "modulate:a", 0.0, 0.5)
 			return
 	var antes := alvo.pv
 	alvo.pv = maxi(0, alvo.pv - valor)
@@ -1046,7 +1053,6 @@ func _magia_do_inimigo(e: Combatente, alvo: Combatente) -> void:
 	if e.ficha.has("q_magia"):
 		e.sprite.frame = int(e.ficha["q_magia"])
 	await _avisar("%s usa %s!" % [e.nome, nome_magia], 0.5)
-	Som.efeito("magia")
 	e.conjurar(elemento)
 	await get_tree().create_timer(0.35).timeout
 	await e.efeito_em(alvo.ponto_mira(), DadosBatalha.COR_ELEMENTO.get(elemento, Color.WHITE), elemento)
@@ -1061,7 +1067,9 @@ func _turno_pendulo(e: Combatente, alvo: Combatente) -> void:
 		e.sprite.frame = int(e.ficha["q_ataque"])
 		await _avisar("VARREDURA!", 0.5)
 		await Jogo.piscar(Color("c8a060"), 0.3)
+		e.fx("boss-roar-wave", e.ponto_mira(), 3.0)
 		for h in herois.filter(func(x): return x.vivo):
+			e.efeito_em(h.ponto_mira(), DadosBatalha.COR_ELEMENTO["Terra"], "Terra", true)
 			var r := _calcular_fisico(e, h, 1.2, "Terra")
 			r["errou"] = false
 			await _aplicar_resultado(e, h, r)
@@ -1072,6 +1080,7 @@ func _turno_pendulo(e: Combatente, alvo: Combatente) -> void:
 		await _avisar("O Pêndulo levanta uma ONDA DE AREIA!", 0.5)
 		await Jogo.piscar(Color("c8a060"), 0.2)
 		for h in herois.filter(func(x): return x.vivo):
+			e.efeito_em(h.ponto_mira(), DadosBatalha.COR_ELEMENTO["Terra"], "Terra")
 			await _aplicar_resultado(e, h, _calcular_magico(e, h, 10.0, "Terra"))
 		_pintar_campo("Terra")
 		e.extra["contagem"] = contagem - 1
@@ -1082,6 +1091,9 @@ func _turno_pendulo(e: Combatente, alvo: Combatente) -> void:
 		_pintar_campo("Terra")
 		e.sprite.frame = int(e.ficha["q_parado"])
 		e.extra["contagem"] = contagem - 1
+	if int(e.extra["contagem"]) <= 1 and e.vivo:
+		e.avisar_golpe(herois.filter(func(x): return x.vivo))
+		await _avisar("O Pêndulo toma impulso: a VARREDURA vem no próximo turno dele!", 1.2)
 
 
 func _turno_abade(e: Combatente, alvo: Combatente) -> void:
@@ -1125,6 +1137,8 @@ func _turno_abade(e: Combatente, alvo: Combatente) -> void:
 		e.extra["marca_turnos"] = 2
 		alvo.estados["marcado"] = 1
 		e.conjurar("Sombra")
+		e.circulo_magico()
+		alvo.fx("rune-trap", alvo.global_position + Vector2(0, 6), 2.6, Color("c8a0ff"))
 		await e.animar_tecnica(Color("c8a0ff"))
 		alvo.numero("Hora Marcada", Color("c8a0ff"), true)
 		await _avisar("O Abade marcou %s! Em 2 turnos dele, vem um golpe enorme.\nUse Areia > Adiantar em %s para desfazer a marca!" % [alvo.nome, alvo.nome], 3.0)
@@ -1238,9 +1252,14 @@ func _turno_guardiao(e: Combatente, alvo: Combatente) -> void:
 		e.sprite.frame = int(e.ficha.get("q_magia", e.ficha["q_ataque"]))
 		await _avisar("VARREDURA DE SEGURANÇA!", 0.6)
 		e.conjurar("Raio")
+		e.fx("emp-pulse", e.ponto_mira(), 3.2)
+		Som.efeito("magia_raio")
 		await Jogo.piscar(Color("b070ff"), 0.3)
 		for h in herois.filter(func(x): return x.vivo):
-			e.efeito_em(h.ponto_mira(), DadosBatalha.COR_ELEMENTO["Raio"], "Raio", true)
+			var s := e.fx("scanner-sweep", h.global_position + Vector2(0, -10), 2.4)
+			s.duracao = 0.9
+			e.laser(h.ponto_mira())
+			await get_tree().create_timer(0.15).timeout
 			var r := _calcular_magico(e, h, 19.0, "Raio")
 			await _aplicar_resultado(e, h, r)
 		_pintar_campo("Raio")
@@ -1251,8 +1270,9 @@ func _turno_guardiao(e: Combatente, alvo: Combatente) -> void:
 			e.sprite.frame = int(e.ficha.get("q_magia", e.ficha["q_ataque"]))
 			await _avisar("O Guardião solta uma DESCARGA!", 0.5)
 			e.conjurar("Raio")
-			await e.lancar(alvo.ponto_mira(), "Raio")
-			e.efeito_em(alvo.ponto_mira(), DadosBatalha.COR_ELEMENTO["Raio"], "Raio")
+			await e.lancar(alvo.ponto_mira(), "Raio", false, "plasma-bolt-flight")
+			e.fx("plasma-impact", alvo.ponto_mira(), 2.6)
+			Som.efeito("magia_raio", -4.0)
 			await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 17.0, "Raio"))
 			_pintar_campo("Raio")
 			e.sprite.frame = int(e.ficha["q_parado"])
@@ -1262,6 +1282,9 @@ func _turno_guardiao(e: Combatente, alvo: Combatente) -> void:
 			await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Raio"))
 			await e.voltar()
 		e.extra["contagem"] = contagem - 1
+		if contagem - 1 <= 1:
+			e.avisar_golpe(herois.filter(func(x): return x.vivo))
+			await _avisar("O Guardião trava a mira no grupo: a VARREDURA vem no próximo turno dele!", 1.4)
 
 
 func _turno_sentinela(e: Combatente, alvo: Combatente) -> void:
@@ -1296,6 +1319,7 @@ func _turno_sentinela(e: Combatente, alvo: Combatente) -> void:
 		e.extra["contagem"] = contagem - 1
 		e.extra["travas"] = 0
 		if contagem - 1 <= 1:
+			e.avisar_golpe(herois.filter(func(x): return x.vivo))
 			await _avisar("O ponteiro está quase no 12! Acerte a Sentinela 2 vezes antes do próximo turno dela.\n(Dica: use Areia > Adiantar para agir antes.)", 2.2)
 
 

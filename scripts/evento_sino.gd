@@ -86,7 +86,7 @@ func _rodar(jogador: Node2D) -> void:
 		await _tremer(jogador, 1.2)
 	if chefe:
 		chefe.visible = false   # na tela de batalha ela aparece de novo
-	var resultado := await Jogo.batalha(["sentinela"], {"sem_fuga": true, "historia": true})
+	var resultado := await Jogo.batalha(["gargula", "sentinela", "gargula"], {"sem_fuga": true, "historia": true})
 	if resultado != "vitoria":
 		return  # derrota: o cenário recomeça
 	if Cinema.existe("sentinela_fim"):
