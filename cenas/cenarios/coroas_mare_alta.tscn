@@ -34,23 +34,25 @@ nome_cenario = "Maré-Alta (300 anos atrás)"
 
 [node name="Fundo" type="Sprite2D" parent="." unique_id=1342796985]
 texture_filter = 2
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("2_fundo")
 centered = false
 
 [node name="AguaViva" type="Sprite2D" parent="."]
 texture_filter = 2
 position = Vector2(0.0, 0.0)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("41_aguatex")
 centered = false
 script = ExtResource("40_aguaviva")
 velocidade = 18.0
 forca = 0.35
 ondulacao = 1.5
+densidade = 2.0
 
 [node name="BrilhoAgua" type="Node2D" parent="AguaViva"]
 script = ExtResource("42_brilhoagua")
+densidade = 0.2
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=140481329]
 
@@ -181,7 +183,9 @@ faixa = Rect2(0, 0, 0.6, 1)
 [node name="Bandeiras" type="Node2D" parent="Fundo"]
 script = ExtResource("51_bandeira")
 retangulos = Array[Rect2]([Rect2(629, 500, 32, 70), Rect2(705, 560, 35, 79), Rect2(1004, 500, 30, 65), Rect2(1060, 250, 40, 88)])
+densidade = 2.0
 
 [node name="FumacaViva" type="Node2D" parent="Fundo"]
 script = ExtResource("52_fumaca")
 retangulos = Array[Rect2]([Rect2(220, 0, 145, 140), Rect2(378, 60, 72, 140)])
+densidade = 2.0

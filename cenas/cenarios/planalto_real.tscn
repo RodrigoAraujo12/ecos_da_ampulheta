@@ -22,7 +22,7 @@ nome_cenario = "Planalto Real"
 
 [node name="Fundo" type="Sprite2D" parent="." unique_id=2038914946]
 texture_filter = 2
-scale = Vector2(1.5311, 1.5311)
+scale = Vector2(0.76555, 0.76555)
 texture = ExtResource("2_fundo")
 centered = false
 

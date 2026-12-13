@@ -25,7 +25,7 @@ nome_cenario = "Planalto da Catedral"
 
 [node name="Fundo" type="Sprite2D" parent="." unique_id=382154967]
 texture_filter = 2
-scale = Vector2(1.5311, 1.5311)
+scale = Vector2(0.76555, 0.76555)
 texture = ExtResource("2_fundo")
 centered = false
 
@@ -134,3 +134,4 @@ cor = Color(1, 1, 0.85, 0.7)
 [node name="FumacaViva" type="Node2D" parent="Fundo"]
 script = ExtResource("52_fumaca")
 retangulos = Array[Rect2]([Rect2(665, 55, 95, 145)])
+densidade = 2.0

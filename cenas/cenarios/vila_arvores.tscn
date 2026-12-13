@@ -20,23 +20,25 @@ nome_cenario = "Vila nas Árvores"
 [node name="Fundo" type="Sprite2D" parent="." unique_id=1223068849]
 texture_filter = 2
 position = Vector2(33, -7)
-scale = Vector2(1.5311, 1.5311)
+scale = Vector2(0.76555, 0.76555)
 texture = ExtResource("2_fundo")
 centered = false
 
 [node name="AguaViva" type="Sprite2D" parent="."]
 texture_filter = 2
 position = Vector2(33.0, -7.0)
-scale = Vector2(1.5311, 1.5311)
+scale = Vector2(0.76555, 0.76555)
 texture = ExtResource("41_aguatex")
 centered = false
 script = ExtResource("40_aguaviva")
 velocidade = 18.0
 forca = 0.35
 ondulacao = 1.5
+densidade = 2.0
 
 [node name="BrilhoAgua" type="Node2D" parent="AguaViva"]
 script = ExtResource("42_brilhoagua")
+densidade = 0.2
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=2021373289]
 

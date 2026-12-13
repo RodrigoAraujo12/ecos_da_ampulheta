@@ -46,27 +46,30 @@ nome_cenario = "Praça Maré Alta"
 
 [node name="Fundo" type="Sprite2D" parent="." unique_id=739206584]
 texture_filter = 2
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("2_fundo")
 centered = false
 
 [node name="FumacaViva" type="Node2D" parent="Fundo"]
 script = ExtResource("52_fumaca")
 retangulos = Array[Rect2]([Rect2(136, 244, 54, 64)])
+densidade = 2.0
 
 [node name="AguaViva" type="Sprite2D" parent="."]
 texture_filter = 2
 position = Vector2(0.0, 0.0)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("41_aguatex")
 centered = false
 script = ExtResource("40_aguaviva")
 velocidade = 18.0
 forca = 0.35
 ondulacao = 1.5
+densidade = 2.0
 
 [node name="BrilhoAgua" type="Node2D" parent="AguaViva"]
 script = ExtResource("42_brilhoagua")
+densidade = 0.2
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=1623874341]
 
@@ -116,98 +119,98 @@ script = ExtResource("21_prof")
 [node name="PosteCanteiro" type="Sprite2D" parent="Mundo/Profundidade" unique_id=270697204]
 texture_filter = 2
 position = Vector2(1386.7, 1186.7)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("20_poste_canteiro")
 centered = false
-offset = Vector2(0, -87)
+offset = Vector2(0, -174)
 
 [node name="CasaBandeira" type="Sprite2D" parent="Mundo/Profundidade" unique_id=105296630]
 texture_filter = 2
 position = Vector2(466.7, 871.7)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("30_0")
 centered = false
-offset = Vector2(0, -159)
+offset = Vector2(0, -318)
 
 [node name="PosteTorre" type="Sprite2D" parent="Mundo/Profundidade" unique_id=630035595]
 texture_filter = 2
 position = Vector2(1625, 818.3)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("30_1")
 centered = false
-offset = Vector2(0, -89)
+offset = Vector2(0, -178)
 
 [node name="ArvoreCaixas" type="Sprite2D" parent="Mundo/Profundidade" unique_id=1635847860]
 texture_filter = 2
 position = Vector2(761.7, 996.7)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("30_2")
 centered = false
-offset = Vector2(0, -117)
+offset = Vector2(0, -234)
 
 [node name="BarracaCasinha" type="Sprite2D" parent="Mundo/Profundidade" unique_id=389135335]
 texture_filter = 2
 position = Vector2(1655, 1076.7)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("30_3")
 centered = false
-offset = Vector2(0, -158)
+offset = Vector2(0, -316)
 
 [node name="PosteLeste" type="Sprite2D" parent="Mundo/Profundidade" unique_id=928526222]
 texture_filter = 2
 position = Vector2(1615, 1005)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("30_4")
 centered = false
-offset = Vector2(0, -100)
+offset = Vector2(0, -200)
 
 [node name="Canteiro" type="Sprite2D" parent="Mundo/Profundidade" unique_id=774241326]
 texture_filter = 2
 position = Vector2(1393.3, 1110)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("30_5")
 centered = false
-offset = Vector2(0, -52)
+offset = Vector2(0, -104)
 
 [node name="GradePierLeste" type="Sprite2D" parent="Mundo/Profundidade" unique_id=1357094800]
 texture_filter = 2
 position = Vector2(1813.3, 1706.7)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("30_6")
 centered = false
-offset = Vector2(0, -499)
+offset = Vector2(0, -998)
 
 [node name="MuralhaPortao" type="Sprite2D" parent="Mundo/Profundidade" unique_id=1823438538]
 texture_filter = 2
 position = Vector2(396.7, 1471.7)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("30_7")
 centered = false
-offset = Vector2(0, -220)
+offset = Vector2(0, -440)
 
 [node name="PosteMercado" type="Sprite2D" parent="Mundo/Profundidade" unique_id=2097354835]
 texture_filter = 2
 position = Vector2(978.3, 1006.7)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("30_8")
 centered = false
-offset = Vector2(0, -117)
+offset = Vector2(0, -234)
 
 [node name="MastroBandeiras" type="Sprite2D" parent="Mundo/Profundidade" unique_id=114783530]
 texture_filter = 2
 position = Vector2(1080, 1163.3)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("30_9")
 centered = false
-offset = Vector2(0, -133)
+offset = Vector2(0, -266)
 
 [node name="RedePier" type="Sprite2D" parent="Mundo/Profundidade" unique_id=2054925590]
 texture_filter = 2
 position = Vector2(2146.7, 1018.3)
-scale = Vector2(1.66667, 1.66667)
+scale = Vector2(0.833335, 0.833335)
 texture = ExtResource("30_10")
 centered = false
-offset = Vector2(0, -48)
+offset = Vector2(0, -96)
 
 [node name="Frente" type="Node2D" parent="." unique_id=1781451506]
 z_index = 10
