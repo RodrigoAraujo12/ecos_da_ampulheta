@@ -24,6 +24,7 @@
 [ext_resource type="Texture2D" uid="uid://cpurui0q218gk" path="res://assets/cenarios/praca_frente/m_rede_pier.png" id="30_10"]
 [ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/praca_mare_alta.png" id="41_aguatex"]
+[ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(81, 202.5)
@@ -57,6 +58,9 @@ script = ExtResource("40_aguaviva")
 velocidade = 18.0
 forca = 0.35
 ondulacao = 1.5
+
+[node name="BrilhoAgua" type="Node2D" parent="AguaViva"]
+script = ExtResource("42_brilhoagua")
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=1623874341]
 

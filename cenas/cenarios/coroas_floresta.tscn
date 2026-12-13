@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://khd11knr0pry" path="res://assets/objetos/parede_cipo_alto.png" id="17_parede_alto"]
 [ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/coroas_floresta.png" id="41_aguatex"]
+[ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Oeste"]
 size = Vector2(24, 90)
@@ -45,6 +46,9 @@ script = ExtResource("40_aguaviva")
 velocidade = 18.0
 forca = 0.35
 ondulacao = 1.5
+
+[node name="BrilhoAgua" type="Node2D" parent="AguaViva"]
+script = ExtResource("42_brilhoagua")
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=1913992369]
 

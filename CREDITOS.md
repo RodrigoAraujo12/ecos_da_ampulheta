@@ -23,5 +23,8 @@ convertidas para OGG e com introdução + loop unidos).
 Licença CC0 1.0 (domínio público). Arquivos em `assets/efeitos/` (os que não começam com `fx_` e a `fenda.png`).
 As folhas `fx_*.png` (magias, golpe, crítico, cura e areia) e a `fenda.png` (rasgo animado da Fenda) foram geradas com o Gemini.
 
+**PVFX Foundry 1.3** (Pixel VFX Studio). Licença CC0 1.0 (domínio público).
+Arquivos em `assets/efeitos/pvfx/` (brilho da água, chuva, ambiente, poeira dos passos, balões de emoção).
+
 ## Arte
 Cenários e personagens gerados com auxílio de IA (ChatGPT e Gemini) e ajustados para o jogo.

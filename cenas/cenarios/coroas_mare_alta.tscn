@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://dlr0a7dng8apc" path="res://scripts/evento_falas.gd" id="9_falas"]
 [ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/coroas_mare_alta.png" id="41_aguatex"]
+[ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 
 [sub_resource type="RectangleShape2D" id="Ret_PortaoOeste"]
 size = Vector2(162, 60.8)
@@ -44,6 +45,9 @@ script = ExtResource("40_aguaviva")
 velocidade = 18.0
 forca = 0.35
 ondulacao = 1.5
+
+[node name="BrilhoAgua" type="Node2D" parent="AguaViva"]
+script = ExtResource("42_brilhoagua")
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=140481329]
 

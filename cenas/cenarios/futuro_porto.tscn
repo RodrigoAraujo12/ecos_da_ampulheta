@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 [ext_resource type="Script" path="res://scripts/agua_corrente.gd" id="40_aguaviva"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/futuro_porto.png" id="41_aguatex"]
+[ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
+[ext_resource type="Script" path="res://scripts/chuva.gd" id="43_chuva"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Oeste"]
 size = Vector2(22, 54)
@@ -42,6 +44,10 @@ script = ExtResource("40_aguaviva")
 velocidade = 14.0
 forca = 0.25
 ondulacao = 1.5
+
+[node name="BrilhoAgua" type="Node2D" parent="AguaViva"]
+script = ExtResource("42_brilhoagua")
+cor = Color(0.85, 0.95, 1, 0.9)
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=1915576466]
 
@@ -151,3 +157,6 @@ raio = 26
 cor = Color(0.45, 0.72, 1, 1)
 intensidade = 0.5
 tremor = 0.12
+
+[node name="Chuva" type="Node2D" parent="Frente"]
+script = ExtResource("43_chuva")
