@@ -80,13 +80,6 @@ script = ExtResource("22_brilho")
 pontos = PackedVector2Array(1677.4, 798.4, 1833.6, 833.6)
 raio = 50
 
-[node name="Folhas" type="Node2D" parent="Frente"]
-script = ExtResource("44_ambiente")
-efeito = "falling-leaves"
-quantidade = 5
-tamanho = 1.6
-luz = false
-semente = 3
 
 [node name="VagaLumes" type="Node2D" parent="Frente"]
 script = ExtResource("44_ambiente")

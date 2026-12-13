@@ -293,8 +293,8 @@ const INIMIGOS := {
 		"pv": 40, "pm": 0, "forca": 9, "magia": 4, "defesa": 5, "resistencia": 5,
 		"velocidade": 14, "sorte": 6, "arma": 4, "precisao": 94, "evasao": 10,
 		"xp": 12, "ouro": 10, "pt": 1, "itens": {"tonico": 0.15, "pena_de_pardal": 0.6, "cristal_brisa": 0.06}, "truque": "bando",
-		"folha": "res://assets/monstros/espinho_pardal_batalha.png", "quadros": 3,
-		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "escala": 1.2, "voa": true,
+		"folha": "res://assets/monstros/espinho_pardal_batalha.png", "quadros": 6,
+		"q_parado": 0, "q_voo": [0, 1, 2, 3], "q_ataque": 4, "q_dano": 5, "escala": 1.1, "voa": true,
 	},
 	"javali_musgo": {
 		"nome": "Javali de Musgo", "elemento": "Terra",

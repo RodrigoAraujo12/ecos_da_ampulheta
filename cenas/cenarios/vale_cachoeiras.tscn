@@ -216,13 +216,6 @@ cor = Color(1, 0.55, 0.2, 1)
 intensidade = 0.55
 tremor = 0.5
 
-[node name="Folhas" type="Node2D" parent="Frente"]
-script = ExtResource("44_ambiente")
-efeito = "falling-leaves"
-quantidade = 6
-tamanho = 1.6
-luz = false
-semente = 3
 
 [node name="VagaLumes" type="Node2D" parent="Frente"]
 script = ExtResource("44_ambiente")
