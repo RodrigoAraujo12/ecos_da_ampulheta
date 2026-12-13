@@ -102,6 +102,9 @@ func _rodar_cais() -> void:
 	while Jogo.em_transicao:
 		await get_tree().process_frame
 	Jogo.em_transicao = true
+	# CG da chegada: o grupo cai da Fenda como luzes e o Barqueiro ergue a lanterna
+	await Cinema.tocar("cais_chegada")
+	Jogo.em_transicao = true
 	Som.musica("ninar")
 	var jogador := get_tree().get_first_node_in_group("jogador") as Node2D
 	for s in get_tree().get_nodes_in_group("equipe"):
