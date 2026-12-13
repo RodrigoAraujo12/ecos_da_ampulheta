@@ -27,6 +27,7 @@
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 [ext_resource type="Script" uid="uid://ckjhfkdpvfu5x" path="res://scripts/fumaca_viva.gd" id="52_fumaca"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/praca_mare_alta_navio_frente.png" id="51_navio"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(81, 202.5)
@@ -70,6 +71,22 @@ densidade = 2.0
 [node name="BrilhoAgua" type="Node2D" parent="AguaViva"]
 script = ExtResource("42_brilhoagua")
 densidade = 0.2
+
+[node name="AguaNavio" type="Node2D" parent="."]
+
+[node name="OndasNavio" type="Node2D" parent="AguaNavio"]
+script = ExtResource("50_ambiente")
+efeito = "water-surface-ripples"
+tamanho = 5.95
+cor = Color(1, 1, 1, 0.8)
+pontos = PackedVector2Array(2135.0, 1367.5, 2235.0, 1418.3, 2345.0, 1425.0)
+
+[node name="NavioFrente" type="Sprite2D" parent="AguaNavio"]
+texture_filter = 2
+position = Vector2(1985.00, 979.17)
+scale = Vector2(0.833335, 0.833335)
+texture = ExtResource("51_navio")
+centered = false
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=1623874341]
 

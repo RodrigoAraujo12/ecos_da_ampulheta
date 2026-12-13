@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/passagem_farol.png" id="41_aguatex"]
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/passagem_farol_navio_frente.png" id="51_navio"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(72.9, 218.6)
@@ -51,6 +52,22 @@ densidade = 2.0
 [node name="BrilhoAgua" type="Node2D" parent="AguaViva"]
 script = ExtResource("42_brilhoagua")
 densidade = 0.2
+
+[node name="AguaNavio" type="Node2D" parent="."]
+
+[node name="OndasNavio" type="Node2D" parent="AguaNavio"]
+script = ExtResource("50_ambiente")
+efeito = "water-surface-ripples"
+tamanho = 5.41
+cor = Color(1, 1, 1, 0.8)
+pontos = PackedVector2Array(795.3, 1181.4, 886.4, 1199.3, 986.5, 1197.1)
+
+[node name="NavioFrente" type="Sprite2D" parent="AguaNavio"]
+texture_filter = 2
+position = Vector2(659.42, 873.74)
+scale = Vector2(0.74679, 0.74679)
+texture = ExtResource("51_navio")
+centered = false
 
 [node name="Colisoes" type="StaticBody2D" parent="." unique_id=1808702510]
 
