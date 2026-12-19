@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://djfshaees32yk" path="res://scripts/saida.gd" id="4_saida"]
 [ext_resource type="Script" uid="uid://cp5fhw0ushrbw" path="res://scripts/evento_fogueira.gd" id="9_fogueira"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
+[ext_resource type="Script" path="res://scripts/vento_folhagem.gd" id="91_folhagem"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(306.2, 61.2)
@@ -99,3 +100,6 @@ efeito = "pollen-drift"
 quantidade = 6
 tamanho = 2.0
 cor = Color(1, 0.8, 0.9, 0.85)
+
+[node name="VentoFolhagem" type="Sprite2D" parent="Fundo"]
+script = ExtResource("91_folhagem")

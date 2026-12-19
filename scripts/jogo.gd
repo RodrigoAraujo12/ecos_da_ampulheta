@@ -38,6 +38,12 @@ var equipamento := EQUIP_INICIAL.duplicate(true)   # {heroi: {parte: id do equip
 var cristais_equipados := {}                       # {heroi: [id do cristal ou ""]} (ver DadosBatalha.CRISTAIS)
 var ativos: Array = []                             # quem luta ao lado do Ren (até 2 ids; ver equipe_ativa)
 var tempo_jogo := 0.0                              # segundos jogados (aparece no menu da tecla I)
+## Relógio do dia (0 a 24). Anda com o tempo de jogo; o Clima dos cenários externos segue ele
+## (manhã, dia, tarde, noite). Descansar numa fogueira passa direto para a noite.
+var hora := 8.0
+## Quantos minutos reais dura um dia inteiro do jogo (24 = 1 minuto real por hora).
+const MINUTOS_POR_DIA := 24.0
+const HORA_INICIAL := 8.0
 var menu_aberto := false
 var _sem_encontros_ate := 0
 
@@ -75,6 +81,9 @@ func _process(delta: float) -> void:
 	# tempo de jogo: conta em tempo real (sem a trapaça 2x) enquanto há um jogador no mapa ou em luta
 	if get_tree().get_first_node_in_group("jogador"):
 		tempo_jogo += delta / maxf(Engine.time_scale, 0.01)
+		# o relógio do dia só anda no mapa (parado em luta, menu e diálogo)
+		if not get_tree().paused and not Dialogo.ocupado():
+			hora = fmod(hora + delta * 24.0 / (MINUTOS_POR_DIA * 60.0), 24.0)
 	if Input.is_action_just_pressed("menu") and pode_abrir_menu():
 		abrir_menu()
 
@@ -307,6 +316,7 @@ func novo_jogo() -> void:
 	cristais_equipados = {}
 	ativos = []
 	tempo_jogo = 0.0
+	hora = HORA_INICIAL
 	posicao_ao_carregar = Vector2.INF
 	trocar_cenario(CENA_INICIAL, "inicio")
 
@@ -337,6 +347,7 @@ func salvar() -> bool:
 		"cristais": cristais_equipados,
 		"ativos": ativos,
 		"tempo": int(tempo_jogo),
+		"hora": hora,
 		"quando": Time.get_datetime_string_from_system(false, true),
 	}
 	var arquivo := FileAccess.open(ARQUIVO_SAVE, FileAccess.WRITE)
@@ -391,6 +402,7 @@ func carregar() -> bool:
 	for id in dados.get("ativos", []):
 		ativos.append(str(id))
 	tempo_jogo = float(dados.get("tempo", 0))
+	hora = float(dados.get("hora", HORA_INICIAL))
 	var p = dados.get("posicao", [])
 	posicao_ao_carregar = Vector2(p[0], p[1]) if p is Array and p.size() == 2 else Vector2.INF
 	trocar_cenario(dados["cena"], "")
@@ -579,6 +591,17 @@ func dados_heroi(id: String) -> Dictionary:
 	if not grupo.has(id):
 		grupo[id] = GRUPO_INICIAL.get(id, {"nivel": 1, "xp": 0, "pv": -1, "pm": -1}).duplicate()
 	return grupo[id]
+
+
+## Nome do período da hora atual: "manha", "dia", "tarde" ou "noite".
+func periodo_do_dia() -> String:
+	if hora >= 5.0 and hora < 8.0:
+		return "manha"
+	if hora >= 8.0 and hora < 16.0:
+		return "dia"
+	if hora >= 16.0 and hora < 19.0:
+		return "tarde"
+	return "noite"
 
 
 func escurecer() -> void:

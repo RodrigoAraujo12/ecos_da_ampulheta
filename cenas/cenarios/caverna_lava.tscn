@@ -1,93 +1,202 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/cenario.gd" id="1_cenario"]
-[ext_resource type="Texture2D" path="res://assets/cenarios/caverna_lava.jpg" id="2_fundo"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/caverna_lava.png" id="2_fundo"]
 [ext_resource type="PackedScene" path="res://cenas/personagens/jogador.tscn" id="3_jogador"]
 [ext_resource type="Script" path="res://scripts/saida.gd" id="4_saida"]
+[ext_resource type="Script" path="res://scripts/bau.gd" id="6_bau"]
+[ext_resource type="Script" path="res://scripts/profundidade.gd" id="21_prof"]
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
-[ext_resource type="Script" path="res://scripts/ambiente.gd" id="44_ambiente"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/caverna_viva/lava.png" id="30_lavatex"]
+[ext_resource type="Script" path="res://scripts/lava_corrente.gd" id="31_lava"]
+[ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/caverna_frente/pilar_tocha_meio.png" id="70_p0"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/caverna_frente/pilar_tocha_baixo.png" id="70_p1"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/caverna_frente/caixotes.png" id="70_p2"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/caverna_frente/carrinho_trilho.png" id="70_p3"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/caverna_frente/portal_esq.png" id="70_p4"]
+[ext_resource type="Texture2D" path="res://assets/cenarios/caverna_frente/portal_dir.png" id="70_p5"]
 
-[sub_resource type="RectangleShape2D" id="Ret_0"]
-size = Vector2(111.6, 55.8)
+[sub_resource type="RectangleShape2D" id="Ret_farol"]
+size = Vector2(70, 140)
 
-[sub_resource type="RectangleShape2D" id="Ret_1"]
-size = Vector2(111.6, 55.8)
+[sub_resource type="RectangleShape2D" id="Ret_serra"]
+size = Vector2(170, 50)
 
-[sub_resource type="RectangleShape2D" id="Ret_2"]
-size = Vector2(93, 55.8)
+[sub_resource type="RectangleShape2D" id="Ret_porta"]
+size = Vector2(110, 40)
 
 [node name="CavernaLava" type="Node2D"]
 script = ExtResource("1_cenario")
 nome_cenario = "Cavernas de Lava"
+escala_personagens = 1.6
+arena = "lava"
 
 [node name="Fundo" type="Sprite2D" parent="."]
 texture_filter = 2
-scale = Vector2(0.93023, 0.93023)
+scale = Vector2(1.53293, 1.53293)
 texture = ExtResource("2_fundo")
 centered = false
+
+[node name="LavaViva" type="Sprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(1.53293, 1.53293)
+texture = ExtResource("30_lavatex")
+centered = false
+script = ExtResource("31_lava")
+velocidade = 14.0
+cascata = Rect2(1370, 40, 110, 290)
+direcao_alto = Vector2(-1, 0.15)
+direcao_baixo = Vector2(-0.25, 1)
+corte_y = 480.0
 
 [node name="Colisoes" type="StaticBody2D" parent="."]
 
 [node name="Contorno" type="CollisionPolygon2D" parent="Colisoes"]
 build_mode = 1
-polygon = PackedVector2Array(127, 318, 73, 318, 73, 482, 464, 482, 434, 511, 511, 588, 548, 613, 565, 689, 424, 736, 266, 771, 160, 780, 168, 874, 283, 864, 447, 828, 615, 772, 612, 764, 880, 764, 999, 790, 1119, 835, 1157, 898, 1189, 1026, 1189, 1179, 818, 1211, 557, 1193, 314, 1106, 268, 1221, 400, 1274, 534, 1315, 822, 1334, 1099, 1316, 1372, 1279, 1835, 1132, 2057, 1077, 2217, 969, 2323, 873, 2397, 756, 2406, 701, 2284, 681, 2278, 722, 2235, 787, 2143, 870, 2011, 961, 1800, 1014, 1320, 1162, 1320, 1010, 1282, 857, 1203, 730, 1041, 666, 879, 629, 873, 600, 667, 600, 685, 573, 559, 482, 600, 482, 600, 318, 227, 318, 227, 273, 127, 273)
+polygon = PackedVector2Array(145.6, 1073.1, 306.6, 1080.7, 398.6, 1134.4, 536.5, 1203.4, 720.5, 1214.1, 758.8, 1230.9, 866.1, 1235.5, 904.4, 1180.4, 873.8, 1073.1, 858.4, 996.4, 850.8, 919.8, 827.8, 843.1, 735.8, 766.5, 674.5, 689.8, 582.5, 613.2, 459.9, 559.5, 436.9, 539.6, 340.3, 386.3, 245.3, 380.2, 245.3, 325.0, 401.6, 325.0, 410.8, 367.9, 459.9, 375.6, 567.2, 518.1, 689.8, 512.0, 766.5, 505.9, 858.4, 478.3, 958.1, 478.3, 958.1, 579.4, 858.4, 600.9, 835.4, 659.2, 858.4, 720.5, 935.1, 797.1, 1073.1, 830.9, 1303.0, 820.1, 1517.6, 789.5, 1594.3, 682.2, 1628.0, 610.1, 2008.1, 607.0, 2072.5, 582.5, 2544.7, 579.4, 2544.7, 702.1, 2146.1, 708.2, 2061.8, 674.5, 1670.9, 679.1, 1617.2, 804.8, 1532.9, 876.8, 1379.6, 919.8, 1226.3, 932.0, 1073.1, 953.5, 1004.1, 996.4, 1027.1, 1073.1, 1073.1, 1149.7, 1165.0, 1214.1, 1762.9, 1217.1, 2031.1, 1214.1, 2048.0, 1226.3, 2143.0, 1220.2, 2153.8, 1168.1, 2336.2, 1168.1, 2336.2, 1306.1, 1839.5, 1352.0, 1226.3, 1361.2, 613.2, 1352.0, 306.6, 1284.6, 168.6, 1223.3, 145.6, 1211.0)
 
+[node name="Carrinho" type="CollisionPolygon2D" parent="Colisoes"]
+polygon = PackedVector2Array(1172.7, 1249.3, 1330.6, 1249.3, 1327.5, 1303.0, 1175.8, 1303.0)
 
 [node name="Mundo" type="Node2D" parent="."]
 y_sort_enabled = true
 
 [node name="Jogador" parent="Mundo" instance=ExtResource("3_jogador")]
-position = Vector2(415.8, 1215.8)
+position = Vector2(352.6, 1249.3)
+
+[node name="BauPonte" type="Node2D" parent="Mundo"]
+position = Vector2(2468.0, 651.5)
+script = ExtResource("6_bau")
+id_flag = "caverna_bau_ponte"
+itens = {
+"cristal_brasa": 1,
+"eter": 1
+}
+
+[node name="Profundidade" type="Node2D" parent="Mundo"]
+y_sort_enabled = true
+script = ExtResource("21_prof")
+
+[node name="PilarTochaMeio" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(507.4, 913.6)
+scale = Vector2(1.53293, 1.53293)
+texture = ExtResource("70_p0")
+centered = false
+offset = Vector2(0, -156)
+
+[node name="PilarTochaBaixo" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(752.7, 1237.1)
+scale = Vector2(1.53293, 1.53293)
+texture = ExtResource("70_p1")
+centered = false
+offset = Vector2(0, -162)
+
+[node name="Caixotes" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(539.6, 1217.1)
+scale = Vector2(1.53293, 1.53293)
+texture = ExtResource("70_p2")
+centered = false
+offset = Vector2(0, -117)
+
+[node name="CarrinhoTrilho" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(1165.0, 1315.3)
+scale = Vector2(1.53293, 1.53293)
+texture = ExtResource("70_p3")
+centered = false
+offset = Vector2(0, -98)
+
+[node name="PortalEsq" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(2038.8, 1215.6)
+scale = Vector2(1.53293, 1.53293)
+texture = ExtResource("70_p4")
+centered = false
+offset = Vector2(0, -183)
+
+[node name="PortalDir" type="Sprite2D" parent="Mundo/Profundidade"]
+texture_filter = 2
+position = Vector2(2342.3, 1292.3)
+scale = Vector2(1.53293, 1.53293)
+texture = ExtResource("70_p5")
+centered = false
+offset = Vector2(0, -213)
 
 [node name="Frente" type="Node2D" parent="."]
 z_index = 10
 
+[node name="Brasas" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "rising-embers"
+quantidade = 10
+tamanho = 2.0
+faixa = Rect2(0.35, 0.05, 0.55, 0.85)
+
+[node name="Bolhas" type="Node2D" parent="Frente"]
+script = ExtResource("50_ambiente")
+efeito = "lava-bubbles"
+tamanho = 1.5
+pontos = PackedVector2Array(1379.6, 720.5, 1073.1, 674.5, 1762.9, 505.9, 1686.2, 1103.7, 1456.3, 1165.0, 2176.8, 505.9)
+
+[node name="FumacaLava" type="Node2D" parent="Frente"]
+modulate = Color(1, 1, 1, 0.5)
+script = ExtResource("50_ambiente")
+efeito = "chimney-smoke"
+luz = false
+tamanho = 2.0
+pontos = PackedVector2Array(2192.1, 482.9, 1471.6, 1149.7)
+
+[node name="BrilhoTochas" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(168.6, 275.9, 444.6, 245.3, 554.9, 712.8, 804.8, 1027.1, 835.4, 275.9, 2460.4, 1057.7)
+raio = 60.0
+
+[node name="BrilhoCristais" type="Node2D" parent="Frente"]
+script = ExtResource("22_brilho")
+pontos = PackedVector2Array(574.9, 360.2, 1180.4, 383.2, 214.6, 651.5, 1177.3, 1057.7, 130.3, 1303.0)
+raio = 70.0
+cor = Color(1, 0.6, 0.25, 1)
+intensidade = 0.35
+tremor = 0.15
+
 [node name="Saidas" type="Node2D" parent="."]
 
 [node name="TunelFarol" type="Area2D" parent="Saidas"]
-position = Vector2(297.7, 1144.2)
+position = Vector2(171.7, 1146.6)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/passagem_farol.tscn"
 spawn_destino = "de_caverna"
 
 [node name="Forma" type="CollisionShape2D" parent="Saidas/TunelFarol"]
-shape = SubResource("Ret_0")
+shape = SubResource("Ret_farol")
 
 [node name="TunelSerra" type="Area2D" parent="Saidas"]
-position = Vector2(2344.2, 707)
+position = Vector2(2245.7, 1188.0)
 script = ExtResource("4_saida")
 cena_destino = "res://cenas/cenarios/serra_rachada.tscn"
 spawn_destino = "de_caverna"
 
 [node name="Forma" type="CollisionShape2D" parent="Saidas/TunelSerra"]
-shape = SubResource("Ret_1")
+shape = SubResource("Ret_serra")
 
 [node name="PortaSelada" type="Area2D" parent="Saidas"]
-position = Vector2(175.8, 279.1)
+position = Vector2(294.3, 337.2)
 script = ExtResource("4_saida")
 
 [node name="Forma" type="CollisionShape2D" parent="Saidas/PortaSelada"]
-shape = SubResource("Ret_2")
+shape = SubResource("Ret_porta")
 
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="inicio" type="Marker2D" parent="Spawns"]
-position = Vector2(415.8, 1215.8)
+position = Vector2(352.6, 1249.3)
 
 [node name="de_farol" type="Marker2D" parent="Spawns"]
-position = Vector2(415.8, 1215.8)
+position = Vector2(352.6, 1249.3)
 
 [node name="de_serra" type="Marker2D" parent="Spawns"]
-position = Vector2(2308.8, 785.1)
-
-[node name="BrilhoLampioes" type="Node2D" parent="Frente"]
-script = ExtResource("22_brilho")
-pontos = PackedVector2Array(314.4, 233.5, 499.5, 283.7, 993.5, 481.9, 241.9, 616.7, 531.2, 726.5, 2200.0, 205.6, 910.7, 1135.8)
-raio = 40
-
-[node name="Brasas" type="Node2D" parent="Frente"]
-script = ExtResource("44_ambiente")
-efeito = "rising-embers"
-quantidade = 8
-tamanho = 2.0
-semente = 3
+position = Vector2(2241.1, 1264.7)

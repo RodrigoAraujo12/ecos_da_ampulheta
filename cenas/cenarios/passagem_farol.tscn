@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/passagem_farol_navio_frente.png" id="51_navio"]
+[ext_resource type="Script" path="res://scripts/vento_folhagem.gd" id="91_folhagem"]
+[ext_resource type="Script" path="res://scripts/clima.gd" id="90_clima"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(72.9, 218.6)
@@ -182,3 +184,11 @@ quantidade = 3
 tamanho = 3.0
 cor = Color(0.9, 0.95, 1, 0.24)
 faixa = Rect2(0, 0.65, 1, 0.35)
+
+[node name="VentoFolhagem" type="Sprite2D" parent="Fundo"]
+script = ExtResource("91_folhagem")
+
+[node name="Clima" type="Node2D" parent="Frente"]
+script = ExtResource("90_clima")
+periodo = "dia"
+cobertura = 0.4

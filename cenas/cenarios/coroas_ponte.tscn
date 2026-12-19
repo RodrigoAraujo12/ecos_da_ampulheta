@@ -20,6 +20,8 @@
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 [ext_resource type="Script" path="res://scripts/fumaca_viva.gd" id="52_fumaca"]
+[ext_resource type="Script" path="res://scripts/vento_folhagem.gd" id="91_folhagem"]
+[ext_resource type="Script" path="res://scripts/clima.gd" id="90_clima"]
 
 [sub_resource type="RectangleShape2D" id="Ret_EstradaMare"]
 size = Vector2(98, 214.4)
@@ -110,6 +112,7 @@ position = Vector2(1300, 850)
 position = Vector2(2209, 760)
 script = ExtResource("12_salvar")
 distancia = 130
+passa_para_hora = 20.5
 mensagem = "* O grupo descansa perto da fogueira do acampamento.
 * PV e PM recuperados."
 
@@ -210,3 +213,11 @@ cor = Color(1, 1, 0.85, 0.7)
 script = ExtResource("52_fumaca")
 retangulos = Array[Rect2]([Rect2(1400, 10, 235, 395)])
 densidade = 2.0
+
+[node name="VentoFolhagem" type="Sprite2D" parent="Fundo"]
+script = ExtResource("91_folhagem")
+
+[node name="Clima" type="Node2D" parent="Frente"]
+script = ExtResource("90_clima")
+periodo = "tarde"
+cobertura = 0.4

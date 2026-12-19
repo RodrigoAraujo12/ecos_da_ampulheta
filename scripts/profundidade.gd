@@ -50,9 +50,12 @@ func _cobertos(s: Sprite2D, pontos: Array) -> int:
 	var n := 0
 	for p in pontos:
 		var local: Vector2 = (p - s.global_position) / s.global_scale - s.offset
-		var x := int(local.x)
-		var y := int(local.y)
-		if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height() \
+		var area := Rect2(Vector2.ZERO, img.get_size())
+		if s.region_enabled:
+			area = s.region_rect
+		var x := int(local.x + area.position.x)
+		var y := int(local.y + area.position.y)
+		if area.has_point(Vector2(x, y)) and x < img.get_width() and y < img.get_height() \
 				and img.get_pixel(x, y).a > 0.5:
 			n += 1
 	return n

@@ -332,13 +332,37 @@ const INIMIGOS := {
 	},
 	"sentinela": {
 		"nome": "Sentinela da Torre", "elemento": "Luz", "chefe": true,
-		"pv": 580, "pm": 0, "forca": 10, "magia": 9, "defesa": 12, "resistencia": 10,
+		# primeiro chefe: mais leve (Rodrigo, 19/12: "quase impossível"). Era PV 580, Força 10.
+		"pv": 440, "pm": 0, "forca": 8, "magia": 9, "defesa": 12, "resistencia": 10,
 		"velocidade": 8, "sorte": 4, "arma": 4, "precisao": 95, "evasao": 0,
 		"xp": 80, "ouro": 100, "pt": 10, "itens": {"tonico": 1.0, "eter": 1.0, "oculos_de_aviador": 1.0, "nucleo_de_bronze": 1.0, "cristal_centelha": 1.0}, "truque": "badalada",
-		"folha": "res://assets/monstros/sentinela_torre_batalha.png", "quadros": 4,
-		"q_parado": 0, "q_ataque": 1, "q_badalada": 2, "q_dano": 3, "escala": 1.5,
+		# arte nova (19/12): 7 quadros de 140x82, o anel do meio no centro do quadro
+		# (a folha antiga, sentinela_torre_batalha.png, continua na pasta)
+		"folha": "res://assets/monstros/sentinela_torre_batalha_v2.png", "quadros": 7,
+		"q_parado": 0, "q_parado2": 1, "q_antecipa": 2, "q_ataque": 3, "q_badalada": 4, "q_olho": 5, "q_dano": 6,
+		"escala": 4.0,
 		"pendurado": true,
+		# pendurado mais baixo, com correntes longas (pedido do Rodrigo, 19/12):
+		# o pivô fica acima da tela e o corpo desce "queda" pixels;
+		# as correntes são desenhadas por código, repetindo um elo, de lá até os anéis.
+		"queda": 200.0,
+		"mira_y": 160.0,   # meio do corpo, a partir do topo do quadro (cursor e números)
+		"corrente": "res://assets/monstros/sentinela_corrente_v2.png",
+		# anéis de cada quadro: [x, y do topo do anel] na folha (esquerdo, meio, direito)
+		"correntes": [
+			[[57, 9], [70.5, 2], [83.5, 9]],     # parado
+			[[57, 9], [70.5, 2], [83.5, 9]],     # parado 2
+			[[57.5, 11], [70.5, 2], [82.5, 8]],  # antecipação
+			[[56.5, 11], [70, 2], [82, 9]],      # golpe
+			[[56.5, 9], [70, 2], [82.5, 9]],     # badalada
+			[[56.5, 10], [69.5, 2], [83.5, 5]],  # carga do olho
+			[[57, 11], [70, 2], [85, 5]],        # dano
+		],
+		"ponta_lamina": Vector2(135, 30),        # ponta da lâmina no quadro do golpe
+		"ponta_lamina_antes": Vector2(118, 30),  # e no quadro de antecipação
+		"olho": Vector2(79, 18),                 # olho roxo no quadro de carga
 	},
+
 	# ---------------- Era das Coroas (Ato I, Parte 1)
 	"espinho_pardal": {
 		"nome": "Espinho-Pardal", "elemento": "Vento",
@@ -412,7 +436,7 @@ const INIMIGOS := {
 		"velocidade": 7, "sorte": 3, "arma": 5, "precisao": 95, "evasao": 0,
 		"xp": 60, "ouro": 40, "pt": 6, "itens": {"tonico": 1.0, "pingente_de_areia": 1.0, "peso_de_chumbo": 1.0, "cristal_avalanche": 1.0}, "truque": "varredura",
 		"folha": "res://assets/monstros/pendulo_batalha.png", "quadros": 4,
-		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_destruido": 3, "escala": 1.5,
+		"q_parado": 0, "q_ataque": 1, "q_dano": 2, "q_destruido": 3, "escala": 1.5, "altura_max": 360,
 	},
 	"abade": {
 		"nome": "Abade Morrow", "elemento": "Sombra", "chefe": true,

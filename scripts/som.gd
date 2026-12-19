@@ -79,7 +79,7 @@ const AMBIENTE_DO_CENARIO := {
 	"praca_mare_alta": ["amb_mar", -16.0],
 	"coroas_mare_alta": ["amb_mar", -14.0],
 	"farol_topo": ["amb_vento", -8.0],
-	"vale_cachoeiras": ["amb_riacho", -6.0],
+	"vale_cachoeiras": ["amb_cachoeira", -6.0],
 	"coroas_ponte": ["amb_riacho", -10.0],
 	"coroas_floresta": ["amb_riacho", -12.0],
 	"vila_arvores": ["amb_vento", -14.0],
@@ -94,7 +94,7 @@ const AMBIENTE_DO_CENARIO := {
 	"torre_interior": ["amb_relogio", -10.0],
 	"torre_sino": ["amb_relogio", -12.0],
 	"coroas_sinos": ["amb_relogio", -12.0],
-	"coroas_cripta": ["amb_goteira", -10.0],
+	"coroas_cripta": ["amb_cripta", -16.0],   # vento grave + gotas distantes com eco
 	"vellmor_prisao": ["amb_goteira", -12.0],
 }
 

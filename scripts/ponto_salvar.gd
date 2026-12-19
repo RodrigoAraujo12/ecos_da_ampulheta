@@ -7,6 +7,9 @@ const Npc := preload("res://scripts/npc.gd")
 
 @export var distancia := 110.0
 @export_multiline var mensagem := "* Ren descansa um pouco. PV e PM recuperados."
+## Fogueira: descansar aqui faz cair a noite (o relógio do dia vai para esta hora).
+## -1 = não mexe no relógio.
+@export var passa_para_hora := -1.0
 
 var _balao: Node2D
 
@@ -33,6 +36,12 @@ func _process(_delta: float) -> void:
 func _descansar() -> void:
 	Som.efeito("salvar")
 	await Dialogo.falar(Roteiro.ler(mensagem))
+	if passa_para_hora >= 0.0:
+		await Jogo.escurecer()
+		Jogo.hora = passa_para_hora
+		await get_tree().create_timer(0.4).timeout
+		await Jogo.clarear()
+		Jogo.mostrar_aviso("A noite caiu." if Jogo.periodo_do_dia() == "noite" else "O tempo passou.")
 	for id in Jogo.grupo:
 		Jogo.grupo[id]["pv"] = -1
 		Jogo.grupo[id]["pm"] = -1

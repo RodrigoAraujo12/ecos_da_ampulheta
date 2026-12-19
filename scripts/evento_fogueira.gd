@@ -76,6 +76,7 @@ func _process(delta: float) -> void:
 
 
 func _montar_noite() -> void:
+	Jogo.hora = 21.0
 	_noite = CanvasModulate.new()
 	_noite.color = Color(0.2, 0.22, 0.42)
 	get_parent().add_child.call_deferred(_noite)
@@ -164,12 +165,11 @@ func _rodar() -> void:
 	_luz = null
 	_fogo.queue_free()
 	_fogo = null
-	var guarda := _figurante(TEX_GUARDA, fogo_pos + Vector2(-260, 60), fogo_pos)
+	var guarda := _figurante(TEX_GUARDA, fogo_pos + Vector2(-360, 70), fogo_pos)
 	await get_tree().create_timer(0.6).timeout
 	await Jogo.clarear()
-	var t := create_tween()
-	t.tween_property(guarda, "position", fogo_pos + Vector2(-160, 40), 0.8)
-	await t.finished
+	# o guarda chega andando de verdade (quadros da caminhada), não deslizando
+	await _andar_ate(guarda, fogo_pos + Vector2(-160, 40), 110.0)
 	await Dialogo.falar(Roteiro.ler(MANHA))
 	Jogo.flags["ato1_fogueira"] = true
 	Jogo.flags["ato1_parte1_fim"] = true
@@ -183,6 +183,23 @@ func _rodar() -> void:
 		Jogo.mostrar_aviso("Jogo salvo.")
 	Jogo.trocar_cenario("res://cenas/cenarios/castelo_trono.tscn", "julgamento")
 	queue_free()
+
+
+## Leva um figurante até `destino` a `velocidade` px/s, tocando a animação de
+## caminhada da folha 5 x 3 (veja animacao_andar.gd). No fim ele fica parado
+## olhando para a direção em que andou.
+func _andar_ate(s: Sprite2D, destino: Vector2, velocidade := 110.0) -> void:
+	var anim := AnimacaoAndar.new()
+	anim.quadros_por_segundo = 7.0
+	while is_instance_valid(s) and s.position.distance_to(destino) > 1.0:
+		var delta := get_process_delta_time()
+		var dir := (destino - s.position).normalized()
+		anim.atualizar(s, dir, delta)
+		s.position = s.position.move_toward(destino, velocidade * delta)
+		await get_tree().process_frame
+	if is_instance_valid(s):
+		s.position = destino
+		anim.atualizar(s, Vector2.ZERO, 0.0)
 
 
 ## Menu simples de escolha (setas + Z). Retorna o id escolhido.

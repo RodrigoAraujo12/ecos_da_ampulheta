@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/brilho_luz.gd" id="22_brilho"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="50_ambiente"]
 [ext_resource type="Script" path="res://scripts/bandeira_vento.gd" id="51_bandeira"]
+[ext_resource type="Script" path="res://scripts/vento_folhagem.gd" id="91_folhagem"]
+[ext_resource type="Script" path="res://scripts/clima.gd" id="90_clima"]
 
 [sub_resource type="RectangleShape2D" id="Ret_Escada"]
 size = Vector2(52, 14)
@@ -90,3 +92,11 @@ faixa = Rect2(0, 0.8, 1, 0.2)
 [node name="Bandeiras" type="Node2D" parent="Fundo"]
 script = ExtResource("51_bandeira")
 retangulos = Array[Rect2]([Rect2(618, 15, 51, 88), Rect2(965, 15, 50, 84), Rect2(299, 593, 48, 118), Rect2(494, 669, 53, 152), Rect2(1121, 669, 57, 152), Rect2(1307, 600, 46, 114)])
+
+[node name="VentoFolhagem" type="Sprite2D" parent="Fundo"]
+script = ExtResource("91_folhagem")
+
+[node name="Clima" type="Node2D" parent="Frente"]
+script = ExtResource("90_clima")
+periodo = "dia"
+cobertura = 0.4

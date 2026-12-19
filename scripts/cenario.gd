@@ -34,6 +34,9 @@ static func _membro_ativo(flag: String) -> bool:
 @export_range(0.3, 1.5, 0.01) var escala_personagens := 1.0
 ## Escurecido suave nas bordas da tela (0 = sem). Dá profundidade e foca o centro.
 @export_range(0.0, 1.0, 0.05) var vinheta := 0.35
+## Arena das batalhas deste cenário: campo, floresta, vila, interior, lava ou futuro.
+## Vazio = escolhe pelo nome do cenário (ArenaBatalha.TEMA_DA_CENA).
+@export var arena := ""
 
 const SHADER_VINHETA := """
 shader_type canvas_item;

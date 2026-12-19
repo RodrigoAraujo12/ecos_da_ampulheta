@@ -19,7 +19,7 @@ convertidas para OGG e com introdução + loop unidos).
   Sons ambiente em `assets/audio/ambiente/` (loops com emenda suave): amb_vento (ambient_wind),
   amb_lava (water_boiling_loop), amb_goteira (water_dripping)
   e amb_relogio (clock_ticking), do mesmo pack. amb_mar e amb_riacho (som de rio/cachoeira) foram sintetizados para o jogo (ruído
-  filtrado com ondas lentas, numpy).
+  filtrado com ondas lentas, numpy). amb_cripta (vento grave, zumbido baixo e gotas distantes com eco de pedra) também foi sintetizado com numpy.
 - **Impact Sounds** e **Interface Sounds**, de **Kenney**. Licença CC0. Usados em sino.
 - Sons sintetizados para o jogo (areia e fenda): feitos com o ffmpeg e numpy, sem
   amostras de terceiros.

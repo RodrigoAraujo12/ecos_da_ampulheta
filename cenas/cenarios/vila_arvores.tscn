@@ -9,6 +9,9 @@
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/vila_arvores.png" id="41_aguatex"]
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="44_ambiente"]
+[ext_resource type="Script" path="res://scripts/vento_folhagem.gd" id="91_folhagem"]
+[ext_resource type="Script" path="res://scripts/folhas_caindo.gd" id="92_folhas"]
+[ext_resource type="Script" path="res://scripts/clima.gd" id="90_clima"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(245, 61.2)
@@ -89,3 +92,53 @@ efeito = "fireflies"
 quantidade = 5
 tamanho = 2.0
 semente = 4
+
+[node name="VentoFolhagem" type="Sprite2D" parent="Fundo"]
+script = ExtResource("91_folhagem")
+
+[node name="FolhasVento1" type="CPUParticles2D" parent="Frente"]
+position = Vector2(289, 121)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento2" type="CPUParticles2D" parent="Frente"]
+position = Vector2(1036, 718)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento3" type="CPUParticles2D" parent="Frente"]
+position = Vector2(2379, 932)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento4" type="CPUParticles2D" parent="Frente"]
+position = Vector2(1270, 1102)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento5" type="CPUParticles2D" parent="Frente"]
+position = Vector2(737, 57)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento6" type="CPUParticles2D" parent="Frente"]
+position = Vector2(2294, 1273)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="Clima" type="Node2D" parent="Frente"]
+script = ExtResource("90_clima")
+periodo = "dia"
+cobertura = 0.35

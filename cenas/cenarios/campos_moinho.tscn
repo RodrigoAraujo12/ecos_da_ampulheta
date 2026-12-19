@@ -12,6 +12,9 @@
 [ext_resource type="Script" uid="uid://ckjhfkdpvfu5x" path="res://scripts/fumaca_viva.gd" id="52_fumaca"]
 [ext_resource type="Script" path="res://scripts/gira.gd" id="53_gira"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/campos_moinho_pas.png" id="54_pas"]
+[ext_resource type="Script" path="res://scripts/vento_folhagem.gd" id="91_folhagem"]
+[ext_resource type="Script" path="res://scripts/folhas_caindo.gd" id="92_folhas"]
+[ext_resource type="Script" path="res://scripts/clima.gd" id="90_clima"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(275.6, 61.2)
@@ -131,3 +134,60 @@ efeito = "pollen-drift"
 quantidade = 6
 tamanho = 2.0
 cor = Color(1, 1, 0.85, 0.8)
+
+[node name="VentoFolhagem" type="Sprite2D" parent="Fundo"]
+script = ExtResource("91_folhagem")
+
+[node name="FolhasVento1" type="CPUParticles2D" parent="Frente"]
+position = Vector2(149, 85)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento2" type="CPUParticles2D" parent="Frente"]
+position = Vector2(491, 85)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento3" type="CPUParticles2D" parent="Frente"]
+position = Vector2(299, 640)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento4" type="CPUParticles2D" parent="Frente"]
+position = Vector2(1472, 896)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento5" type="CPUParticles2D" parent="Frente"]
+position = Vector2(1365, 384)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento6" type="CPUParticles2D" parent="Frente"]
+position = Vector2(2432, 341)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento7" type="CPUParticles2D" parent="Frente"]
+position = Vector2(832, 1152)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="Clima" type="Node2D" parent="Frente"]
+script = ExtResource("90_clima")
+periodo = "manha"
+cobertura = 0.45

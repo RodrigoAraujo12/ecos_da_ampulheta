@@ -9,6 +9,10 @@
 [ext_resource type="Texture2D" path="res://assets/cenarios/agua/ruinas_oeste.png" id="41_aguatex"]
 [ext_resource type="Script" path="res://scripts/brilho_agua.gd" id="42_brilhoagua"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="44_ambiente"]
+[ext_resource type="Script" path="res://scripts/vento_folhagem.gd" id="91_folhagem"]
+[ext_resource type="Script" path="res://scripts/fumaca_viva.gd" id="93_fumaca"]
+[ext_resource type="Script" path="res://scripts/folhas_caindo.gd" id="92_folhas"]
+[ext_resource type="Script" path="res://scripts/clima.gd" id="90_clima"]
 
 [sub_resource type="RectangleShape2D" id="Ret_0"]
 size = Vector2(59.5, 167.4)
@@ -86,3 +90,65 @@ efeito = "fireflies"
 quantidade = 5
 tamanho = 2.0
 semente = 3
+
+[node name="VentoFolhagem" type="Sprite2D" parent="Fundo"]
+script = ExtResource("91_folhagem")
+
+[node name="ChamasTochas" type="Node2D" parent="Fundo"]
+script = ExtResource("93_fumaca")
+retangulos = Array[Rect2]([Rect2(1253, 360, 48, 55), Rect2(1615, 501, 48, 55), Rect2(1944, 576, 48, 55)])
+amplitude = 2.5
+velocidade = 4.5
+
+[node name="FaiscasTochas" type="Node2D" parent="Frente"]
+script = ExtResource("44_ambiente")
+efeito = "campfire-sparks"
+tamanho = 1.2
+pontos = PackedVector2Array(1187.9, 358.7, 1524.6, 489.9, 1830.7, 559.7)
+
+[node name="FolhasVento1" type="CPUParticles2D" parent="Frente"]
+position = Vector2(512, 533)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento2" type="CPUParticles2D" parent="Frente"]
+position = Vector2(1386, 299)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento3" type="CPUParticles2D" parent="Frente"]
+position = Vector2(2005, 640)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento4" type="CPUParticles2D" parent="Frente"]
+position = Vector2(64, 960)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento5" type="CPUParticles2D" parent="Frente"]
+position = Vector2(2410, 320)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="FolhasVento6" type="CPUParticles2D" parent="Frente"]
+position = Vector2(1536, 1322)
+script = ExtResource("92_folhas")
+area = Vector2(150, 70)
+folhas = 3
+cor = Color(0.45, 0.68, 0.25, 1)
+
+[node name="Clima" type="Node2D" parent="Frente"]
+script = ExtResource("90_clima")
+periodo = "tarde"
+cobertura = 0.4

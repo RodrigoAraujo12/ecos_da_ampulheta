@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/fumaca_viva.gd" id="52_fumaca"]
 [ext_resource type="Texture2D" path="res://assets/cenarios/coroas_mare_alta_navio_frente.png" id="51_navio"]
 [ext_resource type="Script" path="res://scripts/npc_loja.gd" id="62_loja"]
+[ext_resource type="Script" path="res://scripts/clima.gd" id="90_clima"]
 
 [sub_resource type="RectangleShape2D" id="Ret_PortaoOeste"]
 size = Vector2(162, 60.8)
@@ -210,3 +211,8 @@ densidade = 2.0
 script = ExtResource("52_fumaca")
 retangulos = Array[Rect2]([Rect2(220, 0, 145, 140), Rect2(378, 60, 72, 140)])
 densidade = 2.0
+
+[node name="Clima" type="Node2D" parent="Frente"]
+script = ExtResource("90_clima")
+periodo = "dia"
+cobertura = 0.45

@@ -56,6 +56,7 @@ const POS_ESPECTADOR := Vector2(120, 330)
 # interface
 var _mundo: Node2D
 var _fundo: TextureRect
+var _arena: ArenaBatalha
 var _menu_caixa: PanelContainer
 var _menu_titulo: Label
 var _menu_linhas: VBoxContainer
@@ -78,7 +79,7 @@ func iniciar(lista_inimigos: Array, p_opcoes: Dictionary, fundo: Texture2D) -> v
 	opcoes = p_opcoes
 	layer = 40
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_montar_fundo(fundo)
+	_montar_fundo(fundo, lista_inimigos)
 	_mundo = Node2D.new()
 	add_child(_mundo)
 
@@ -95,7 +96,7 @@ func iniciar(lista_inimigos: Array, p_opcoes: Dictionary, fundo: Texture2D) -> v
 		var c := Combatente.new()
 		c.preparar(id, DadosBatalha.INIMIGOS[id].duplicate(true), true)
 		if c.ficha.get("pendurado", false):
-			c.position = Vector2(310, -30)
+			c.position = Vector2(310, -40)   # pivô acima da tela; o corpo desce "queda" (ver DadosBatalha)
 		else:
 			c.position = posicoes[i % posicoes.size()]
 		if lista_inimigos.count(id) > 1:
@@ -165,12 +166,24 @@ func _novo_inimigo(id: String, pos: Vector2) -> Combatente:
 	return c
 
 
+## Chefes que são criaturas/máquinas grandes aparecem CHEFE_ESCALA vezes maiores que a ficha,
+## até CHEFE_ALTURA_MAX pixels de altura. Chefes humanos (o Abade) ficam do tamanho normal.
+const CHEFES_GIGANTES := ["guardiao_domo", "rainha_hoela", "pendulo"]
+const CHEFE_ESCALA := 1.5
+const CHEFE_ALTURA_MAX := 420.0
+
 ## Chefes mais difíceis (pedido do usuário, 13/12): mais PV que a ficha (ver DadosBatalha.CHEFE_*).
 func _reforcar_chefe(c: Combatente) -> void:
 	if not c.ficha.get("chefe", false):
 		return
 	c.pv_max = int(round(c.pv_max * DadosBatalha.CHEFE_MULT_PV))
 	c.pv = c.pv_max
+	# chefe bem maior que os heróis (pedido do Rodrigo, 18/12), sem passar do topo da tela
+	if c.id in CHEFES_GIGANTES and not c.ficha.get("pendurado", false) and c.sprite and c.sprite.texture:
+		var alt := float(c.sprite.texture.get_height()) / float(c.sprite.vframes) * c.sprite.scale.y
+		var mult := minf(CHEFE_ESCALA, float(c.ficha.get("altura_max", CHEFE_ALTURA_MAX)) / maxf(alt, 1.0))
+		if mult > 1.0:
+			c.sprite.scale *= mult
 
 
 ## Multiplicador de dano de quem ataca: chefe bate mais forte, e mais ainda em Fúria.
@@ -1264,8 +1277,9 @@ func _turno_abade(e: Combatente, alvo: Combatente) -> void:
 	_pintar_campo("Sombra")
 
 
-func _contagem_max(e: Combatente) -> int:
-	return 2 if e.pv < e.pv_max / 2 else 3
+func _contagem_max(_e: Combatente) -> int:
+	# sempre 3 turnos até a Badalada (antes caía para 2 abaixo de metade do PV, junto com a Fúria: pesado demais)
+	return 3
 
 
 ## Rainha Hoela (Prova do Voo): voa e solta Vendaval; pousada, golpeia com as garras.
@@ -1391,31 +1405,52 @@ func _turno_guardiao(e: Combatente, alvo: Combatente) -> void:
 func _turno_sentinela(e: Combatente, alvo: Combatente) -> void:
 	var contagem := int(e.extra["contagem"])
 	if contagem <= 1:
-		e.sprite.frame = int(e.ficha["q_badalada"])
-		Som.efeito("sino", 4.0, 0.0)
+		# BADALADA: puxa o sino bem para trás, vem com tudo e badala
 		await _avisar("BADALADA!", 0.5)
+		await e.antecipar_pendulo(16.0, 0.55, int(e.ficha["q_badalada"]))
+		await e.balancar_pendulo(-9.0, 0.16)
+		Som.efeito("sino", 4.0, 0.0)
+		e.ondas_sino()
+		_tranco(16.0, 0.45)
 		await Jogo.piscar(Color("ffd85c"), 0.35)
+		e.soltar_pendulo()
 		for h in herois.filter(func(x): return x.vivo):
 			e.efeito_em(h.ponto_mira(), DadosBatalha.COR_ELEMENTO["Luz"], "Luz", true)
-			var r := _calcular_fisico(e, h, 1.5, "Luz")
+			var r := _calcular_fisico(e, h, 1.2, "Luz")   # era 1.5
 			r["errou"] = false
+			h.clarao()
 			await _aplicar_resultado(e, h, r)
 		_pintar_campo("Luz")
-		e.sprite.frame = int(e.ficha["q_parado"])
 		e.extra["contagem"] = _contagem_max(e)
 		e.extra["travas"] = 0
 	else:
 		if randf() < 0.4:
 			await _avisar("A Sentinela dispara um RAIO DE LUZ!", 0.5)
+			await e.carregar_olho(0.5)
 			e.conjurar("Luz")
 			await e.lancar(alvo.ponto_mira(), "Luz")
+			_tranco(6.0)
 			e.efeito_em(alvo.ponto_mira(), DadosBatalha.COR_ELEMENTO["Luz"], "Luz")
 			await _aplicar_resultado(e, alvo, _calcular_magico(e, alvo, 16.0, "Luz"))
+			e.soltar_pendulo()
 		else:
 			await _avisar("A Sentinela golpeia com o braço-lâmina!", 0.4)
-			await e.avancar(alvo)
-			await _aplicar_resultado(e, alvo, _calcular_fisico(e, alvo, 1.0, "Luz"))
-			await e.voltar()
+			# antecipação: recua e a lâmina brilha (dá tempo de ver o golpe vindo)
+			await e.antecipar_pendulo(10.0, 0.32, int(e.ficha.get("q_antecipa", e.ficha["q_ataque"])))
+			e.brilho_lamina()
+			await get_tree().create_timer(0.16).timeout
+			# o golpe: balança para frente e solta a meia-lua de luz até o alvo
+			await e.balancar_pendulo(-12.0, 0.12, int(e.ficha["q_ataque"]))
+			Som.efeito("errou", -2.0)   # zunido do corte
+			await e.onda_lamina(alvo.ponto_mira())
+			var r := _calcular_fisico(e, alvo, 1.0, "Luz")
+			if not r["errou"]:
+				# impacto: clarão, tranco e uma pausa curta antes do dano (hit-stop)
+				alvo.clarao(0.09)
+				_tranco(9.0)
+				await get_tree().create_timer(0.09).timeout
+			await _aplicar_resultado(e, alvo, r)
+			e.soltar_pendulo()
 		_pintar_campo("Luz")
 		e.extra["contagem"] = contagem - 1
 		e.extra["travas"] = 0
@@ -1687,17 +1722,45 @@ func _barra(cor: Color, largura := 160.0, altura := 12.0) -> ProgressBar:
 	return b
 
 
-func _montar_fundo(fundo: Texture2D) -> void:
-	_fundo = TextureRect.new()
-	_fundo.texture = fundo
-	_fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_fundo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_fundo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_fundo.pivot_offset = Vector2(640, 360)
-	_fundo.modulate = Color(0.55, 0.55, 0.7)
-	add_child(_fundo)
+## Arena no estilo Pokémon (feedback dos amigos, 14/12): ver arena_batalha.gd.
+## O tema vem do cenário atual; Jogo.batalha(..., {"arena": "lava"}) força outro.
+func _montar_fundo(fundo: Texture2D, lista_inimigos: Array) -> void:
+	var tema: String = opcoes.get("arena", ArenaBatalha.tema_do_cenario(get_tree().current_scene))
+	var chefe := ""
+	for id in lista_inimigos:
+		if DadosBatalha.INIMIGOS.get(id, {}).get("chefe", false):
+			chefe = id
+			break
+	_arena = ArenaBatalha.new()
+	add_child(_arena)
+	_arena.montar(fundo, tema, chefe)
+	_fundo = _arena.fundo
+	# entrada: a arena "chega" com um zoom curto
 	var t := create_tween()
-	t.tween_property(_fundo, "scale", Vector2.ONE * 1.15, 0.6).set_trans(Tween.TRANS_QUAD)
+	t.tween_method(_zoom_arena, 1.12, 1.0, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _zoom_arena(z: float) -> void:
+	_arena.scale = Vector2.ONE * z
+	_arena.position = Vector2(640, 360) * (1.0 - z)
+
+
+## Tranco de câmera no impacto: arena e lutadores tremem juntos, a interface fica parada.
+## A arena ganha um zoom mínimo enquanto treme para a borda preta não aparecer.
+func _tranco(forca := 8.0, segundos := 0.22) -> void:
+	var passos := 6
+	var t := create_tween()
+	for i in passos:
+		var f := forca * (1.0 - float(i) / passos)
+		t.tween_callback(_deslocar_tela.bind(Vector2(randf_range(-f, f), randf_range(-f, f))))
+		t.tween_interval(segundos / passos)
+	t.tween_callback(_deslocar_tela.bind(Vector2.ZERO))
+
+
+func _deslocar_tela(d: Vector2) -> void:
+	_zoom_arena(1.0 if d == Vector2.ZERO else 1.03)
+	_arena.position += d
+	_mundo.position = d
 
 
 func _montar_interface() -> void:
